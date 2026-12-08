@@ -54,6 +54,9 @@ h2.phase{font-size:17px;margin:6px 0 4px;color:#ffd98a}
 p.sub{font-size:12px;opacity:.8;margin-bottom:12px;line-height:1.7}
 .evtext{background:rgba(255,255,255,.06);border-left:3px solid #ffd98a;padding:12px 13px;font-size:14px;line-height:1.9;border-radius:0 10px 10px 0;margin-bottom:14px;white-space:pre-wrap}
 .btns{display:flex;flex-direction:column;gap:10px}
+.btns .bTitle{font-family:"MochiyPopOne","Hiragino Kaku Gothic ProN",sans-serif}
+.btns button small{font-family:"DotGothic16",sans-serif}
+#choices button{font-family:"MochiyPopOne","Hiragino Kaku Gothic ProN",sans-serif}
 .btns button{padding:14px 13px;font-size:15px;text-align:left;border:1px solid rgba(255,217,138,.55);background:rgba(30,24,48,.92);color:#fff;border-radius:10px;cursor:pointer;line-height:1.5}
 .btns button small{display:block;font-size:11px;opacity:.75;margin-top:2px}
 .btns button:disabled{opacity:.38;cursor:default}
@@ -1170,7 +1173,7 @@ function show(html) { $("mainArea").innerHTML = html; renderHeader(); renderBott
 function btnList(items, offset) {
 return '<div class="btns">' + items.map((b, i) =>
 '<button type="button" data-i="' + ((offset || 0) + i) + '"' + (b.disabled? " disabled": "") + ">" +
-(b.img? '<img class="btnImg" src="' + b.img + '" alt="">': "") + b.label + (b.note? "<small>" + b.note + "</small>": "") + "</button>").join("") + "</div>";
+(b.img? '<img class="btnImg" src="' + b.img + '" alt="">': "") + '<span class="bTitle">' + b.label + "</span>" + (b.note? "<small>" + b.note + "</small>": "") + "</button>").join("") + "</div>";
 }
 function wireBtns(items) {
 document.querySelectorAll("#mainArea.btns button").forEach(el => {
