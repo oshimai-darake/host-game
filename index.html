@@ -1281,7 +1281,7 @@ return '<div class="btns">' + items.map((b, i) =>
 (b.img? '<img class="btnImg" src="' + b.img + '" alt="">': "") + '<span class="bTitle">' + b.label + "</span>" + (b.note? "<small>" + b.note + "</small>": "") + "</button>").join("") + "</div>";
 }
 function wireBtns(items) {
-document.querySelectorAll("#mainArea.btns button").forEach(el => {
+document.querySelectorAll("#mainArea .btns button").forEach(el => {
 el.onclick = () => items[Number(el.dataset.i)].onClick();
 });
 }
@@ -1628,7 +1628,8 @@ show('<h2 class="phase">' + S.day + ' 日目・昼</h2>' +
 '<div class="evtext">' + pick(a.texts) + extra + "</div>" +
 '<div class="delta">' + deltaHtml(d) + "</div>" +
 btnList([{ label: "夜へ進む", note: "", onClick: toNight}]));
-document.querySelector("#mainArea.btns button").classList.add("primary");
+const nb = document.querySelector("#mainArea .btns button");
+if (nb) nb.classList.add("primary");
 wireBtns([{ onClick: toNight}]);
 }
 
@@ -2751,38 +2752,34 @@ setTimeout(() => { $("copyBtn").textContent = "まとめをコピーする";}, 2
 
 /* ---------- 初期設定（仕事選び→勤務時間の設定） ---------- */
 function showSetup() {
-const items = JOBS.map((j, i) => ({ j, i })).filter(x => x.j.starter).map(({ j, i }) => ({
-label: j.name,
-note: "目安の勤務 " + jobHoursText(j) + "／時給 " + yen(j.wage) + "／月収 " + yen(j.salary),
-onClick: () => {
-// チートモードは職業選びの画面で選ぶ（ONなら最初から金持ちで開始する）
+// 最初の仕事は事務職で固定（選ぶのは勤務時間＝リアルで端末を触れない時間だけ）
+const j = JOBS[0];
+S.player.jobIndex = 0;
+S.player.workStartMin = (j.start % 24) * 60;
+S.player.workEndMin = (j.end % 24) * 60;
+show('<h2 class="phase">はじめに</h2>' +
+'<p class="sub">最初の仕事は「事務職」です。時給 ' + yen(j.wage) + '／月収 ' + yen(j.salary) + '。転職は、昼のスマホの「転職」からいつでもできます。次に、あなたの生活に合わせた勤務時間を設定します。</p>' +
+'<label class="cheatRow"><input type="checkbox" id="cheatToggle"> チートモードで始める（最初から金持ち）</label>' +
+'<div class="btns"><button type="button" class="primary" id="setupNext">つぎへ</button></div>');
+$("setupNext").onclick = () => {
+// チートモードはこの画面で選ぶ（ONなら最初から金持ちで開始する）
 if ($("cheatToggle") && $("cheatToggle").checked) {
 S.cheat = true;
 S.player.money = CHEAT_START_MONEY; // 最初から金持ち：初期所持金だけが通常と違う
 }
-S.player.jobIndex = i;
-// 勤務時間は次のステップで設定する。まず選んだ仕事の目安をプリセットする
-S.player.workStartMin = (j.start % 24) * 60;
-S.player.workEndMin = (j.end % 24) * 60;
 S.lastAccess = Date.now();
 saveGame(true);
 showWorkHoursSetup();
-}
-}));
-show('<h2 class="phase">はじめに：仕事を選んでください</h2>' +
-'<p class="sub">勤務時間は次の画面で自由に設定できます（あとから「状態」画面でも変更できます）。勤務時間の間にゲームを離れていると、放置収入が貯まります（上限は1日の勤務時間分）。転職しても勤務時間は引き継がれます。</p>' +
-'<label class="cheatRow"><input type="checkbox" id="cheatToggle"> チートモードで始める（最初から金持ち）</label>' +
-btnList(items, 0));
-wireBtns(items);
+};
 }
 
 function showWorkHoursSetup() {
 const j = job();
-show('<h2 class="phase">勤務時間を設定してください</h2>' +
-'<p class="sub">仕事「' + j.name + '」の目安（' + jobHoursText(j) + '）をプリセットしています。そのまま使っても、自由に変えてもOKです。夜勤のように日付をまたぐ設定（例：22:00〜翌6:00）もできます。</p>' +
+show('<h2 class="phase">端末を触れない時間を設定してください</h2>' +
+'<p class="sub">リアルで端末を触れない時間帯（学校・仕事・寝ている間など）を設定してください。その時間帯にスマホを放置していると、勤務したことになってクレジット（C）が貯まります（上限は1日1シフト分）。事務職の目安（' + jobHoursText(j) + '）をプリセットしています。そのままでも、自分の生活に合わせてもOK。日付をまたぐ設定（例：22:00〜翌6:00）もできます。あとから「状態」画面でも変更できます。</p>' +
 '<div class="timeSet"><label for="whStart">開始</label><input type="time" id="whStart" value="' + minToTimeValue(S.player.workStartMin) + '">' +
 '<span>〜</span><label for="whEnd">終了</label><input type="time" id="whEnd" value="' + minToTimeValue(S.player.workEndMin) + '"></div>' +
-'<div class="btns"><button type="button" class="primary" id="whOk">この勤務時間ではじめる</button></div>');
+'<div class="btns"><button type="button" class="primary" id="whOk">この時間ではじめる</button></div>');
 $("whOk").onclick = () => {
 const st = timeValueToMin($("whStart").value);
 const en = timeValueToMin($("whEnd").value);
