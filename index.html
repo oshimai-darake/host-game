@@ -68,6 +68,23 @@ p.sub{font-size:12px;opacity:.8;margin-bottom:12px;line-height:1.7}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,#b48be8,#ffd98a);border-radius:4px}
 /* ブッキング（誘いが重なった夜）のカード表示 */
 .bkWrap{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.phone{border:2px solid rgba(160,190,255,.35);border-radius:26px;background:linear-gradient(180deg,#101736,#0a0f28);padding:14px 12px 16px;margin:12px 0;box-shadow:0 6px 24px rgba(0,0,10,.45),inset 0 0 30px rgba(70,110,255,.08)}
+.phoneBar{text-align:center;font-size:12px;color:#bcd2ff;letter-spacing:.2em;margin-bottom:12px}
+.apps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 6px}
+.app{display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:none;cursor:pointer;padding:0;font-family:inherit}
+.appIcon{position:relative;width:54px;height:54px;border-radius:15px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,10,.35)}
+.appIcon svg{width:32px;height:32px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.appIcon .cLetter{font-size:26px;font-weight:800;color:#fff;font-family:"LINESeedJP",sans-serif}
+.appLbl{font-size:10.5px;color:#e8ecff;line-height:1.25;text-align:center}
+.app.off{opacity:.42}
+.app.off .appIcon{filter:grayscale(.6)}
+.appDot{position:absolute;top:-4px;right:-4px;width:13px;height:13px;border-radius:50%;background:#ff3b30;border:2px solid #fff;z-index:2}
+.limeRow{display:flex;gap:11px;align-items:flex-start;width:100%;text-align:left;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:11px 12px;margin-bottom:9px;cursor:pointer;color:#fff;font-family:inherit}
+.limeAva{flex:none;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;color:#fff}
+.limeBody{flex:1;min-width:0}
+.limeName{font-size:13.5px;margin-bottom:2px}
+.limePrev{font-size:12px;color:#c6cbe8;line-height:1.55;white-space:pre-wrap}
+.limeDot{flex:none;width:11px;height:11px;border-radius:50%;background:#ff3b30;margin-top:5px}
 .bkCard{background:rgba(80,40,90,.35);border:1px solid #ffd98a;border-radius:10px;padding:12px 13px;font-size:14px;line-height:1.9;white-space:pre-wrap}
 .bkCard.private{background:rgba(30,50,90,.35);border-color:rgba(255,255,255,.45)}
 .bkCard b{color:#ffd98a;display:block;margin-bottom:4px}
@@ -167,7 +184,7 @@ input[type="time"]{font-size:17px;padding:10px 12px;border-radius:8px;border:1px
 .tInner{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;align-items:center;width:100%;padding-bottom:126px}
 .tLogo{width:min(430px,94%);height:auto;animation:tLogoGlow 5s ease-in-out infinite}
 @keyframes tLogoGlow{0%,100%{transform:translateY(0);filter:drop-shadow(0 0 14px rgba(255,105,220,.45)) drop-shadow(0 0 42px rgba(150,90,255,.25))}50%{transform:translateY(-7px);filter:drop-shadow(0 0 24px rgba(255,105,220,.75)) drop-shadow(0 0 60px rgba(150,90,255,.4))}}
-.tTagline{font-family:"DotGothic16",sans-serif;font-size:17px;letter-spacing:.14em;color:#fff;margin:18px 0 22px;text-shadow:0 0 10px rgba(150,190,255,.55),0 1px 6px rgba(0,0,10,.85)}
+.tTagline{font-family:"DotGothic16",sans-serif;font-size:15px;letter-spacing:.14em;color:#fff;margin:18px 0 22px;text-shadow:0 0 10px rgba(150,190,255,.55),0 1px 6px rgba(0,0,10,.85)}
 .tDesc{font-size:13px;line-height:1.9;color:#e9e6ff;background:rgba(3,8,26,.5);border:1px solid rgba(140,160,255,.22);border-radius:12px;padding:10px 14px;margin:16px 0 20px;text-shadow:0 1px 6px rgba(0,0,10,.8)}
 #title .btns{width:100%;max-width:330px;margin:2px auto 0}
 #title .btns button{text-align:center;border:1px solid rgba(120,220,255,.65);background:rgba(6,20,48,.72);color:#eaf7ff;border-radius:999px;box-shadow:0 0 12px rgba(64,180,255,.25),inset 0 0 12px rgba(64,180,255,.12);text-shadow:0 0 6px rgba(140,220,255,.6)}
@@ -1228,32 +1245,121 @@ ensureCompanyDays();
 // 今日が「一位いけそう」な日か抽選（topDayDay でガード）
 if (S.topDayDay !== S.day) { S.topDayDay = S.day; S.topDay = Math.random() < TOP_CHANCE; S.topAchieved = false; S.lateNight = false;}
 saveGame(true);
-// 昼の会社の付き合い（ランチ）が今日なら、まずそちらを出す
-if (companyKindToday() === "lunch" && S.companyDoneDay !== S.day) { showCompanyEvent(COMPANY_EVENTS.lunch, false); return;}
 let flavor = "";
 if (S.day > 1 && Math.random() < 0.45) flavor = '<div class="evtext">' + pick(DAYS_EVENTS) + "</div>";
 if (S.day % PAYDAY_INTERVAL === 0) {
 flavor += '<div class="evtext">今日は給料日。夜の結果で ' + yen(effSalary()) + ' が入る予定。</div>';
 }
 const j = job();
-const pend = S.idlePending;
-const workItems = [
-{ label: "放置分を受け取る",
-note: S.dayFlags.idle ? "今日は受け取り済み" : (pend.amount > 0 ? fmtDuration(pend.minutes) + "働いた分 " + yen(pend.amount) + "（1日1回）" : "勤務時間に離れていると貯まる（1日1回）"),
-disabled: S.dayFlags.idle, onClick: doReceiveIdle },
-{ label: "ゲーム上でお仕事する",
-note: S.dayFlags.gameWork ? "今日はお仕事済み" : ("即時収入 " + yen(j.gameGain) + "／体力-" + j.gameCost + "（1日1回）"),
-disabled: S.dayFlags.gameWork, onClick: doGameWork }
-];
-const lifeItems = DAY_ACTIONS.map(a => ({ label: a.label, note: a.note, onClick: () => doDayAction(a) }));
 show('<h2 class="phase">' + S.day + ' 日目・昼</h2>' +
-'<p class="sub">生活の時間。お仕事は各1日1回まで。生活行動を1つ選ぶと夜に進みます。</p>' +
+'<p class="sub">生活の時間。スマホのアイコンを選んでね。お仕事は各1日1回まで。生活行動を1つ選ぶと夜に進みます。</p>' +
 flavor + (dayMsg ? '<div class="evtext">' + dayMsg + "</div>" : "") +
-'<p class="sub">―― お仕事（' + j.name + "／" + workHoursText() + "／時給 " + yen(effWage()) + "）※勤務時間は「状態」から変更できます</p>" +
-btnList(workItems, 0) +
-'<p class="sub" style="margin-top:14px">―― 生活行動（1つ選ぶ）</p>' +
-btnList(lifeItems, workItems.length));
-wireBtns(workItems.concat(lifeItems));
+phoneHtml() +
+'<p class="sub">お仕事：' + j.name + "／" + workHoursText() + "／時給 " + yen(effWage()) + "（勤務時間は「状態」から変更できます）</p>");
+wirePhone();
+}
+
+/* ---------- 昼のスマホ画面（アイコン選択） ---------- */
+const APP_ICONS = {
+clock: '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="17"/><path d="M24 14v11l7 4"/></svg>',
+bag: '<svg viewBox="0 0 48 48"><rect x="9" y="17" width="30" height="20" rx="4"/><path d="M18 17v-3a6 6 0 0 1 12 0v3M9 26h30"/></svg>',
+exit: '<svg viewBox="0 0 48 48"><path d="M12 6h18v36H12z"/><path d="M24 24h16M35 17l7 7-7 7"/></svg>',
+dishx: '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="16"/><circle cx="24" cy="24" r="8"/><path d="M13 13l22 22M35 13L13 35" stroke="#ffb3ab"/></svg>',
+phone: '<svg viewBox="0 0 48 48"><path d="M14 8h8l3 11-6 4a24 24 0 0 0 9 9l4-6 11 3v8a3 3 0 0 1-3 3A34 34 0 0 1 11 11a3 3 0 0 1 3-3z"/></svg>',
+bed: '<svg viewBox="0 0 48 48"><path d="M5 32V18M5 27h38v5M43 32v-7a5 5 0 0 0-5-5H25v7"/><circle cx="12" cy="23" r="3.5"/></svg>',
+lime: '<svg viewBox="0 0 48 48"><path d="M10 10h28a6 6 0 0 1 6 6v14a6 6 0 0 1-6 6H24l-9 7v-7h-5a6 6 0 0 1-6-6V16a6 6 0 0 1 6-6z" fill="#fff" stroke="none" opacity=".92"/></svg>'
+};
+function appIcon(id, icon, label, bg, opts) {
+opts = opts || {};
+return '<button type="button" class="app' + (opts.off ? " off" : "") + '" id="app_' + id + '">' +
+'<span class="appIcon" style="background:' + bg + '">' + (opts.dot ? '<span class="appDot"></span>' : "") + icon + '</span>' +
+'<span class="appLbl">' + label + '</span></button>';
+}
+function phoneHtml() {
+const pend = S.idlePending;
+const limeN = S.day > 1 ? limePending().length : 0;
+let h = '<div class="phone"><div class="phoneBar">' + S.day + '日目 ・ 昼</div><div class="apps">';
+h += appIcon("idle", APP_ICONS.clock, "放置分", "linear-gradient(145deg,#4a90d9,#2b5ea7)", { off: S.dayFlags.idle, dot: !S.dayFlags.idle && pend.amount > 0 });
+h += appIcon("gwork", APP_ICONS.bag, "お仕事", "linear-gradient(145deg,#d9904a,#a75e2b)", { off: S.dayFlags.gameWork, dot: !S.dayFlags.gameWork });
+h += appIcon("lime", APP_ICONS.lime, "LIME", "#06C755", { off: S.day <= 1, dot: limeN > 0 });
+h += appIcon("hunt", APP_ICONS.exit, "転職", "linear-gradient(145deg,#3fbf72,#23824c)", {});
+h += appIcon("save", APP_ICONS.dishx, "食費を削る", "linear-gradient(145deg,#d94a5e,#a72b3c)", {});
+h += appIcon("bfriend", APP_ICONS.phone, "友達に借りる", "linear-gradient(145deg,#4ab5d9,#2b7ea7)", {});
+h += appIcon("bfin", '<span class="cLetter">C</span>', "金融で借りる", "linear-gradient(145deg,#d9b84a,#a7852b)", {});
+h += appIcon("rest", APP_ICONS.bed, "休む", "linear-gradient(145deg,#7a6fd0,#4c3fa0)", {});
+return h + "</div></div>";
+}
+function wirePhone() {
+const byId = id => DAY_ACTIONS.find(a => a.id === id);
+$("app_idle").onclick = () => { if (!S.dayFlags.idle) doReceiveIdle(); };
+$("app_gwork").onclick = () => { if (!S.dayFlags.gameWork) doGameWork(); };
+$("app_lime").onclick = () => {
+if (S.day <= 1) { dayMsg = "LIMEは、初日はまだ開けないみたいだ。"; startDay(); return;}
+openLime();
+};
+$("app_hunt").onclick = () => doDayAction(byId("hunt"));
+$("app_save").onclick = () => doDayAction(byId("save"));
+$("app_bfriend").onclick = () => doDayAction(byId("borrowFriend"));
+$("app_bfin").onclick = () => doDayAction(byId("borrowFinance"));
+$("app_rest").onclick = () => doDayAction(byId("rest"));
+}
+
+/* ---------- LIME（メッセージ） ---------- */
+function limePending() {
+const list = [];
+const bk = bookingFor();
+if (bk) { list.push({ type: "booking", bk }); return list;}
+if (companyKindToday() === "lunch" && S.companyDoneDay !== S.day) list.push({ type: "lunch" });
+if (friendEventToday()) list.push({ type: "friend" });
+if (companyKindToday() === "drink" && S.companyDoneDay !== S.day) list.push({ type: "drink" });
+const contact = hostContactFor();
+if (contact && S.hostContactDay !== S.day) list.push({ type: "host", contact });
+return list;
+}
+function openLime() {
+const list = limePending();
+let rows = "";
+if (!list.length) rows = '<div class="evtext">新しいメッセージはない。</div>';
+list.forEach((m, i) => {
+let name, prev, color;
+if (m.type === "booking") { name = HOST.name + " ＆ 私生活"; prev = "今日、彼からの連絡と私生活の予定が重なってる……！"; color = "#d94a7a";}
+else if (m.type === "lunch") { name = "会社の上司"; prev = COMPANY_EVENTS.lunch.invite; color = "#4a90d9";}
+else if (m.type === "drink") { name = "会社の課長"; prev = COMPANY_EVENTS.drink.invite; color = "#4a90d9";}
+else if (m.type === "friend") { name = "友達"; prev = "今日ヒマ？　遊びのお誘いが来てる。タップして内容を確認してね。"; color = "#3fbf72";}
+else { name = HOST.name; prev = m.contact.data.contact; color = "#b48be8";}
+rows += '<button type="button" class="limeRow" data-lime="' + i + '"><span class="limeAva" style="background:' + color + '">' + name.charAt(0) + '</span>' +
+'<span class="limeBody"><span class="limeName">' + name + '</span><br><span class="limePrev">' + prev + '</span></span><span class="limeDot"></span></button>';
+});
+show('<h2 class="phase">LIME</h2>' + rows +
+'<div class="btns"><button type="button" id="limeBack">もどる</button></div>');
+$("limeBack").onclick = () => startDay();
+document.querySelectorAll("[data-lime]").forEach(btn => {
+btn.onclick = () => {
+const m = list[Number(btn.dataset.lime)];
+if (m.type === "booking") showBooking(m.bk);
+else if (m.type === "lunch") showCompanyEvent(COMPANY_EVENTS.lunch, false);
+else if (m.type === "drink") { S.limeReturn = true; showCompanyEvent(COMPANY_EVENTS.drink, true); }
+else if (m.type === "friend") { const ev = friendEventToday(); S.lastFriendEventDay = S.day; S.limeReturn = true; saveGame(true); showFriendEvent(ev); }
+else if (m.type === "host") limeHostView(m.contact);
+};
+});
+}
+function limeHostView(contact) {
+show('<h2 class="phase">LIME — ' + HOST.name + '</h2>' +
+'<div class="evtext">' + contact.data.contact + "</div>" +
+'<div class="btns"><button type="button" class="primary" id="limeAck">わかった</button></div>');
+$("limeAck").onclick = () => {
+S.hostContactDay = S.day;
+if (contact.kind === "event" || contact.kind === "closing") {
+S.nightSceneId = contact.data.scene.id;
+S.nightBoost = contact.data.boost;
+addMemory("彼から連絡が来た（" + contact.data.label + "）。");
+} else if (contact.kind === "top") {
+addMemory("彼から連絡が来た（今日は売上No.1が見えている日）。");
+}
+saveGame(true);
+openLime();
+};
 }
 
 function doReceiveIdle() {
@@ -1422,7 +1528,7 @@ p.raisePoints = clamp((p.raisePoints || 0) - ev.declineLoss, 0, RAISE_POINT_MAX)
 S.companyDoneDay = S.day;
 addMemory("会社の" + ev.label + "を断った（昇給ポイント-" + ev.declineLoss + "）。");
 saveGame(true);
-if (isNight) { toNight(); return;}
+if (isNight) { if (S.limeReturn) { S.limeReturn = false; startDay(); return;} toNight(); return;}
 dayMsg = ev.declineText + "\n（昇給ポイント -" + ev.declineLoss + "）";
 startDay();
 }
@@ -1596,6 +1702,7 @@ const p = S.player;
 p.friendRel = clamp(p.friendRel - ev.declineRel, 0, 100);
 addMemory(ev.friend + "の誘いを断った。少しだけ胸が痛んだ。");
 saveGame(true);
+if (S.limeReturn) { S.limeReturn = false; startDay(); return;}
 toNight();
 }
 
