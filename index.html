@@ -378,24 +378,6 @@ texts: [
 "調剤と服薬指導をこなした。患者さんの「ありがとう」が、地味に沁みる。",
 "今日もミスなく一日が終わった。正確さが、私の価値だ。"
 ]},
-{ name: "メールレディ", start: 18, end: 26, wage: 1000, salary: 150000, gameGain: 9000, gameCost: 8, route: "night", risk: 2,
-desc: "在宅・スマホだけ・顔出しなし。夜の世界への一番やさしい入口。",
-texts: [
-"スマホでメールを返し続けた。顔も声も出さずに、今日の稼ぎが積み上がる。",
-"常連さんとのやり取りが弾んだ。文字だけの関係は、軽くて、少し寂しい。"
-]},
-{ name: "チャットレディ", start: 20, end: 28, wage: 2400, salary: 350000, gameGain: 22000, gameCost: 24, route: "night", risk: 5,
-desc: "カメラの向こうの笑顔で稼ぐ。メルレの何倍も早い、その分消耗も早い。",
-texts: [
-"配信を回し続けた。笑顔の裏で、喉も心も少しずつすり減っていく。",
-"今日は太いお客さんが付いた。稼ぎは大きい。鏡の中の自分とは、目を合わせなかった。"
-]},
-{ name: "愛人活動", start: 18, end: 26, wage: 1500, salary: 300000, gameGain: 35000, gameCost: 15, route: "night", risk: 6,
-desc: "月のお手当と、食事のたびの封筒。情緒の値段は、自分で決めるしかない。",
-texts: [
-"ホテルのラウンジで食事をした。封筒は、今日も黙って渡された。",
-"相手の話を聞いて、笑って、頷いた。それだけで大きなお金が動く世界だった。"
-]},
 { name: "キャバクラ", start: 20, end: 27, wage: 2600, salary: 400000, gameGain: 26000, gameCost: 26, route: "night", risk: 8,
 desc: "ドレスと笑顔で夜に立つ。彼の店と地続きの世界に、足を踏み入れる。",
 texts: [
@@ -415,6 +397,41 @@ texts: [
 "湯気にまぎれて、全部洗い流した気になった。なっただけかもしれない。"
 ]}
 ];
+/* ---------- 副業（昼職と両立できる。職場バレのリスクつき） ---------- */
+const SIDE_GIGS = [
+{ id: "mail", name: "メールレディ", gain: 6000, cost: 5, risk: 2,
+desc: "在宅・スマホだけ・顔出しなし。昼職の合間にできる、一番やさしい副業。",
+texts: [
+"スマホでメールを返し続けた。顔も声も出さずに、今日の稼ぎが積み上がる。",
+"常連さんとのやり取りが弾んだ。文字だけの関係は、軽くて、少し寂しい。"
+]},
+{ id: "chat", name: "チャットレディ", gain: 15000, cost: 14, risk: 5,
+desc: "カメラの向こうの笑顔で稼ぐ。メルレより消耗するが、稼ぎは段違い。",
+texts: [
+"配信を回し続けた。笑顔の裏で、喉も心も少しずつすり減っていく。",
+"今日は太いお客さんが付いた。稼ぎは大きい。鏡の中の自分とは、目を合わせなかった。"
+]},
+{ id: "papa", name: "パパ活", gain: 25000, cost: 10, risk: 6,
+desc: "食事とお手当。大人の関係を、自分で値付けする。",
+texts: [
+"ホテルのラウンジで食事をした。封筒は、今日も黙って渡された。",
+"相手の話を聞いて、笑って、頷いた。それだけで大きなお金が動く世界だった。"
+]}
+];
+function gigActive(id) { return Array.isArray(S.sideGigs) && S.sideGigs.includes(id); }
+function setGig(id, on) {
+if (!Array.isArray(S.sideGigs)) S.sideGigs = [];
+S.sideGigs = on ? Array.from(new Set(S.sideGigs.concat(id))) : S.sideGigs.filter(x => x !== id);
+}
+function gigBanned(g) { return !!(S.gigBan && S.gigBan[g.id] && S.day <= S.gigBan[g.id]); }
+function toggleGig(id) {
+const g = SIDE_GIGS.find(x => x.id === id);
+const on = !gigActive(id);
+setGig(id, on);
+dayMsg = on ? "副業「" + g.name + "」をはじめた。昼のお仕事に収入が上乗せされる。……職場にだけは、バレないように。" : "副業「" + g.name + "」をやめた。";
+saveGame(true);
+openJobList();
+}
 const JOB_HUNT_NEED = 3; // 転職活動を何回すると成功するか
 const PAYDAY_INTERVAL = 7; // 何日ごとに給料日か
 const FINANCE_INTEREST = 0.01; // 金融の借金に毎日かかる利子（1%）
@@ -1208,6 +1225,15 @@ const sj = JOBS[s.player.jobIndex] || JOBS[0];
 if (typeof s.player.workStartMin !== "number") s.player.workStartMin = (sj.start % 24) * 60;
 if (typeof s.player.workEndMin !== "number") s.player.workEndMin = (sj.end % 24) * 60;
 S = s;
+// 旧セーブ互換：メルレ/チャトレ/愛人活動は JOBS から副業へ移動したため、仕事インデックスを移行する
+if (s.jobVer !== 2) {
+const ji = s.player.jobIndex;
+if (ji >= 8) s.player.jobIndex = ji - 3;
+else if (ji >= 5) s.player.jobIndex = 0;
+s.jobVer = 2;
+}
+if (!Array.isArray(s.sideGigs)) s.sideGigs = [];
+if (!s.gigBan || typeof s.gigBan !== "object") s.gigBan = {};
 if (typeof s.cheat !== "boolean") s.cheat = false; // 旧セーブ互換：チートモードの有無を補完する
 if (typeof s.roleAnnounced!== "number") s.roleAnnounced = roleIndex(); // 旧セーブでは現在の役職を告知済み扱いにし、誤った料金改定告知を出さない
 return true;}} catch (e) {}
@@ -1296,7 +1322,7 @@ saveGame(true);
 let flavor = "";
 if (S.day > 1 && Math.random() < 0.45) flavor = '<div class="evtext">' + pick(DAYS_EVENTS) + "</div>";
 if (studyTarget() >= 0 && JOBS[studyTarget()]) flavor += '<div class="evtext">勉強中：「' + JOBS[studyTarget()].name + '」の資格まで、あと' + (JOBS[studyTarget()].studySessions - studyProg(studyTarget())) + '回。</div>';
-if (job().name === "メールレディ") flavor += '<div class="evtext" id="chatAdBanner" style="cursor:pointer;border:1px solid #ff8ac2">【広告】チャットレディ大募集！　メルレ経験者、優遇。在宅OKで月収35万円クラス → タップで見る</div>';
+if (gigActive("mail") && !gigActive("chat")) flavor += '<div class="evtext" id="chatAdBanner" style="cursor:pointer;border:1px solid #ff8ac2">【広告】チャットレディ大募集！　メルレ経験者、優遇。在宅OKで月収35万円クラス → タップで見る</div>';
 if (S.day % PAYDAY_INTERVAL === 0) {
 flavor += '<div class="evtext">今日は給料日。夜の結果で ' + yen(effSalary()) + ' が入る予定。</div>';
 }
@@ -1383,12 +1409,17 @@ return { label, note, disabled, onClick };
 };
 const pro = [], night = [];
 JOBS.forEach((j, i) => { (j.route === "night" ? night : pro).push(mk(j, i)); });
+const gigItems = SIDE_GIGS.map(g => {
+const on = gigActive(g.id), banned = gigBanned(g);
+return { label: g.name + (on ? "（副業中）" : banned ? "（バレたので休止中）" : ""), note: "お仕事1回 +" + yen(g.gain) + "／体力-" + g.cost + "　" + g.desc + "　※職場にバレるリスクがある", disabled: banned, onClick: () => toggleGig(g.id) };
+});
 show('<h2 class="phase">転職する</h2>' +
 '<p class="sub">夜の仕事は決めたら即。品のある仕事は、勉強とお金がかかる。勤務時間の設定は今のまま引き継がれる。</p>' +
 '<p class="sub">―― 品のある仕事</p>' + btnList(pro, 0) +
 '<p class="sub" style="margin-top:14px">―― 夜の仕事</p>' + btnList(night, pro.length) +
+'<p class="sub" style="margin-top:14px">―― 副業（昼職と両立できる）</p>' + btnList(gigItems, pro.length + night.length) +
 '<div class="btns" style="margin-top:14px"><button type="button" id="jobBack">やめておく</button></div>');
-wireBtns(pro.concat(night));
+wireBtns(pro.concat(night, gigItems));
 $("jobBack").onclick = () => startDay();
 }
 function studyProg(i) { return (S.studyProgress && S.studyProgress[i]) || 0; }
@@ -1433,9 +1464,9 @@ startDay();
 function limeAds() {
 const ads = [];
 const j = job();
-if (S.day >= 2 && j.route !== "night") ads.push({ kind: "mail", name: "【広告】メールレディ募集", prev: "在宅・スマホだけ・顔出しなし。すきま時間で月収15万円も夢じゃない♪", color: "#e08a3c" });
-if (S.day >= 3 && S.day % 3 === 0 && j.name !== "愛人活動") ads.push({ kind: "match", name: "【広告】マッチングアプリ", prev: "大人の出会い、はじめてみない？　登録無料キャンペーン中。", color: "#d94a7a" });
-if (j.name === "メールレディ") ads.push({ kind: "chat", name: "【広告】チャットレディ高収入", prev: "メルレの次はチャトレ！　在宅OKで月収35万円クラス。今なら登録ボーナス付き。すごい勢いでおすすめしてくる。", color: "#c93c78" });
+if (S.day >= 2 && !gigActive("mail")) ads.push({ kind: "mail", name: "【広告】メールレディ募集", prev: "在宅・スマホだけ・顔出しなし。昼職の合間の副業に♪", color: "#e08a3c" });
+if (S.day >= 3 && S.day % 3 === 0 && !gigActive("papa")) ads.push({ kind: "match", name: "【広告】マッチングアプリ", prev: "大人の出会い、はじめてみない？　パパ活デビュー応援キャンペーン中。", color: "#d94a7a" });
+if (gigActive("mail") && !gigActive("chat")) ads.push({ kind: "chat", name: "【広告】チャットレディ高収入", prev: "メルレの次はチャトレ！　在宅OKで稼ぎは段違い。今なら登録ボーナス付き。すごい勢いでおすすめしてくる。", color: "#c93c78" });
 return ads;
 }
 
@@ -1535,7 +1566,25 @@ if (j.route === "night" && Math.random() * 100 < (j.risk || 0)) {
 p.stamina = clamp(p.stamina - 10, 0, 100);
 riskMsg = "\n（無理がたたって、体調を崩し気味だ。体力さらに-10）";
 }
-dayMsg = pick(j.texts) + "\n（即時収入 +" + yen(j.gameGain) + "／体力 -" + j.gameCost + "）" + riskMsg;
+let gigMsg = "";
+const activeGigs = SIDE_GIGS.filter(g => gigActive(g.id));
+if (activeGigs.length) {
+let gsum = 0;
+activeGigs.forEach(g => { p.money += g.gain; gsum += g.gain; p.stamina = clamp(p.stamina - g.cost, 0, 100); });
+gigMsg = "\n（副業分 +" + yen(gsum) + "）";
+for (const g of activeGigs) {
+if (Math.random() * 100 < g.risk) {
+setGig(g.id, false);
+if (!S.gigBan) S.gigBan = {};
+S.gigBan[g.id] = S.day + 7;
+p.raisePoints = 0;
+addMemory("副業の「" + g.name + "」が職場にバレた。");
+gigMsg += "\n―― 大変なことが起きた。副業の「" + g.name + "」が職場にバレた。噂はあっという間に広がり、昇給の話は白紙に戻った。しばらく大人しくするしかない。";
+break;
+}
+}
+}
+dayMsg = pick(j.texts) + "\n（即時収入 +" + yen(j.gameGain) + "／体力 -" + j.gameCost + "）" + riskMsg + gigMsg;
 saveGame(true);
 startDay();
 }
@@ -2425,6 +2474,7 @@ mem,
 "",
 "■ {{user}}の生活状態",
 "仕事：" + job().name + "（勤務 " + workHoursText() + "／時給 " + yen(effWage()) + "／月収 " + yen(effSalary()) + "／昇給 " + (p.raiseCount || 0) + " 回）",
+"副業：" + (SIDE_GIGS.filter(g => gigActive(g.id)).map(g => g.name).join("、") || "なし"),
 "放置で稼いだ額（累計）：" + yen(S.stats.idleEarned || 0),
 "所持金：" + yen(p.money) + "／借金：" + yen(debtTotal()) +
 "（友達から " + yen(p.debtFriend) + "、金融から " + yen(p.debtFinance) + "）",
