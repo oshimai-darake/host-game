@@ -78,6 +78,17 @@ p.sub{font-size:12px;opacity:.8;margin-bottom:12px;line-height:1.7}
 .btns button .btnImg{height:72px;width:auto;float:left;margin:0 10px 0 0;image-rendering:pixelated}
 .btns button::after{content:"";display:block;clear:both}
 .catImg{height:64px;width:auto;vertical-align:middle;margin-right:8px;image-rendering:pixelated}
+.ovHead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ovHead h2{margin:0}
+#catalogModeBtn{padding:8px 20px;font-size:14px;border:1px solid #ffd98a;background:rgba(80,60,20,.85);color:#fff;border-radius:10px;cursor:pointer;font-family:"MochiyPopOne","Hiragino Kaku Gothic ProN",sans-serif}
+.thumbGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 6px}
+.thumb{position:relative;border:1px solid rgba(255,255,255,.25);border-radius:10px;background:rgba(255,255,255,.05);padding:6px 2px;cursor:pointer;text-align:center}
+.thumb img{width:100%;height:74px;object-fit:contain;image-rendering:pixelated}
+.thumb.unowned img{filter:grayscale(.7) brightness(.55)}
+.thumb .cnt{position:absolute;top:3px;right:6px;font-size:11px;color:#ffd98a}
+.catDetail{border:1px solid rgba(255,217,138,.5);border-radius:10px;padding:12px;margin-top:12px;background:rgba(255,255,255,.05);line-height:1.8;font-size:14px}
+.catDetail img{height:110px;width:auto;image-rendering:pixelated;display:block;margin:0 auto 8px}
+.histLine{font-size:13px;line-height:1.9;white-space:pre-wrap;margin-bottom:10px}
 .shelfImg{width:84px;height:84px;object-fit:contain;image-rendering:pixelated}
 .buyImg{height:130px;width:auto;display:block;margin:0 auto 10px;image-rendering:pixelated;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
 /* 夜のメイン画面下・両端のボトル表示（注文したシャンパン＝その夜かぎり／飾りボトル＝来店時に継続表示） */
@@ -184,10 +195,10 @@ input[type="time"]{font-size:17px;padding:10px 12px;border-radius:8px;border:1px
 <header>
 <div id="dayLine">— 日目</div>
 <div id="headBtns">
-<button id="statusBtn" type="button">状態</button>
-<button id="memoryBtn" type="button">思い出</button>
-<button id="priceBtn" type="button">料金メニュー</button>
-<button id="catalogBtn" type="button">図鑑・履歴</button>
+<button id="statusBtn" type="button" style="display:none">状態</button>
+<button id="memoryBtn" type="button" style="display:none">思い出</button>
+<button id="priceBtn" type="button" style="display:none">料金メニュー</button>
+<button id="catalogBtn" type="button" style="display:none">図鑑・履歴</button>
 <button id="titleBtn" type="button">タイトル</button>
 <button id="saveBtn" type="button">セーブ</button>
 <button id="endBtn" class="end" type="button">いつでもエンド＆zetaへ引っ越し</button>
@@ -238,7 +249,7 @@ input[type="time"]{font-size:17px;padding:10px 12px;border-radius:8px;border:1px
 
 <!-- 図鑑・注文履歴 -->
 <div class="overlay" id="catalogOv">
-<h2>シャンパン図鑑・注文履歴</h2>
+<div class="ovHead"><h2 id="catalogTitle">注文履歴</h2><button id="catalogModeBtn" type="button">図鑑</button></div>
 <div class="body" id="catalogBody"></div>
 <button class="closeBtn" data-close="catalogOv" type="button">とじる</button>
 </div>
@@ -1165,6 +1176,8 @@ return loadGame();
 
 /* ---------- 画面の骨組み ---------- */
 function renderHeader() {
+const visitedClub = !!(S && S.stats && S.stats.visits > 0);
+["statusBtn", "memoryBtn", "priceBtn", "catalogBtn"].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = visitedClub? "": "none"; });
 if (!S) { $("dayLine").textContent = "駆け出しホスト応援ゲーム（試作）"; return; }
 const p = S.player, h = S.host;
 $("dayLine").textContent = S.day + "日目／" + HOST.name + "（" + HOST.reading + "）" + rankName().replace(/（[^）]*）/g, "");
@@ -2222,34 +2235,60 @@ saveGame(true);
 $("hoursOv").style.display = "none";
 $("statusBtn").onclick(); // 状態表示を新しい勤務時間で描き直す
 };
-$("catalogBtn").onclick = () => {
-const esc = t => String(t).replace(/</g, "&lt;");
-let html = "<div><b>キープボトル</b></div>";
+let catMode = "history", catDetail = null;
+function escT(t) { return String(t).replace(/</g, "&lt;"); }
+function renderCatalog() {
+$("catalogTitle").textContent = catMode === "history"? "注文履歴": "図鑑";
+$("catalogModeBtn").textContent = catMode === "history"? "図鑑": "履歴";
+let html = "";
+if (catMode === "history") {
 if (S.keepBottles.length) {
-html += S.keepBottles.map(b => "<div>" + esc(b.name) + "（" + esc(b.type) + "）名札：" + esc(b.tag) + "／" + b.boughtDay + "日目に購入／残量 " + b.remaining + "%" + '<div class="bar"><i style="width:' + b.remaining + '%"></i></div></div>').join("");
-} else html += "<div>まだキープボトルはありません。</div>";
-html += "<div style='margin-top:14px'><b>飾りボトル コレクション棚</b>（全" + DECORATIVE_BOTTLES.length + "種中 " + new Set((S.decorative || []).map(x => x.id)).size + "種）</div>";
-DECORATIVE_BOTTLES.forEach(d => {
-const mine = (S.decorative || []).filter(x => x.id === d.id);
-html += "<div>" + (d.image? '<img class="shelfImg" src="' + imgUrl(d.image) + '" alt="">': "") + "<br>" + esc(d.name) + "（" + esc(d.en) + "／" + esc(d.category) + "）：" + yen(d.price) + "／" + yen(taxIncl(d.price)) + "｜" + esc(d.content) + (mine.length? "｜所持 ×" + mine.length + "（初めては" + mine[0].day + "日目／当時の役職：" + esc(mine[0].role) + "）": "｜未所持") + "<br>" + esc(d.desc) + "</div>";
-});
-html += "<div style='margin-top:14px'><b>シャンパン図鑑</b>（価格は小計／TAX込み）</div>";
-let curBrand = "";
-CHAMPAGNES.forEach(c => {
-if (c.brand!== curBrand) { curBrand = c.brand; html += "<div style='margin-top:10px'><b>" + esc(c.brand) + "</b>　" + esc(CHAMPAGNE_BRANDS[c.brand] || "") + "</div>";}
-const cnt = (S.orderCounts || {})["シャンパン「" + c.name + "」"] || 0;
-const first = S.champagneLog.find(l => l.name === c.name);
-html += "<div>" + (c.image? '<img class="catImg" src="' + imgUrl(c.image) + '" alt="">': "") + esc(c.name) + "：" + yen(c.price) + "／" + yen(taxIncl(c.price)) + "｜" + esc(c.design) + (cnt? "｜注文 " + cnt + "回（初めては" + first.day + "日目）": "｜未注文") + "</div>";
-});
-html += "<div style='margin-top:14px'><b>注文履歴</b></div>";
+html += "<div class='histLine'><b>キープボトル</b>\n" + S.keepBottles.map(b => escT(b.name) + "（" + escT(b.type) + "）／" + b.boughtDay + "日目に購入／残量 " + b.remaining + "%").join("\n") + "</div>";
+}
+html += "<div class='histLine'><b>注文履歴</b></div>";
 if (S.history.length) {
-html += S.history.slice().reverse().map(rec => "<div><b>" + rec.day + "日目</b>　" + esc(rec.course) + "／役職：" + esc(rec.role) + "<br>" +
-(rec.items.length? rec.items.map(it => "・" + esc(it.name) + " " + yen(it.subtotal)).join("<br>"): "・注文なし") +
-"<br>会計：" + yen(rec.total) + (rec.sceneLine? "<br>その夜の会話：" + esc(rec.sceneLine): "") + "</div>").join("");
-} else html += "<div>まだ注文履歴はありません。</div>";
+html += S.history.slice().reverse().map(rec => "<div class='histLine'>" + rec.day + "日目　" + escT(rec.course) + "／役職：" + escT(rec.role) + "\n" + (rec.items.length? rec.items.map(it => "・" + escT(it.name) + " " + yen(it.subtotal)).join("\n"): "・注文なし") + "\n会計：" + yen(rec.total) + (rec.sceneLine? "\nその夜の会話：" + escT(rec.sceneLine): "") + "</div>").join("");
+} else html += "<div class='histLine'>まだ注文履歴はありません。</div>";
+} else {
+html += "<div><b>シャンパン</b></div><div class='thumbGrid'>";
+CHAMPAGNES.forEach((c, i) => {
+const cnt = (S.orderCounts || {})["シャンパン「" + c.name + "」"] || 0;
+html += "<div class='thumb" + (cnt? "": " unowned") + "' data-kind='champ' data-i='" + i + "'>" + (c.image? "<img src='" + imgUrl(c.image) + "' alt=''>": "") + (cnt? "<span class='cnt'>×" + cnt + "</span>": "") + "</div>";
+});
+html += "</div><div style='margin-top:12px'><b>飾りボトル</b>（全" + DECORATIVE_BOTTLES.length + "種中 " + new Set((S.decorative || []).map(x => x.id)).size + "種）</div><div class='thumbGrid'>";
+DECORATIVE_BOTTLES.forEach((d, i) => {
+const mine = (S.decorative || []).filter(x => x.id === d.id);
+html += "<div class='thumb" + (mine.length? "": " unowned") + "' data-kind='deco' data-i='" + i + "'>" + (d.image? "<img src='" + imgUrl(d.image) + "' alt=''>": "") + (mine.length? "<span class='cnt'>×" + mine.length + "</span>": "") + "</div>";
+});
+html += "</div>";
+html += catDetail? "<div class='catDetail'>" + catDetail + "</div>": "<div class='histLine'>サムネイルをタップすると詳細が出ます。まだ買っていないものは、値段しかわかりません。</div>";
+}
 $("catalogBody").innerHTML = html;
-$("catalogOv").style.display = "flex";
-};
+document.querySelectorAll("#catalogBody .thumb").forEach(el => { el.onclick = () => showCatDetail(el.dataset.kind, Number(el.dataset.i)); });
+}
+function showCatDetail(kind, i) {
+if (kind === "champ") {
+const c = CHAMPAGNES[i];
+const cnt = (S.orderCounts || {})["シャンパン「" + c.name + "」"] || 0;
+if (!cnt) {
+catDetail = (c.image? "<img src='" + imgUrl(c.image) + "' alt=''>": "") + "<b>？？？</b><br>価格：" + yen(c.price) + "／TAX込み " + yen(taxIncl(c.price)) + "<br>まだ注文したことがないので、値段しかわかりません。";
+} else {
+const first = S.champagneLog.find(l => l.name === c.name);
+catDetail = (c.image? "<img src='" + imgUrl(c.image) + "' alt=''>": "") + "<b>" + escT(c.name) + "</b>（" + escT(c.brand) + "）<br>価格：" + yen(c.price) + "／TAX込み " + yen(taxIncl(c.price)) + "<br>" + escT(c.design) + "<br>注文 " + cnt + "回" + (first? "（初めては" + first.day + "日目）": "");
+}
+} else {
+const d = DECORATIVE_BOTTLES[i];
+const mine = (S.decorative || []).filter(x => x.id === d.id);
+if (!mine.length) {
+catDetail = (d.image? "<img src='" + imgUrl(d.image) + "' alt=''>": "") + "<b>？？？</b><br>価格：" + yen(d.price) + "／TAX込み " + yen(taxIncl(d.price)) + "<br>まだ買ったことがないので、値段しかわかりません。";
+} else {
+catDetail = (d.image? "<img src='" + imgUrl(d.image) + "' alt=''>": "") + "<b>" + escT(d.name) + "</b>（" + escT(d.en) + "／" + escT(d.category) + "）<br>価格：" + yen(d.price) + "／TAX込み " + yen(taxIncl(d.price)) + "<br>" + escT(d.content) + "<br>" + escT(d.desc) + "<br>所持 ×" + mine.length + "（初めては" + mine[0].day + "日目／当時の役職：" + escT(mine[0].role) + "）";
+}
+}
+renderCatalog();
+}
+$("catalogModeBtn").onclick = () => { catMode = catMode === "history"? "zukan": "history"; catDetail = null; renderCatalog(); };
+$("catalogBtn").onclick = () => { catMode = "history"; catDetail = null; renderCatalog(); $("catalogOv").style.display = "flex"; };
 /* ---------- 料金メニュー（閲覧専用・ページ式） ---------- */
 // 価格はデータ定義（FIRST_COURSE_PRICE／ROLES／WARIMONO／SHOCHU／CHAMPAGNES／DECORATIVE_BOTTLES）と
 // 共通会計（taxIncl）から動的に生成する。データ側の価格変更がそのままメニューに反映される（二重管理しない）。
