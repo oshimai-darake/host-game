@@ -960,9 +960,9 @@ day: 1,
 player: JSON.parse(JSON.stringify(PLAYER_INIT)),
 host: JSON.parse(JSON.stringify(HOST.init)),
 memories: [], // {day, text}
-stats: { visits: 0, champagnes: 0, totalSupport: 0, workCount: 0, borrowCount: 0, idleEarned: 0, clubSpent: 0},
+stats: { visits: 0, champagnes: 0, totalSupport: 0, workCount: 0, borrowCount: 0, idleEarned: 0, clubSpent: 0, friendPriority: 0},
 dayFlags: { idle: false, gameWork: false}, // その日に使ったお仕事ボタン
-lastFriendEventDay: 0, // 最後に友人のLINEイベントが起きた日（連日は起きないようにする）
+lastFriendEventDay: 0, treatCounts: { pamper: 0, strict: 0, equal: 0 }, lastRankSeen: "", // 最後に友人のLINEイベントが起きた日（連日は起きないようにする）
 friendMonth: -1, // 友人LINEの発生日を抽選済みの月（変わったら再抽選）
 friendDays: [], // 今月の友人LINE発生日（絶対日）
 companyWeek: -1, // 会社の付き合いを抽選済みの週（変わったら再抽選）
@@ -1211,7 +1211,7 @@ if (typeof s.host[k] !== "number") s.host[k] = HOST.init[k];
 // 旧セーブ互換：友達との関係が保存されていなければ初期値で補完する
 if (typeof s.player.friendRel !== "number") s.player.friendRel = PLAYER_INIT.friendRel;
 // 旧セーブ互換：料金・会計システムの項目を補完する
-if (!Array.isArray(s.history)) s.history = [];
+if (s.stats && typeof s.stats.friendPriority !== "number") s.stats.friendPriority = 0; if (!s.treatCounts) s.treatCounts = { pamper: 0, strict: 0, equal: 0 }; if (typeof s.lastRankSeen !== "string") s.lastRankSeen = ""; if (!Array.isArray(s.history)) s.history = [];
 if (!s.orderCounts || typeof s.orderCounts!== "object") s.orderCounts = {};
 if (!Array.isArray(s.champagneLog)) s.champagneLog = [];
 if (!Array.isArray(s.decorative)) s.decorative = []; // 旧セーブ互換：飾りボトルの購入記録
@@ -1877,6 +1877,7 @@ show('<h2 class="phase">' + S.day + ' 日目・夕方 — LINE</h2>' +
 wireBtns(items);
 }
 function doFriendPlay(ev) {
+S.stats.friendPriority = (S.stats.friendPriority || 0) + 1;
 const p = S.player;
 const before = JSON.parse(JSON.stringify(S.host)); // 今夜は店に行かないので彼の数値は動かない
 const spend = Math.min(p.money, -ev.playMoney);
@@ -2032,6 +2033,7 @@ const nightBefore = JSON.parse(JSON.stringify(h));
 p.stamina = clamp(p.stamina - VISIT_STAMINA, 0, 100);
 h.nominations += 1;
 S.stats.visits++;
+S.lastRankSeen = rankName();
 S.absentStreak = 0; // 来たので「行かない日」の連続はリセット
 applyInner(INNER_RULES.visit); // 通うこと自体が好感度・依存度を上げる
 S.night = newNight();
@@ -2102,6 +2104,7 @@ const e = o.effects || {};
 h.confidence = clamp(h.confidence + (e.confidence || 0), 0, 100);
 h.trust = clamp(h.trust + (e.trust || 0), 0, 100);
 if (o.axis && INNER_RULES.axis[o.axis]) applyInner(INNER_RULES.axis[o.axis]); // 接し方の軸で内面が動く
+if (o.axis && S.treatCounts) S.treatCounts[o.axis] = (S.treatCounts[o.axis] || 0) + 1;
 if (o.memory) addMemory(o.memory);
 if (S.night && o.response && o.response[0]) S.night.sceneLine = o.response[0].text; // 注文履歴に残す「その夜の印象的な会話」
 playLines(o.response || [], () => orderPhase(beforeRank, nightBefore));
@@ -2449,19 +2452,27 @@ const p = S.player, h = S.host;
 const mem = S.memories.length
 ? S.memories.map(m => "・" + m.day + "日目：" + m.text).join("\n")
 : "・（まだ記録はない）";
+const visits = S.stats.visits || 0;
+const freqLine = visits ? "来店頻度：" + S.day + "日中" + visits + "回来店（約" + Math.max(1, Math.round(S.day / visits)) + "日に1回ペース）" : "来店頻度：まだ来店していない";
+const tc = S.treatCounts || { pamper: 0, strict: 0, equal: 0 };
+const treatLine = "愛那への接し方：甘やかす " + (tc.pamper || 0) + "回／厳しくする " + (tc.strict || 0) + "回／対等に接する " + (tc.equal || 0) + "回";
 return [
 "",
 "",
 "■ 経過",
 "ゲーム開始から " + S.day + " 日目。" + (S.cheat? "\nチートモードで開始した（最初から金持ち）。": ""),
+freqLine,
 "",
 "■ ホスト：" + HOST.name + "（" + HOST.reading + "、" + HOST.age + "歳）",
 "ランク：" + rankName(),
+"最後に会ったときの役職：" + (S.lastRankSeen || "（まだ会っていない）"),
 "累計売上：" + yen(h.sales) + "／指名数：" + h.nominations + " 本",
 "自信：" + h.confidence + "／信頼：" + h.trust,
 "",
 "■ 二人の関係",
 relationSummary(),
+treatLine,
+"愛那より友人を優先した回数：" + (S.stats.friendPriority || 0) + "回",
 "",
 "■ 彼の内面",
 innerSummary(),
