@@ -153,6 +153,15 @@ p.sub{font-size:12px;opacity:.8;margin-bottom:12px;line-height:1.7}
 .ovBtn{margin-top:10px;padding:12px;font-size:15px;border:1px solid #ffd98a;background:rgba(80,60,20,.85);color:#fff;border-radius:10px;cursor:pointer;font-weight:bold}
 #importBtn{margin-top:10px;padding:12px;font-size:15px;border:1px solid #ffd98a;background:rgba(80,60,20,.85);color:#fff;border-radius:10px;cursor:pointer;font-weight:bold}
 .cheatRow{display:flex;align-items:center;justify-content:center;gap:10px;margin:18px auto 6px;font-size:15px;cursor:pointer}
+.qLabel{font-size:16px;margin-top:10px}
+.tutIcon{display:flex;justify-content:center;margin:18px 0 6px}
+.tutIcon .app{pointer-events:none}
+.tutIcon .appIcon{width:78px;height:78px;border-radius:21px}
+.tutIcon .appIcon svg{width:46px;height:46px}
+.tutIcon .appIcon .cLetter{font-size:38px}
+.tutIcon .appLbl{font-size:13px}
+.nameField{margin:10px 0 20px}
+.nameField input{width:100%;padding:12px;border-radius:10px;border:1px solid rgba(160,190,255,.4);background:#141a2e;color:#fff;font-size:16px;font-family:inherit}
 .cheatRow input{width:20px;height:20px;accent-color:#ff8ae2;cursor:pointer}
 #editHoursBtn{margin-top:10px;padding:12px;font-size:15px;border:1px solid #ffd98a;background:rgba(80,60,20,.85);color:#fff;border-radius:10px;cursor:pointer;font-weight:bold}
 #hoursSaveBtn{margin-top:10px;padding:12px;font-size:15px;border:1px solid #ffd98a;background:rgba(80,60,20,.85);color:#fff;border-radius:10px;cursor:pointer;font-weight:bold}
@@ -317,6 +326,19 @@ input[type="time"]{font-size:17px;padding:10px 12px;border-radius:8px;border:1px
 <button class="closeBtn" data-close="saveTextOv" type="button">とじる</button>
 </div>
 
+<!-- 名前入力（導入文のあとに出るポップアップ） -->
+<div class="overlay" id="nameOv">
+<h2>あなたのことを教えてください</h2>
+<div class="body">
+<p class="qLabel">あなたの名前を教えてください。</p>
+<div class="nameField"><input type="text" id="nameInput" maxlength="20" placeholder="名前"></div>
+<p class="qLabel">あなたが彼に呼ばれたい名前を教えてください。</p>
+<div class="nameField"><input type="text" id="callNameInput" maxlength="20" placeholder="呼ばれたい名前"></div>
+<label class="cheatRow"><input type="checkbox" id="nameCheatToggle"> チートモードで始める（最初から金持ち）</label>
+</div>
+<button id="nameOkBtn" type="button">決定</button>
+</div>
+
 <script>
 "use strict";
 /* =========================================================
@@ -344,7 +366,9 @@ workEndMin: null, // 勤務終了（0〜1439分。開始より小さい場合は
 jobHunt: 0, // 転職活動の進捗
 friendRel: 80, // 友達との関係 0-100（借りると冷える）
 raisePoints: 0, // 昇給ポイント（会社の付き合いで貯まる。月替わりの昇給判定に使う）
-raiseCount: 0 // 昇給した回数（時給・月収に倍率がかかる）
+raiseCount: 0, // 昇給した回数（時給・月収に倍率がかかる）
+name: "", // プレイヤーの名前（導入のポップアップで入力）
+callName: "" // 彼に呼ばれたい名前
 };
 
 // ★ここを差し替え：チートモード（最初から金持ち）の初期所持金（仮の値、単位C）
@@ -967,7 +991,7 @@ host: JSON.parse(JSON.stringify(HOST.init)),
 memories: [], // {day, text}
 stats: { visits: 0, champagnes: 0, totalSupport: 0, workCount: 0, borrowCount: 0, idleEarned: 0, clubSpent: 0, friendPriority: 0},
 dayFlags: { idle: false, gameWork: false}, // その日に使ったお仕事ボタン
-lastFriendEventDay: 0, treatCounts: { pamper: 0, strict: 0, equal: 0 }, lastRankSeen: "", // 最後に友人のLINEイベントが起きた日（連日は起きないようにする）
+lastFriendEventDay: 0, treatCounts: { pamper: 0, strict: 0, equal: 0 }, lastRankSeen: "", tutorialDone: false, // 最後に友人のLINEイベントが起きた日（連日は起きないようにする）
 friendMonth: -1, // 友人LINEの発生日を抽選済みの月（変わったら再抽選）
 friendDays: [], // 今月の友人LINE発生日（絶対日）
 companyWeek: -1, // 会社の付き合いを抽選済みの週（変わったら再抽選）
@@ -1214,9 +1238,9 @@ if (typeof s.player.raiseCount !== "number") s.player.raiseCount = 0;
 if (typeof s.host[k] !== "number") s.host[k] = HOST.init[k];
 });
 // 旧セーブ互換：友達との関係が保存されていなければ初期値で補完する
-if (typeof s.player.friendRel !== "number") s.player.friendRel = PLAYER_INIT.friendRel;
+if (typeof s.player.friendRel !== "number") s.player.friendRel = PLAYER_INIT.friendRel; if (typeof s.player.name !== "string") s.player.name = ""; if (typeof s.player.callName !== "string") s.player.callName = "";
 // 旧セーブ互換：料金・会計システムの項目を補完する
-if (s.stats && typeof s.stats.friendPriority !== "number") s.stats.friendPriority = 0; if (!s.treatCounts) s.treatCounts = { pamper: 0, strict: 0, equal: 0 }; if (typeof s.lastRankSeen !== "string") s.lastRankSeen = ""; if (!Array.isArray(s.history)) s.history = [];
+if (s.stats && typeof s.stats.friendPriority !== "number") s.stats.friendPriority = 0; if (!s.treatCounts) s.treatCounts = { pamper: 0, strict: 0, equal: 0 }; if (typeof s.lastRankSeen !== "string") s.lastRankSeen = ""; if (typeof s.tutorialDone !== "boolean") s.tutorialDone = false; if (!Array.isArray(s.history)) s.history = [];
 if (!s.orderCounts || typeof s.orderCounts!== "object") s.orderCounts = {};
 if (!Array.isArray(s.champagneLog)) s.champagneLog = [];
 if (!Array.isArray(s.decorative)) s.decorative = []; // 旧セーブ互換：飾りボトルの購入記録
@@ -2413,7 +2437,7 @@ show('<h2 class="phase">' + S.day + ' 日目・結果</h2>' +
 '<p class="sub">' + HOST.name + ' の今夜の変化</p>' +
 '<div class="delta">' + deltaHtml(d) + (notes? "\n" + notes.replace(/\n$/, ""): "") + "</div>" +
 '<div class="btns"><button type="button" class="primary" id="nextDay">翌日へ（' + (S.day + 1) + ' 日目）</button></div>');
-$("nextDay").onclick = () => { S.day++; S.dayFlags = { idle: false, gameWork: false }; dayMsg = ""; S.nightBoost = 1; S.nightSceneId = null; saveGame(true); startDay(); };
+$("nextDay").onclick = () => { S.day++; S.dayFlags = { idle: false, gameWork: false }; dayMsg = ""; S.nightBoost = 1; S.nightSceneId = null; saveGame(true); if (S.day === 2 && S.firstVisitDone && !S.tutorialDone) { showDayTutorial(); } else { startDay(); } };
 }
 
 /* ---------- まとめ（zeta引っ越し） ---------- */
@@ -2490,6 +2514,7 @@ orderSummary(),
 mem,
 "",
 "■ {{user}}の生活状態",
+"名前：" + (p.name || "（未入力）") + "／彼に呼ばれたい名前：" + (p.callName || "（未入力）"),
 "仕事：" + job().name + "（勤務 " + workHoursText() + "／時給 " + yen(effWage()) + "／月収 " + yen(effSalary()) + "／昇給 " + (p.raiseCount || 0) + " 回）",
 "副業：" + (SIDE_GIGS.filter(g => gigActive(g.id)).map(g => g.name).join("、") || "なし"),
 "放置で稼いだ額（累計）：" + yen(S.stats.idleEarned || 0),
@@ -2803,7 +2828,7 @@ if (timer) { clearInterval(timer); timer = null; }
 typing = false; full = true;
 textEl().textContent = INTRO_PAGES.join("\n\n"); setNext();
 }
-function finish() { title.onclick = null; showSetup(); }
+function finish() { title.onclick = null; showNamePopup(); }
 title.onclick = () => {
 const now = Date.now();
 if (!full && now - lastTap < 320) { lastTap = now; showFull(); return; }
@@ -2815,6 +2840,63 @@ else finish();
 };
 textEl().textContent = ""; typeStep();
 }, 750);
+}
+
+/* ---------- 名前入力ポップアップ＆来店の挨拶 ---------- */
+function showNamePopup() {
+$("nameOv").style.display = "flex";
+$("nameOkBtn").onclick = () => {
+const nm = $("nameInput").value.trim();
+const cn = $("callNameInput").value.trim();
+S.player.name = nm || "あなた";
+S.player.callName = cn || S.player.name;
+// 開幕の初期設定：仕事は事務職、勤務時間は事務職の目安をプリセット（あとから「状態」「転職」で変更できる）
+const j = JOBS[0];
+S.player.jobIndex = 0;
+S.player.workStartMin = (j.start % 24) * 60;
+S.player.workEndMin = (j.end % 24) * 60;
+if ($("nameCheatToggle") && $("nameCheatToggle").checked) { S.cheat = true; S.player.money = CHEAT_START_MONEY; }
+S.lastAccess = Date.now();
+saveGame(true);
+$("nameOv").style.display = "none";
+showGreeting();
+};
+}
+function showGreeting() {
+// 店内の表示（ノベル画面）で挨拶を1行見せてから、初回の夜へ
+playLines([{ name: "", text: "お姫様おひとり、ご来店です。" }], () => { goClub(); });
+}
+
+/* ---------- 昼の過ごし方チュートリアル（初回の夜が終わったあと、1回だけ） ---------- */
+const TUTORIAL_PAGES = [
+{ title: "昼の過ごし方", text: "初めての夜が終わった。ここからは、昼に生活して、夜に彼を応援する毎日が始まる。\n昼はスマホのアプリから行動を選ぶ。ひとつずつ説明する。" },
+{ icon: "clock", label: "放置分", bg: "linear-gradient(145deg,#4a90d9,#2b5ea7)", title: "放置分", text: "設定した「端末を触れない時間」にスマホを放置していた分が、働いたことになってクレジット（C）が貯まる。貯まった分は、ここから受け取る（1日1回）。" },
+{ icon: "bag", label: "お仕事", bg: "linear-gradient(145deg,#d9904a,#a75e2b)", title: "お仕事", text: "その場でお仕事をしてCを稼ぐ（1日1回）。体力を使う。副業を始めると、ここに収入が上乗せされる（職場にバレるリスクつき）。" },
+{ icon: "lime", label: "LIME", bg: "#06C755", title: "LIME", text: "メッセージアプリ。友達の誘い、会社の付き合い、彼からの連絡が届く。赤い点は、新着のしるし。" },
+{ icon: "exit", label: "転職", bg: "linear-gradient(145deg,#3fbf72,#23824c)", title: "転職", text: "仕事を変える。基本の仕事と夜の仕事は、決めたらすぐ転職できる。SEと薬剤師は、勉強して資格を取ると転職できる。夜の仕事は収入が高いぶん、彼にバレるかもしれない。" },
+{ icon: "book", label: "勉強", bg: "linear-gradient(145deg,#e0a83c,#b57f1f)", title: "勉強", text: "SE・薬剤師を目指す勉強。1回ごとに受講料と体力がかかる。決められた回数をこなすと、その仕事に転職できるようになる。" },
+{ icon: "dishx", label: "食費を削る", bg: "linear-gradient(145deg,#d94a5e,#a72b3c)", title: "食費を削る", text: "食費を切り詰めて、所持金を浮かせる。そのぶん、体力が減る。" },
+{ icon: "phone", label: "友達に借りる", bg: "linear-gradient(145deg,#4ab5d9,#2b7ea7)", title: "友達に借りる", text: "友達から30,000 Cを借りる。借りるたび、友達との関係は少し冷える。" },
+{ icon: "cfin", label: "金融で借りる", bg: "linear-gradient(145deg,#d9b84a,#a7852b)", title: "金融で借りる", text: "金融から50,000 Cを借りる。利子が重いので、計画的に。" },
+{ icon: "bed", label: "休む", bg: "linear-gradient(145deg,#7a6fd0,#4c3fa0)", title: "休む", text: "家で休んで、体力を回復する。" },
+{ title: "1日の流れ", text: "「放置分」と「お仕事」は、それぞれ1日1回まで。生活の行動（転職・勉強・食費を削る・借りる・休む）から1つ選ぶと、その日の昼は終わって、夕方になる。\n最後に、勤務時間（端末を触れない時間）を設定しよう。" }
+];
+function showDayTutorial() {
+let i = 0;
+function render() {
+const pg = TUTORIAL_PAGES[i];
+const last = i === TUTORIAL_PAGES.length - 1;
+let h = '<h2 class="phase">' + pg.title + '（' + (i + 1) + '/' + TUTORIAL_PAGES.length + '）</h2>';
+if (pg.icon) h += '<div class="tutIcon">' + appIcon("tut", pg.icon === "cfin" ? '<span class="cLetter">C</span>' : APP_ICONS[pg.icon], pg.label, pg.bg, {}) + '</div>';
+h += '<p class="sub" style="white-space:pre-wrap">' + pg.text + '</p>';
+h += '<div class="btns"><button type="button" class="primary" id="tutNext">' + (last ? "勤務時間を設定する" : "つぎへ") + '</button></div>';
+show(h);
+$("tutNext").onclick = () => {
+if (last) { S.tutorialDone = true; saveGame(true); showWorkHoursSetup(); }
+else { i++; render(); }
+};
+}
+render();
 }
 
 function showSetup() {
