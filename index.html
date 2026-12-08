@@ -351,20 +351,68 @@ const CHEAT_START_MONEY = 100000000;
 // wage は時給（放置収入の計算に使う）、salary は月収（給料日用）
 // gameGain/gameCost は「ゲーム上でお仕事する」の即時収入と体力消費、texts はそのイベント文
 const JOBS = [
-{ name: "事務職", start: 9, end: 17, wage: 1250, salary: 210000, gameGain: 8000, gameCost: 15,
+{ name: "事務職", start: 9, end: 17, wage: 1250, salary: 210000, gameGain: 8000, gameCost: 15, route: "normal", starter: true,
 texts: [
 "書類の山を片付けた。地味だけど、確実にお金になる。",
 "会議で意見が通った。小さな達成感と一緒に、今日の稼ぎも確定した。"
 ]},
-{ name: "接客業（アパレル店員）", start: 10, end: 19, wage: 1350, salary: 250000, gameGain: 10000, gameCost: 18,
+{ name: "接客業（アパレル店員）", start: 10, end: 19, wage: 1350, salary: 250000, gameGain: 10000, gameCost: 18, route: "normal", starter: true,
 texts: [
 "常連のお客さんにコーデを褒められた。接客は嫌いじゃない。",
 "セールの初日で店内は戦場だった。足が棒だけど、稼ぎもそれなりになった。"
 ]},
-{ name: "夜勤（コールセンター）", start: 22, end: 30, wage: 1600, salary: 300000, gameGain: 13000, gameCost: 22,
+{ name: "夜勤（コールセンター）", start: 22, end: 30, wage: 1600, salary: 300000, gameGain: 13000, gameCost: 22, route: "normal", starter: true,
 texts: [
 "深夜の問い合わせ対応をこなした。夜勤手当は、やっぱり大きい。",
 "眠気と戦いながら朝まで働いた。空が白む頃、財布は重くなっていた。"
+]},
+{ name: "SE（システムエンジニア）", start: 9, end: 18, wage: 1900, salary: 380000, gameGain: 16000, gameCost: 20, route: "pro", studySessions: 10, studyCost: 8000,
+desc: "資格と実務で食う、品のある高収入職。",
+texts: [
+"障害対応を片付けた。画面の向こうの誰かの日常を、今日も守った。",
+"レビューが一発で通った。技術は、裏切らない。"
+]},
+{ name: "薬剤師", start: 9, end: 18, wage: 2100, salary: 420000, gameGain: 18000, gameCost: 18, route: "pro", studySessions: 20, studyCost: 25000,
+desc: "国家資格の安定職。白衣の清潔感も込みで品がある。",
+texts: [
+"調剤と服薬指導をこなした。患者さんの「ありがとう」が、地味に沁みる。",
+"今日もミスなく一日が終わった。正確さが、私の価値だ。"
+]},
+{ name: "メールレディ", start: 18, end: 26, wage: 1000, salary: 150000, gameGain: 9000, gameCost: 8, route: "night", risk: 2,
+desc: "在宅・スマホだけ・顔出しなし。夜の世界への一番やさしい入口。",
+texts: [
+"スマホでメールを返し続けた。顔も声も出さずに、今日の稼ぎが積み上がる。",
+"常連さんとのやり取りが弾んだ。文字だけの関係は、軽くて、少し寂しい。"
+]},
+{ name: "チャットレディ", start: 20, end: 28, wage: 2400, salary: 350000, gameGain: 22000, gameCost: 24, route: "night", risk: 5,
+desc: "カメラの向こうの笑顔で稼ぐ。メルレの何倍も早い、その分消耗も早い。",
+texts: [
+"配信を回し続けた。笑顔の裏で、喉も心も少しずつすり減っていく。",
+"今日は太いお客さんが付いた。稼ぎは大きい。鏡の中の自分とは、目を合わせなかった。"
+]},
+{ name: "愛人活動", start: 18, end: 26, wage: 1500, salary: 300000, gameGain: 35000, gameCost: 15, route: "night", risk: 6,
+desc: "月のお手当と、食事のたびの封筒。情緒の値段は、自分で決めるしかない。",
+texts: [
+"ホテルのラウンジで食事をした。封筒は、今日も黙って渡された。",
+"相手の話を聞いて、笑って、頷いた。それだけで大きなお金が動く世界だった。"
+]},
+{ name: "キャバクラ", start: 20, end: 27, wage: 2600, salary: 400000, gameGain: 26000, gameCost: 26, route: "night", risk: 8,
+desc: "ドレスと笑顔で夜に立つ。彼の店と地続きの世界に、足を踏み入れる。",
+texts: [
+"指名のお客さんと笑い合った。同じ夜の商売でも、立つ側が違えば景色は違った。",
+"ドレスの肩紐を直しながら思った。彼の苦労が、少しだけ分かった気がした。"
+]},
+{ name: "デリヘル", start: 18, end: 28, wage: 3200, salary: 500000, gameGain: 34000, gameCost: 30, route: "night", risk: 10,
+desc: "稼ぎは跳ね上がる。心と体の消耗も、跳ね上がる。",
+texts: [
+"ホテルの部屋を出た。エレベーターの鏡の中の自分に、小さく「お疲れ」と言った。",
+"今日の稼ぎは大きい。シャワーを長く浴びたくなった。"
+]},
+{ name: "ソープ", start: 18, end: 28, wage: 3800, salary: 600000, gameGain: 42000, gameCost: 34, route: "night", risk: 12,
+desc: "夜の世界の最深部。一番稼げて、一番削れる。",
+texts: [
+"個室の明かりは柔らかかった。稼ぎは過去最高。帰り道、足が少し重かった。",
+"湯気にまぎれて、全部洗い流した気になった。なっただけかもしれない。"
 ]}
 ];
 const JOB_HUNT_NEED = 3; // 転職活動を何回すると成功するか
@@ -1247,6 +1295,8 @@ if (S.topDayDay !== S.day) { S.topDayDay = S.day; S.topDay = Math.random() < TOP
 saveGame(true);
 let flavor = "";
 if (S.day > 1 && Math.random() < 0.45) flavor = '<div class="evtext">' + pick(DAYS_EVENTS) + "</div>";
+if (studyTarget() >= 0 && JOBS[studyTarget()]) flavor += '<div class="evtext">勉強中：「' + JOBS[studyTarget()].name + '」の資格まで、あと' + (JOBS[studyTarget()].studySessions - studyProg(studyTarget())) + '回。</div>';
+if (job().name === "メールレディ") flavor += '<div class="evtext" id="chatAdBanner" style="cursor:pointer;border:1px solid #ff8ac2">【広告】チャットレディ大募集！　メルレ経験者、優遇。在宅OKで月収35万円クラス → タップで見る</div>';
 if (S.day % PAYDAY_INTERVAL === 0) {
 flavor += '<div class="evtext">今日は給料日。夜の結果で ' + yen(effSalary()) + ' が入る予定。</div>';
 }
@@ -1257,6 +1307,8 @@ flavor + (dayMsg ? '<div class="evtext">' + dayMsg + "</div>" : "") +
 phoneHtml() +
 '<p class="sub">お仕事：' + j.name + "／" + workHoursText() + "／時給 " + yen(effWage()) + "（勤務時間は「状態」から変更できます）</p>");
 wirePhone();
+const cb = $("chatAdBanner");
+if (cb) cb.onclick = () => openJobList();
 }
 
 /* ---------- 昼のスマホ画面（アイコン選択） ---------- */
@@ -1269,6 +1321,7 @@ phone: '<svg viewBox="0 0 48 48"><path d="M14 8h8l3 11-6 4a24 24 0 0 0 9 9l4-6 1
 bed: '<svg viewBox="0 0 48 48"><path d="M5 32V18M5 27h38v5M43 32v-7a5 5 0 0 0-5-5H25v7"/><circle cx="12" cy="23" r="3.5"/></svg>',
 lime: '<svg viewBox="0 0 48 48"><path d="M10 10h28a6 6 0 0 1 6 6v14a6 6 0 0 1-6 6H24l-9 7v-7h-5a6 6 0 0 1-6-6V16a6 6 0 0 1 6-6z" fill="#fff" stroke="none" opacity=".92"/></svg>'
 };
+APP_ICONS.book = '<svg viewBox="0 0 48 48"><path d="M24 12c-3.6-3.2-8.4-4-16-4v28c7.6 0 12.4.8 16 4 3.6-3.2 8.4-4 16-4V8c-7.6 0-12.4.8-16 4z"/><path d="M24 12v28"/></svg>';
 function appIcon(id, icon, label, bg, opts) {
 opts = opts || {};
 return '<button type="button" class="app' + (opts.off ? " off" : "") + '" id="app_' + id + '">' +
@@ -1283,6 +1336,7 @@ h += appIcon("idle", APP_ICONS.clock, "放置分", "linear-gradient(145deg,#4a90
 h += appIcon("gwork", APP_ICONS.bag, "お仕事", "linear-gradient(145deg,#d9904a,#a75e2b)", { off: S.dayFlags.gameWork, dot: !S.dayFlags.gameWork });
 h += appIcon("lime", APP_ICONS.lime, "LIME", "#06C755", { off: S.day <= 1, dot: limeN > 0 });
 h += appIcon("hunt", APP_ICONS.exit, "転職", "linear-gradient(145deg,#3fbf72,#23824c)", {});
+h += appIcon("study", APP_ICONS.book, "勉強", "linear-gradient(145deg,#e0a83c,#b57f1f)", {});
 h += appIcon("save", APP_ICONS.dishx, "食費を削る", "linear-gradient(145deg,#d94a5e,#a72b3c)", {});
 h += appIcon("bfriend", APP_ICONS.phone, "友達に借りる", "linear-gradient(145deg,#4ab5d9,#2b7ea7)", {});
 h += appIcon("bfin", '<span class="cLetter">C</span>', "金融で借りる", "linear-gradient(145deg,#d9b84a,#a7852b)", {});
@@ -1297,11 +1351,92 @@ $("app_lime").onclick = () => {
 if (S.day <= 1) { dayMsg = "LIMEは、初日はまだ開けないみたいだ。"; startDay(); return;}
 openLime();
 };
-$("app_hunt").onclick = () => doDayAction(byId("hunt"));
+$("app_hunt").onclick = () => openJobList();
+$("app_study").onclick = () => doStudy();
 $("app_save").onclick = () => doDayAction(byId("save"));
 $("app_bfriend").onclick = () => doDayAction(byId("borrowFriend"));
 $("app_bfin").onclick = () => doDayAction(byId("borrowFinance"));
 $("app_rest").onclick = () => doDayAction(byId("rest"));
+}
+
+/* ---------- 転職（一発で決まる） ---------- */
+function openJobList() {
+const cur = S.player.jobIndex;
+const mk = (j, i) => {
+const isCur = i === cur;
+let note = "時給 " + yen(j.wage) + "／月収 " + yen(j.salary) + "／即時収入 " + yen(j.gameGain) + "／体力-" + j.gameCost + (j.desc ? "　" + j.desc : "");
+let label = j.name + (isCur ? "（今の仕事）" : "");
+let onClick = () => changeJob(i);
+let disabled = isCur;
+if (j.route === "night") note += "　※決めたら即就ける。高収入の代わりに負担が大きく、彼にバレるリスクがある";
+if (j.studySessions) {
+if (isQualified(i)) { note += "　※資格取得済み"; }
+else {
+const prog = studyProg(i);
+note += "　※要資格：勉強あと" + (j.studySessions - prog) + "回（1回 " + yen(j.studyCost) + "）";
+label = j.name + (studyTarget() === i ? "（勉強中 " + prog + "/" + j.studySessions + "）" : "（目指す）");
+onClick = () => setStudyTarget(i);
+disabled = false;
+}
+}
+return { label, note, disabled, onClick };
+};
+const pro = [], night = [];
+JOBS.forEach((j, i) => { (j.route === "night" ? night : pro).push(mk(j, i)); });
+show('<h2 class="phase">転職する</h2>' +
+'<p class="sub">夜の仕事は決めたら即。品のある仕事は、勉強とお金がかかる。勤務時間の設定は今のまま引き継がれる。</p>' +
+'<p class="sub">―― 品のある仕事</p>' + btnList(pro, 0) +
+'<p class="sub" style="margin-top:14px">―― 夜の仕事</p>' + btnList(night, pro.length) +
+'<div class="btns" style="margin-top:14px"><button type="button" id="jobBack">やめておく</button></div>');
+wireBtns(pro.concat(night));
+$("jobBack").onclick = () => startDay();
+}
+function studyProg(i) { return (S.studyProgress && S.studyProgress[i]) || 0; }
+function studyTarget() { return (S.studyTarget === undefined || S.studyTarget === null) ? -1 : S.studyTarget; }
+function isQualified(i) { const j = JOBS[i]; return !j.studySessions || studyProg(i) >= j.studySessions; }
+function setStudyTarget(i) {
+S.studyTarget = i;
+dayMsg = "「" + JOBS[i].name + "」を目指して勉強をはじめる。あと" + (JOBS[i].studySessions - studyProg(i)) + "回、1回 " + yen(JOBS[i].studyCost) + "。昼のスマホの「勉強」から進められる。";
+saveGame(true);
+startDay();
+}
+function doStudy() {
+const t = studyTarget();
+if (t < 0 || !JOBS[t] || !JOBS[t].studySessions) { dayMsg = "目指す資格がまだない。転職画面で品のある仕事を選ぶと、勉強をはじめられる。"; startDay(); return; }
+const j = JOBS[t], p = S.player;
+if (isQualified(t)) { dayMsg = "「" + j.name + "」の勉強はもう完了している。転職画面から就ける。"; startDay(); return; }
+if (p.money < j.studyCost) { dayMsg = "勉強のお金が足りない（1回 " + yen(j.studyCost) + "）。"; startDay(); return; }
+p.money -= j.studyCost;
+p.stamina = clamp(p.stamina - 12, 0, 100);
+if (!S.studyProgress) S.studyProgress = {};
+S.studyProgress[t] = studyProg(t) + 1;
+let msg = "「" + j.name + "」の勉強をした。（教材・講座代 -" + yen(j.studyCost) + "／体力 -12）";
+if (isQualified(t)) {
+msg += "\nついに資格が取れた！　転職画面から「" + j.name + "」に就ける。";
+addMemory("勉強を終えて「" + j.name + "」の資格を取った。");
+S.studyTarget = -1;
+}
+dayMsg = msg;
+S.dayPartDone = true;
+saveGame(true);
+toNight();
+}
+function changeJob(i) {
+S.player.jobIndex = i;
+S.player.jobHunt = 0;
+addMemory("仕事を「" + JOBS[i].name + "」に変えた。");
+dayMsg = "新しい仕事は「" + JOBS[i].name + "」。時給 " + yen(effWage()) + "／月収 " + yen(effSalary()) + "。";
+saveGame(true);
+startDay();
+}
+/* ---------- LIMEの広告 ---------- */
+function limeAds() {
+const ads = [];
+const j = job();
+if (S.day >= 2 && j.route !== "night") ads.push({ kind: "mail", name: "【広告】メールレディ募集", prev: "在宅・スマホだけ・顔出しなし。すきま時間で月収15万円も夢じゃない♪", color: "#e08a3c" });
+if (S.day >= 3 && S.day % 3 === 0 && j.name !== "愛人活動") ads.push({ kind: "match", name: "【広告】マッチングアプリ", prev: "大人の出会い、はじめてみない？　登録無料キャンペーン中。", color: "#d94a7a" });
+if (j.name === "メールレディ") ads.push({ kind: "chat", name: "【広告】チャットレディ高収入", prev: "メルレの次はチャトレ！　在宅OKで月収35万円クラス。今なら登録ボーナス付き。すごい勢いでおすすめしてくる。", color: "#c93c78" });
+return ads;
 }
 
 /* ---------- LIME（メッセージ） ---------- */
@@ -1330,8 +1465,14 @@ else { name = HOST.name; prev = m.contact.data.contact; color = "#b48be8";}
 rows += '<button type="button" class="limeRow" data-lime="' + i + '"><span class="limeAva" style="background:' + color + '">' + name.charAt(0) + '</span>' +
 '<span class="limeBody"><span class="limeName">' + name + '</span><br><span class="limePrev">' + prev + '</span></span><span class="limeDot"></span></button>';
 });
+const ads = limeAds();
+ads.forEach((a, k) => {
+rows += '<button type="button" class="limeRow" data-ad="' + k + '"><span class="limeAva" style="background:' + a.color + '">広</span>' +
+'<span class="limeBody"><span class="limeName">' + a.name + '</span><br><span class="limePrev">' + a.prev + '</span></span></button>';
+});
 show('<h2 class="phase">LIME</h2>' + rows +
 '<div class="btns"><button type="button" id="limeBack">もどる</button></div>');
+document.querySelectorAll("[data-ad]").forEach(btn => { btn.onclick = () => openJobList(); });
 $("limeBack").onclick = () => startDay();
 document.querySelectorAll("[data-lime]").forEach(btn => {
 btn.onclick = () => {
@@ -1389,7 +1530,12 @@ p.money += j.gameGain;
 p.stamina = clamp(p.stamina - j.gameCost, 0, 100);
 S.dayFlags.gameWork = true;
 S.stats.workCount++;
-dayMsg = pick(j.texts) + "\n（即時収入 +" + yen(j.gameGain) + "／体力 -" + j.gameCost + "）";
+let riskMsg = "";
+if (j.route === "night" && Math.random() * 100 < (j.risk || 0)) {
+p.stamina = clamp(p.stamina - 10, 0, 100);
+riskMsg = "\n（無理がたたって、体調を崩し気味だ。体力さらに-10）";
+}
+dayMsg = pick(j.texts) + "\n（即時収入 +" + yen(j.gameGain) + "／体力 -" + j.gameCost + "）" + riskMsg;
 saveGame(true);
 startDay();
 }
@@ -1840,6 +1986,17 @@ S.absentStreak = 0; // 来たので「行かない日」の連続はリセット
 applyInner(INNER_RULES.visit); // 通うこと自体が好感度・依存度を上げる
 S.night = newNight();
 saveGame(true);
+if (job().route === "night" && !S.discovered && Math.random() * 100 < (job().risk || 0)) {
+S.discovered = true;
+applyInner({ affection: 3, dependence: 6, yami: 8, dominance: 5 });
+addMemory("夜の仕事をしていることが" + HOST.name + "にバレた。");
+saveGame(true);
+show('<h2 class="phase">' + S.day + ' 日目・夜 — バレた</h2>' +
+'<div class="evtext">店に入った瞬間、' + HOST.name + 'の視線がいつもと違った。\n人気のない廊下で、彼は静かに言った。\n「あんた、夜、別の顔があるんだろ」\n―― スマホに届いていた「' + job().name + '」の通知を、どこかで見られていたらしい。\n否定する言葉より先に、彼の指がそっと震えていた。\n「……俺のために、そこまでしてたのか」</div>' +
+'<div class="btns"><button type="button" class="primary" id="discOk">店に入る</button></div>');
+$("discOk").onclick = () => courseSelectPhase(beforeRank, nightBefore);
+return;
+}
 courseSelectPhase(beforeRank, nightBefore);
 }
 
@@ -2300,7 +2457,7 @@ barHtml("支配欲", h.dominance || 0) +
 "<div>勤務：" + workHoursText() + "／時給：" + yen(effWage()) + "／放置で稼いだ累計：" + yen(S.stats.idleEarned || 0) + "</div>" +
 "<div>昇給ポイント：" + (p.raisePoints || 0) + "／昇給回数：" + (p.raiseCount || 0) + " 回</div>" +
 "<div>借金：" + yen(debtTotal()) + "（友達 " + yen(p.debtFriend) + "／金融 " + yen(p.debtFinance) + "）</div>" +
-"<div>体力：" + p.stamina + "／友達との関係：" + p.friendRel + "／転職活動の進捗：" + p.jobHunt + " / " + JOB_HUNT_NEED + "</div>" +
+"<div>体力：" + p.stamina + "／友達との関係：" + p.friendRel + "</div>" +
 "<div>通った回数：" + S.stats.visits + " 回／シャンパン：" + S.stats.champagnes + " 回／応援の合計：" + yen(S.stats.totalSupport) + "</div>" +
 "<div style='margin-top:18px'><b>セーブデータの書き出し・読み込み</b></div>" +
 "<div>今の記録を全部テキストにできます。ブラウザの記録が消えてしまっても、このテキストを取っておけば、読み込ませて進めた時点に戻れます。</div>" +
@@ -2544,7 +2701,7 @@ setTimeout(() => { $("copyBtn").textContent = "まとめをコピーする";}, 2
 
 /* ---------- 初期設定（仕事選び→勤務時間の設定） ---------- */
 function showSetup() {
-const items = JOBS.map((j, i) => ({
+const items = JOBS.map((j, i) => ({ j, i })).filter(x => x.j.starter).map(({ j, i }) => ({
 label: j.name,
 note: "目安の勤務 " + jobHoursText(j) + "／時給 " + yen(j.wage) + "／月収 " + yen(j.salary),
 onClick: () => {
