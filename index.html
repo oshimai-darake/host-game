@@ -66,6 +66,8 @@ p.sub{font-size:12px;opacity:.8;margin-bottom:12px;line-height:1.7}
 .delta.up{color:#9fe8b1}.delta.down{color:#ff9db1}
 /* 内面パラメータのバー */
 .bar{height:8px;background:rgba(255,255,255,.12);border-radius:4px;margin:3px 0 8px;overflow:hidden}
+.moreEarn{margin-top:30px;text-align:center;font-size:15px;color:#cfd8ff;letter-spacing:.1em}
+.moreEarn button{background:none;border:none;font-size:32px;line-height:1;color:#fff;cursor:pointer;text-shadow:0 0 12px rgba(255,255,255,.8);padding:6px 10px;font-family:inherit}
 .statPanel{border:1.5px solid;border-radius:14px;padding:12px 14px 6px;margin-bottom:14px}
 .statPanel h3{margin:0 0 9px;font-size:15.5px;letter-spacing:.05em}
 .statPanel.host{border-color:rgba(255,138,226,.55);background:rgba(90,30,80,.16)}
@@ -439,13 +441,13 @@ texts: [
 "眠気と戦いながら朝まで働いた。空が白む頃、財布は重くなっていた。"
 ]},
 { name: "SE（システムエンジニア）", start: 9, end: 18, wage: 1900, salary: 380000, gameGain: 16000, gameCost: 20, route: "pro", studySessions: 10, studyCost: 8000,
-desc: "資格と実務で食う、品のある高収入職。",
+desc: "資格と実務で食う高収入職。",
 texts: [
 "障害対応を片付けた。画面の向こうの誰かの日常を、今日も守った。",
 "レビューが一発で通った。技術は、裏切らない。"
 ]},
 { name: "薬剤師", start: 9, end: 18, wage: 2100, salary: 420000, gameGain: 18000, gameCost: 18, route: "pro", studySessions: 20, studyCost: 25000,
-desc: "国家資格の安定職。白衣の清潔感も込みで品がある。",
+desc: "国家資格の安定職。白衣の清潔感も込み。",
 texts: [
 "調剤と服薬指導をこなした。患者さんの「ありがとう」が、地味に沁みる。",
 "今日もミスなく一日が終わった。正確さが、私の価値だ。"
@@ -645,6 +647,7 @@ S.dayPartDone = false;
 }
 S.lastAccess = Date.now();
 const aLabel = (SKIP_ACTIONS.find(a => a.id === actionId) || {}).label || actionId;
+addIncome(Math.max(0, tot.money) + (tot.payday || 0));
 addMemory(startDayNo + "日目から " + n + "日間を飛ばした（昼行動：" + aLabel + "／愛那の自力売上 +" + yen(tot.selfSales) + "）。");
 saveGame(true);
 let lines = startDayNo + "日目 → " + S.day + "日目（" + n + "日ぶん）\n昼行動：" + aLabel + "\n";
@@ -1165,6 +1168,7 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const yen = n => Math.round(n).toLocaleString("ja-JP") + " C"; // ゲーム内専用通貨「C」で表示する（円表記・リアルマネー交換はなし）
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 /* 愛那の二人称は {{user}}（zeta準拠）。表示時にプレイヤーの「呼ばれたい名前」へ置換する */
+function addIncome(n) { if (!S || !S.stats) return; if (typeof S.stats.income !== "number") S.stats.income = S.stats.idleEarned || 0; if (n > 0) S.stats.income += n; }
 const userRef = () => (S && S.player && (S.player.callName || S.player.name)) || "あなた";
 const subUser = s => String(s == null? "": s).split("{{user}}").join(userRef());
 
@@ -1179,6 +1183,11 @@ host: JSON.parse(JSON.stringify(HOST.init)),
 memories: [], // {day, text}
 papas: [], // パパ活のパパたち（{id, name, age}）
 papaMail: null, // 今日のパパからのLIME（{day, papaId, text, read}）
+papaUnlocked: false, // パパ活はLIMEの広告から開始する（user指定）
+nightJobsRevealed: false, // 夜職は「もっと稼ぐ」の白いハートで出現（user指定）
+visitStyle: null, // 2回目の来店で愛那と決めた通い方
+goals: [], goalsChosen: false, goalsPending: false, // 目標（複数選択OK）
+visitDays: [], callHonored: 0, douhanDone: false,
 stats: { visits: 0, champagnes: 0, totalSupport: 0, workCount: 0, borrowCount: 0, idleEarned: 0, clubSpent: 0, friendPriority: 0, selfSales: 0},
 dayFlags: { idle: false, gameWork: false}, // その日に使ったお仕事ボタン
 lastFriendEventDay: 0, treatCounts: { pamper: 0, strict: 0, equal: 0 }, lastRankSeen: "", tutorialDone: false, openingInviteDone: false, // 最後に友人のLINEイベントが起きた日（連日は起きないようにする）
@@ -1433,7 +1442,11 @@ if (typeof s.host[k] !== "number") s.host[k] = HOST.init[k];
 // 旧セーブ互換：友達との関係が保存されていなければ初期値で補完する
 if (typeof s.player.friendRel !== "number") s.player.friendRel = PLAYER_INIT.friendRel;
 if (typeof s.player.mental !== "number") s.player.mental = PLAYER_INIT.mental;
-if (!Array.isArray(s.papas)) s.papas = []; if (typeof s.player.name !== "string") s.player.name = ""; if (typeof s.player.callName !== "string") s.player.callName = "";
+if (!Array.isArray(s.papas)) s.papas = [];
+if (s.papaUnlocked == null) s.papaUnlocked = !!(s.papas && s.papas.length);
+if (s.nightJobsRevealed == null) s.nightJobsRevealed = !!(s.player && JOBS[s.player.jobIndex] && JOBS[s.player.jobIndex].route === "night");
+if (!Array.isArray(s.goals)) s.goals = [];
+if (!Array.isArray(s.visitDays)) s.visitDays = []; if (typeof s.player.name !== "string") s.player.name = ""; if (typeof s.player.callName !== "string") s.player.callName = "";
 // 旧セーブ互換：料金・会計システムの項目を補完する
 if (s.stats && typeof s.stats.friendPriority !== "number") s.stats.friendPriority = 0; if (!s.treatCounts) s.treatCounts = { pamper: 0, strict: 0, equal: 0 }; if (typeof s.lastRankSeen !== "string") s.lastRankSeen = ""; if (typeof s.tutorialDone !== "boolean") s.tutorialDone = false; if (typeof s.openingInviteDone !== "boolean") s.openingInviteDone = false; if (!Array.isArray(s.history)) s.history = [];
 if (!s.orderCounts || typeof s.orderCounts!== "object") s.orderCounts = {};
@@ -1494,7 +1507,8 @@ return loadGame();
 function renderHeader() {
 const visitedClub = !!(S && S.stats && S.stats.visits > 0);
 ["statusBtn", "memoryBtn", "priceBtn", "catalogBtn"].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = visitedClub? "": "none"; });
-if (!S) { $("dayLine").textContent = "駆け出しホスト応援ゲーム（試作）"; $("moneyLine").textContent = ""; return; } $("moneyLine").textContent = "所持金 " + yen(S.player.money);
+if (!S) { $("dayLine").textContent = "駆け出しホスト応援ゲーム（試作）"; $("moneyLine").textContent = ""; return; } const mg = (S.goals || []).filter(g => !goalDone(g)).map(g => ({ g, rem: goalMoneyRemaining(g) })).filter(x => x.rem !== null && x.rem > 0).sort((a, b) => a.rem - b.rem)[0];
+$("moneyLine").textContent = "所持金 " + yen(S.player.money) + (mg ? "（『" + mg.g.label + "』まであと " + yen(mg.rem) + "！）" : "");
 const p = S.player, h = S.host;
 $("dayLine").textContent = S.day + "日目／" + HOST.name + "（" + HOST.reading + "）" + rankName().replace(/（[^）]*）/g, "");
 }
@@ -1544,6 +1558,7 @@ dayMsg = dayMsg? dayMsg + "\n" + rmsg: rmsg;
 addMemory(HOST.name + "の昇格に伴い、コース料金が改定された（役職：" + roleName() + "）。");
 }
 S.night = null; // 夜の注文状態は日ごとにリセットする
+if (S.goalsPending && !S.goalsChosen) { S.goalsPending = false; saveGame(true); openGoals(true); return; } // 通い方を決めた翌日は、昼の前に目標を選ぶ
 // 今月・今週のイベント発生日を抽選（済みなら何もしない）
 ensureFriendDays();
 ensureCompanyDays();
@@ -1553,7 +1568,7 @@ saveGame(true);
 let flavor = "";
 if (S.day > 1 && Math.random() < 0.45) flavor = '<div class="evtext">' + pick(DAYS_EVENTS) + "</div>";
 if (studyTarget() >= 0 && JOBS[studyTarget()]) flavor += '<div class="evtext">勉強中：「' + JOBS[studyTarget()].name + '」の資格まで、あと' + (JOBS[studyTarget()].studySessions - studyProg(studyTarget())) + '回。</div>';
-if (gigActive("mail") && !gigActive("chat")) flavor += '<div class="evtext" id="chatAdBanner" style="cursor:pointer;border:1px solid #ff8ac2">【広告】チャットレディ大募集！　メルレ経験者、優遇。在宅OKで月収35万円クラス → タップで見る</div>';
+if (S.firstVisitDone && gigActive("mail") && !gigActive("chat")) flavor += '<div class="evtext" id="chatAdBanner" style="cursor:pointer;border:1px solid #ff8ac2">【広告】チャットレディ大募集！　メルレ経験者、優遇。在宅OKで月収35万円クラス → タップで見る</div>';
 if (S.day % PAYDAY_INTERVAL === 0) {
 flavor += '<div class="evtext">今日は給料日。夜の結果で ' + yen(effSalary()) + ' が入る予定。</div>';
 }
@@ -1563,11 +1578,13 @@ show('<h2 class="phase">' + S.day + ' 日目・昼</h2>' +
 flavor + (dayMsg ? '<div class="evtext">' + dayMsg + "</div>" : "") +
 phoneHtml() +
 '<div class="btns"><button type="button" id="skipDaysBtn">次の来店日まで飛ばす（放置収入なし）</button></div>' +
+(S.visitStyle ? '<div class="evtext">通い方：「' + S.visitStyle + '」' + ((S.goals && S.goals.length) ? "\n目標：\n" + S.goals.map(g => "・" + g.label + "（" + goalStatusText(g) + "）").join("\n") : "\n目標：まだ決めていない") + '</div><div class="btns"><button type="button" id="goalsBtn">目標を確認・変更する</button></div>' : "") +
 '<p class="sub">お仕事：' + j.name + "／" + workHoursText() + "／時給 " + yen(effWage()) + "（勤務時間は「状態」から変更できます）</p>");
 wirePhone();
 const sb = $("skipDaysBtn"); if (sb) sb.onclick = () => openSkipDays();
+const gb = $("goalsBtn"); if (gb) gb.onclick = () => openGoals(false);
 const cb = $("chatAdBanner");
-if (cb) cb.onclick = () => openJobList();
+if (cb) cb.onclick = () => openGigStart("chat");
 }
 
 /* ---------- 昼のスマホ画面（アイコン選択） ---------- */
@@ -1624,6 +1641,12 @@ $("app_rest").onclick = () => doDayAction(byId("rest"));
 }
 
 /* ---------- 転職（一発で決まる） ---------- */
+/* 店で使うお金が収入を上回り始めたら、転職画面の最下層に「もっと稼ぐ」が出る（user指定） */
+function earnMoreVisible() {
+const spent = (S.stats && S.stats.clubSpent) || 0;
+const inc = (S.stats && typeof S.stats.income === "number") ? S.stats.income : ((S.stats && S.stats.idleEarned) || 0);
+return spent >= 50000 && spent > inc;
+}
 function openJobList() { pushNav(() => startDay(), "day");
 const cur = S.player.jobIndex;
 const mk = (j, i) => {
@@ -1647,18 +1670,18 @@ return { label, note, disabled, onClick };
 };
 const pro = [], night = [];
 JOBS.forEach((j, i) => { (j.route === "night" ? night : pro).push(mk(j, i)); });
-const gigItems = SIDE_GIGS.map(g => {
-const on = gigActive(g.id), banned = gigBanned(g);
-return { label: g.name + (on ? "（副業中）" : banned ? "（バレたので休止中）" : ""), note: "お仕事1回 +" + yen(g.gain) + "／体力-" + g.cost + "　" + g.desc + "　※職場にバレるリスクがある", disabled: banned, onClick: () => toggleGig(g.id) };
-});
-show('<h2 class="phase">転職する</h2>' +
-'<p class="sub">夜の仕事は決めたら即。品のある仕事は、勉強とお金がかかる。勤務時間の設定は今のまま引き継がれる。</p>' +
-'<p class="sub">―― 品のある仕事</p>' + btnList(pro, 0) +
-'<p class="sub" style="margin-top:14px">―― 夜の仕事</p>' + btnList(night, pro.length) +
-'<p class="sub" style="margin-top:14px">―― 副業（昼職と両立できる）</p>' + btnList(gigItems, pro.length + night.length) +
-'<div class="btns" style="margin-top:14px"><button type="button" id="jobBack">やめておく</button></div>');
-wireBtns(pro.concat(night, gigItems));
+let jobHtml = '<h2 class="phase">転職する</h2>' +
+'<p class="sub">夜の仕事は決めたら即。資格の仕事は、勉強とお金がかかる。勤務時間の設定は今のまま引き継がれる。</p>' +
+'<p class="sub">―― 昼の仕事</p>' + btnList(pro, 0);
+if (S.nightJobsRevealed) jobHtml += '<p class="sub" style="margin-top:14px">―― 夜の仕事</p>' + btnList(night, pro.length);
+jobHtml += '<p class="sub" style="margin-top:14px">副業（メールレディ・チャットレディ）とパパ活は、通い始めてからLIMEの広告経由で始められます。</p>' +
+'<div class="btns" style="margin-top:14px"><button type="button" id="jobBack">やめておく</button></div>';
+if (!S.nightJobsRevealed && earnMoreVisible()) jobHtml += '<div class="moreEarn">もっと稼ぐ <button type="button" id="heartBtn" aria-label="もっと稼ぐ">♡</button></div>';
+show(jobHtml);
+wireBtns(S.nightJobsRevealed ? pro.concat(night) : pro);
 $("jobBack").onclick = () => startDay();
+const hb = $("heartBtn");
+if (hb) hb.onclick = () => { S.nightJobsRevealed = true; addMemory("「もっと稼ぐ」の先に、夜の仕事が選べるようになった。"); saveGame(true); openJobList(); };
 }
 function studyProg(i) { return (S.studyProgress && S.studyProgress[i]) || 0; }
 function studyTarget() { return (S.studyTarget === undefined || S.studyTarget === null) ? -1 : S.studyTarget; }
@@ -1671,7 +1694,7 @@ startDay();
 }
 function doStudy() {
 const t = studyTarget();
-if (t < 0 || !JOBS[t] || !JOBS[t].studySessions) { dayMsg = "目指す資格がまだない。転職画面で品のある仕事を選ぶと、勉強をはじめられる。"; startDay(); return; }
+if (t < 0 || !JOBS[t] || !JOBS[t].studySessions) { dayMsg = "目指す資格がまだない。転職画面で資格の仕事を選ぶと、勉強をはじめられる。"; startDay(); return; }
 const j = JOBS[t], p = S.player;
 if (isQualified(t)) { dayMsg = "「" + j.name + "」の勉強はもう完了している。転職画面から就ける。"; startDay(); return; }
 if (p.money < j.studyCost) { dayMsg = "勉強のお金が足りない（1回 " + yen(j.studyCost) + "）。"; startDay(); return; }
@@ -1702,9 +1725,10 @@ startDay();
 function limeAds() {
 const ads = [];
 const j = job();
-if (S.day >= 2 && !gigActive("mail")) ads.push({ kind: "mail", name: "【広告】メールレディ募集", prev: "在宅・スマホだけ・顔出しなし。昼職の合間の副業に♪", color: "#e08a3c" });
+if (S.day >= 2 && S.firstVisitDone && !gigActive("mail")) ads.push({ kind: "mail", name: "【広告】メールレディ募集", prev: "在宅・スマホだけ・顔出しなし。昼職の合間の副業に♪", color: "#e08a3c" });
 
-if (gigActive("mail") && !gigActive("chat")) ads.push({ kind: "chat", name: "【広告】チャットレディ高収入", prev: "メルレの次はチャトレ！　在宅OKで稼ぎは段違い。今なら登録ボーナス付き。すごい勢いでおすすめしてくる。", color: "#c93c78" });
+if (S.firstVisitDone && gigActive("mail") && !gigActive("chat")) ads.push({ kind: "chat", name: "【広告】チャットレディ高収入", prev: "メルレの次はチャトレ！　在宅OKで稼ぎは段違い。今なら登録ボーナス付き。すごい勢いでおすすめしてくる。", color: "#c93c78" });
+if (S.day >= 2 && S.firstVisitDone && !S.papaUnlocked) ads.push({ kind: "papa", name: "【広告】マッチングアプリ", prev: "大人の出会い、はじめてみない？　パパ活デビュー応援キャンペーン中。", color: "#d94a7a" });
 return ads;
 }
 
@@ -1738,6 +1762,27 @@ show('<h2 class="phase">LIME — ' + papa.name + "（" + papa.age + "）</h2>" +
 '<div class="btns"><button type="button" id="papaMailBack">もどる</button></div>');
 $("papaMailBack").onclick = () => openLime();
 }
+/* 副業・パパ活は、通い始めてからLIMEの広告経由でしか始められない（user指定） */
+function openGigStart(kind) {
+pushNav(() => startDay(), "day");
+const back = '<div class="btns"><button type="button" id="gigBackBtn">やめておく</button></div>';
+if (kind === "papa") {
+if (S.papaUnlocked) { show('<h2 class="phase">マッチングアプリ</h2><div class="evtext">パパ活はもう始めている。夜の選択肢から「パパ活する」を選べる。</div>' + back); $("gigBackBtn").onclick = () => startDay(); return; }
+show('<h2 class="phase">マッチングアプリ</h2><div class="evtext">大人の出会いを仲介するアプリの広告。\n顔合わせとデートでお手当がもらえる「パパ活」が、夜の選択肢に増える。\n（パパ活をする夜は、お店には行けない。メンタルも削れる）</div>' +
+'<div class="btns"><button type="button" class="primary" id="gigStartBtn">パパ活をはじめる</button><button type="button" id="gigBackBtn">やめておく</button></div>');
+$("gigStartBtn").onclick = () => { S.papaUnlocked = true; addMemory("LIMEの広告から、パパ活をはじめた。"); saveGame(true); dayMsg = "パパ活をはじめた。夜の選択肢に「パパ活する」が増えた。"; startDay(); };
+$("gigBackBtn").onclick = () => startDay();
+return;
+}
+const g = SIDE_GIGS.find(x => x.id === kind);
+if (!g) { startDay(); return; }
+if (gigActive(kind)) { show('<h2 class="phase">' + g.name + '</h2><div class="evtext">この副業はもう始めている。昼のお仕事に収入が上乗せされる。</div>' + back); $("gigBackBtn").onclick = () => startDay(); return; }
+if (gigBanned(g)) { show('<h2 class="phase">' + g.name + '</h2><div class="evtext">前に職場にバレてしまったので、しばらくは始められない。</div>' + back); $("gigBackBtn").onclick = () => startDay(); return; }
+show('<h2 class="phase">' + g.name + '（広告）</h2><div class="evtext">' + g.desc + '\nお仕事1回につき +' + yen(g.gain) + "／体力-" + g.cost + "。昼のお仕事に収入が上乗せされる。\n※職場にバレるリスクがある。</div>" +
+'<div class="btns"><button type="button" class="primary" id="gigStartBtn">はじめる</button><button type="button" id="gigBackBtn">やめておく</button></div>');
+$("gigStartBtn").onclick = () => { setGig(kind, true); addMemory("LIMEの広告から、副業「" + g.name + "」をはじめた。"); saveGame(true); dayMsg = "副業「" + g.name + "」をはじめた。昼のお仕事に収入が上乗せされる。……職場にだけは、バレないように。"; startDay(); };
+$("gigBackBtn").onclick = () => startDay();
+}
 function openLime() { pushNav(() => startDay(), "day");
 const list = limePending();
 let rows = "";
@@ -1763,7 +1808,7 @@ rows += '<button type="button" class="limeRow" data-papa="1"><span class="limeAv
 '<span class="limeBody"><span class="limeName">' + papa.name + "（" + papa.age + "）" + '</span><br><span class="limePrev">' + pm.text + '</span></span><span class="limeDot"></span></button>'; }
 show('<h2 class="phase">LIME</h2>' + rows +
 '<div class="btns"><button type="button" id="limeBack">もどる</button></div>');
-document.querySelectorAll("[data-ad]").forEach(btn => { btn.onclick = () => openJobList(); });
+document.querySelectorAll("[data-ad]").forEach(btn => { btn.onclick = () => openGigStart(ads[Number(btn.dataset.ad)].kind); });
 document.querySelectorAll("[data-papa]").forEach(btn => { btn.onclick = () => openPapaMail(); });
 $("limeBack").onclick = () => startDay();
 document.querySelectorAll("[data-lime]").forEach(btn => {
@@ -1806,7 +1851,7 @@ return;
 }
 const amt = pend.amount, mins = pend.minutes;
 S.player.money += amt;
-S.stats.idleEarned += amt;
+S.stats.idleEarned += amt; addIncome(amt);
 S.dayFlags.idle = true;
 S.idlePending = { minutes: 0, amount: 0 };
 addMemory("仕事の放置分 " + yen(amt) + " を受け取った（" + fmtDuration(mins) + "／放置で稼いだ累計 " + yen(S.stats.idleEarned) + "）。");
@@ -1818,7 +1863,7 @@ startDay();
 function doGameWork() {
 if (S.dayFlags.gameWork) return;
 const j = job(), p = S.player;
-p.money += j.gameGain;
+p.money += j.gameGain; addIncome(j.gameGain);
 p.stamina = clamp(p.stamina - j.gameCost, 0, 100);
 if (j.mentalCost) p.mental = clamp(p.mental - j.mentalCost, 0, 100); // 夜職はメンタルも削れる（user指定）
 S.dayFlags.gameWork = true;
@@ -1832,7 +1877,7 @@ let gigMsg = "";
 const activeGigs = SIDE_GIGS.filter(g => gigActive(g.id));
 if (activeGigs.length) {
 let gsum = 0;
-activeGigs.forEach(g => { p.money += g.gain; gsum += g.gain; p.stamina = clamp(p.stamina - g.cost, 0, 100); });
+activeGigs.forEach(g => { p.money += g.gain; addIncome(g.gain); gsum += g.gain; p.stamina = clamp(p.stamina - g.cost, 0, 100); });
 gigMsg = "\n（副業分 +" + yen(gsum) + "）";
 for (const g of activeGigs) {
 if (Math.random() * 100 < g.risk) {
@@ -2261,6 +2306,7 @@ let text = extraText || "パパ活の夜が終わった。";
 if (S.topDay) { text += "\n" + HOST_CONTACT.top.missText; applyInner({ yami: 2 }); addMemory("一位が見えていた日だったのに、店に行かなかった。"); }
 if (S.nightSceneId) { text += "\n" + hostMissText(); applyInner({ trust: -2, yami: 3 }); S.nightSceneId = null; S.nightBoost = 1; }
 text += "\n" + applySelfSales();
+addIncome(ns.earned);
 addMemory("店に行かず、パパ活をした（今夜の稼ぎ +" + yen(ns.earned) + "／メンタル " + ns.mentalStart + "→" + p.mental + "）。");
 saveGame(true);
 show('<h2 class="phase">' + S.day + ' 日目・夜 — パパ活の結果</h2>' +
@@ -2279,9 +2325,9 @@ const canGo = p.money >= minPrice && p.stamina >= VISIT_STAMINA;
 const items = [
 { label: "店に行く", note: "コース料金は " + yen(minPrice) + " から／体力-" + VISIT_STAMINA + (canGo? "": "（今は行けない）"),
 disabled:!canGo, onClick: goClub},
-{ label: "パパ活する", note: "今夜は店に行けない／顔合わせ（1人5,000C）とパパとのデートで稼ぐ／メンタルが削れる", onClick: papaNightStart },
 { label: "今日は行かない", note: "家で過ごす（体力が少し回復／彼の様子が分かる）", onClick: skipNight}
 ];
+if (S.papaUnlocked) items.splice(1, 0, { label: "パパ活する", note: "今夜は店に行けない／顔合わせ（1人5,000C）とパパとのデートで稼ぐ／メンタルが削れる", onClick: papaNightStart });
 show('<h2 class="phase">' + S.day + ' 日目・夜 — 今日はお店に行く？</h2>' +
 '<p class="sub">' + HOST.name + ' のいる店は、今夜も灯りがついている。行くかどうかは、あなたが決める。</p>' + btnList(items));
 wireBtns(items);
@@ -2308,6 +2354,121 @@ show('<h2 class="phase">' + S.day + ' 日目・夜</h2>' +
 '<div class="delta">' + deltaHtml({ stamina: p.stamina - beforeStamina }) + "</div>" +
 '<div class="btns"><button type="button" class="primary" id="toResult">結果へ</button></div>');
 $("toResult").onclick = () => resultPhase(before);
+}
+
+/* 2回目の来店：愛那と2人で「通い方」を決める（台詞は仮案） */
+function playStyleScene(beforeRank, nightBefore) {
+const lines = [
+{ name: "", text: "席に着くと、愛那が少しだけ改まった顔をした。" },
+{ name: "愛那", text: "あのさ、今日は聞きたいことがあって" },
+{ name: "愛那", text: "{{user}}、これからどうやって通ってくれるのかなって。……俺、予定を立てるのが下手でさ。先が分かると、すごく助かる" },
+{ name: "愛那", text: "無理のない範囲でいいんだ。{{user}}の通い方、教えて？" }
+];
+playLines(lines, () => {
+showNovelChoices([
+{ label: "毎週来る", response: [{ name: "愛那", text: "毎週……！　ほんと？　じゃあ俺、毎週ちゃんと待ってる" }], effects: { affection: 2, dependence: 2 } },
+{ label: "月に2回くらい", response: [{ name: "愛那", text: "月2かあ。うん、それでも十分嬉しい。来る日は全力で楽しませる" }], effects: { affection: 1, trust: 1 } },
+{ label: "無理なく月1で通う", response: [{ name: "愛那", text: "月1……そっか。でも、来てくれるんだよね。それだけでいい" }], effects: { trust: 1 } },
+{ label: "呼んでくれた時は必ず行く", response: [{ name: "愛那", text: "……！　俺が呼んだら、来てくれるの？　……分かった。ここぞって時だけ、呼ぶ" }], effects: { affection: 2, trust: 2 } },
+{ label: "特別な日だけ", response: [{ name: "愛那", text: "特別な日、か。……じゃあ俺、その日を増やせるように頑張る" }], effects: { trust: 1 } }
+], o => {
+S.visitStyle = o.label;
+if (o.effects) applyInner(o.effects);
+addMemory("2回目の来店で、愛那と通い方を決めた：「" + o.label + "」");
+S.goalsPending = true;
+saveGame(true);
+playLines(o.response || [], () => courseSelectPhase(beforeRank, nightBefore));
+});
+$("novel").style.display = "block";
+});
+}
+
+/* ---------- 目標（複数選択OK。通い方を決めた翌日の昼の前に、{{user}}だけで選ぶ。user指定） ---------- */
+const GOAL_FIXED = [
+{ id: "save300", kind: "save", amount: 300000, label: "300,000 C貯める" },
+{ id: "save500", kind: "save", amount: 500000, label: "500,000 C貯める" },
+{ id: "save1000", kind: "save", amount: 1000000, label: "1,000,000 C貯める" },
+{ id: "rank2", kind: "rank", rankIdx: 2, label: "愛那を指名ホストにする" },
+{ id: "rank3", kind: "rank", rankIdx: 3, label: "愛那を人気ホストにする" },
+{ id: "rank6", kind: "rank", rankIdx: 6, label: "愛那をNo.1にする" },
+{ id: "visits10", kind: "visits", count: 10, label: "通算10回通う" },
+{ id: "visits30", kind: "visits", count: 30, label: "通算30回通う" },
+{ id: "monthly1", kind: "monthly", label: "無理なく月1で通う" },
+{ id: "callgo", kind: "pledge", label: "呼んでくれた時は必ず行く" },
+{ id: "douhan", kind: "douhan", label: "愛那と同伴する" },
+{ id: "debtfree", kind: "debt", label: "借金を全部返す" }
+];
+const goalKey = g => g.kind + ":" + (g.id || g.targetId || g.targetName || "");
+function goalHas(key) { return (S.goals || []).some(g => goalKey(g) === key); }
+function toggleGoal(g) {
+const k = goalKey(g);
+S.goals = goalHas(k) ? (S.goals || []).filter(x => goalKey(x) !== k) : (S.goals || []).concat([g]);
+saveGame(true);
+}
+function goalDone(g) {
+const p = S.player;
+switch (g.kind) {
+case "save": return p.money >= g.amount;
+case "rank": return S.host.sales >= RANKS[g.rankIdx].threshold;
+case "visits": return (S.stats.visits || 0) >= g.count;
+case "monthly": return (S.visitDays || []).some(d => S.day - d < 30);
+case "pledge": return false; // 約束型は「達成」で終わらない
+case "douhan": return !!S.douhanDone;
+case "debt": return debtTotal() === 0 && (S.stats.borrowCount || 0) > 0;
+case "champagne": return (S.champagneLog || []).some(x => x.name === g.targetName);
+case "bottle": return (S.decorative || []).some(x => x.id === g.targetId);
+}
+return false;
+}
+function goalMoneyRemaining(g) {
+if (goalDone(g)) return null;
+if (g.kind === "save") return Math.max(0, g.amount - S.player.money);
+if (g.kind === "champagne" || g.kind === "bottle") return Math.max(0, taxIncl(g.targetPrice || 0) - S.player.money);
+return null;
+}
+function goalStatusText(g) {
+if (goalDone(g)) return "達成！";
+const p = S.player;
+switch (g.kind) {
+case "save": return "あと " + yen(g.amount - p.money);
+case "rank": return "売上あと " + yen(RANKS[g.rankIdx].threshold - S.host.sales);
+case "visits": return "あと " + (g.count - (S.stats.visits || 0)) + " 回";
+case "monthly": return "直近30日はまだ来店なし";
+case "pledge": return "継続中（呼んでくれた日に行った回数：" + (S.callHonored || 0) + "）";
+case "douhan": return "まだ";
+case "debt": return (S.stats.borrowCount || 0) > 0 ? "借金残り " + yen(debtTotal()) : "まだ借りていない";
+case "champagne": case "bottle": { const r = goalMoneyRemaining(g); if (r === null) return ""; return r > 0 ? "あと " + yen(r) + "（TAX込み " + yen(taxIncl(g.targetPrice || 0)) + "）" : "買える額は貯まった（あとは注文するだけ）"; }
+}
+return "";
+}
+function openGoals(intro) { pushNav(() => startDay(), "day"); renderGoals(intro, null); }
+function renderGoals(intro, picker) {
+let items = [], html = "";
+if (!picker) {
+html = '<h2 class="phase">目標</h2>' +
+'<p class="sub">' + (intro ? "昼時間の前に、目標を決めよう。複数選んでOK。あとからいつでも変更できる。" : "目標の確認・変更。複数選んでOK。タップで付け外しできる。") + '</p>';
+items = GOAL_FIXED.map(g => ({ label: (goalHas(goalKey(g)) ? "✓ " : "　") + g.label, note: goalHas(goalKey(g)) ? goalStatusText(g) : "", onClick: () => { toggleGoal(g); renderGoals(intro, null); } }));
+items.push({ label: "シャンパンを目標にする", note: "図鑑（シャンパン一覧）から選ぶ", onClick: () => renderGoals(intro, "champagne") });
+items.push({ label: "飾りボトルを目標にする", note: "図鑑（飾りボトル一覧）から選ぶ", onClick: () => renderGoals(intro, "bottle") });
+html += btnList(items);
+} else if (picker === "champagne") {
+html = '<h2 class="phase">目標にするシャンパン</h2><p class="sub">入れたいシャンパンを選んでね（複数OK）。価格はTAX別。</p>';
+items = CHAMPAGNES.map(c => { const g = { kind: "champagne", targetId: c.id, targetName: c.name, targetPrice: c.price, label: "シャンパン「" + c.name + "」を入れる" };
+return { label: (goalHas(goalKey(g)) ? "✓ " : "　") + c.name, note: yen(c.price) + (goalHas(goalKey(g)) ? "／" + goalStatusText(g) : ""), onClick: () => { toggleGoal(g); renderGoals(intro, "champagne"); } }; });
+items.push({ label: "もどる", note: "", onClick: () => renderGoals(intro, null) });
+html += btnList(items);
+} else {
+html = '<h2 class="phase">目標にする飾りボトル</h2><p class="sub">買いたい飾りボトルを選んでね（複数OK）。価格はTAX別。</p>';
+items = DECORATIVE_BOTTLES.map(d => { const g = { kind: "bottle", targetId: d.id, targetName: d.name, targetPrice: d.price, label: "飾りボトル「" + d.name + "」を買う" };
+return { label: (goalHas(goalKey(g)) ? "✓ " : "　") + d.name, note: yen(d.price) + (goalHas(goalKey(g)) ? "／" + goalStatusText(g) : ""), onClick: () => { toggleGoal(g); renderGoals(intro, "bottle"); } }; });
+items.push({ label: "もどる", note: "", onClick: () => renderGoals(intro, null) });
+html += btnList(items);
+}
+if (!picker) html += '<div class="btns" style="margin-top:14px"><button type="button" class="primary" id="goalsDone">決定</button></div>';
+show(html);
+wireBtns(items);
+const gd = $("goalsDone");
+if (gd) gd.onclick = () => { S.goalsChosen = true; saveGame(true); startDay(); };
 }
 
 /* ---------- ノベル画面 ---------- */
@@ -2462,7 +2623,7 @@ const beforeRank = rankIndex();
 const nightBefore = JSON.parse(JSON.stringify(h));
 p.stamina = clamp(p.stamina - VISIT_STAMINA, 0, 100);
 h.nominations += 1;
-S.stats.visits++;
+S.stats.visits++; (S.visitDays = S.visitDays || []).push(S.day); if (hostContactFor()) S.callHonored = (S.callHonored || 0) + 1;
 S.lastRankSeen = rankName();
 S.absentStreak = 0; // 来たので「行かない日」の連続はリセット
 applyInner(INNER_RULES.visit); // 通うこと自体が好感度・依存度を上げる
@@ -2484,6 +2645,7 @@ courseSelectPhase(beforeRank, nightBefore);
 
 // 入店時のコース選択（料金とTAXの扱いを、選ぶ前に確認できるようにする）
 function courseSelectPhase(beforeRank, nightBefore) {
+if (S.stats.visits === 2 && !S.visitStyle) { playStyleScene(beforeRank, nightBefore); return; } // 2回目の来店で通い方を決める（user指定）
 const p = S.player, r = role();
 const items = [];
 if (S.day === 1 && !S.firstVisitDone) { chooseCourse("first", beforeRank, nightBefore); return; } // 1日目はコース選択なしで初回（user決定）
@@ -2507,7 +2669,7 @@ function chooseCourse(courseId, beforeRank, nightBefore) {
 S.night.courseId = courseId;
 if (courseId === "first") S.firstVisitDone = true;
 let intro = null;
-if (S.night.douhan) {
+if (S.night.douhan) { S.douhanDone = true;
 // 同伴：同伴料・同伴先の飲食代ともプレイヤーは払わない（飲食代は彼の自腹）。彼には小さな影響がある（仮バランス）
 applyInner(DOUHAN.effects);
 intro = { name: "", text: DOUHAN.text};
@@ -2983,7 +3145,7 @@ notes += "金融の利子 +" + yen(interest) + "（借金は " + yen(debtTotal()
 if (S.topAchieved) notes += "今日の売上No.1は " + HOST.name + " だった。\n";
 // 給料日
 if (S.day % PAYDAY_INTERVAL === 0) {
-p.money += effSalary();
+p.money += effSalary(); addIncome(effSalary());
 notes += "給料日：月収 " + yen(effSalary()) + " が入った。\n";
 addMemory("給料日。月収 " + yen(effSalary()) + " が入った。");
 }
@@ -3004,6 +3166,8 @@ else if (h.trust >= 15) parts.push(HOST.name + "は{{user}}を「来てくれる
 else parts.push(HOST.name + "と{{user}}はまだ出会ったばかりで、関係はこれから深まっていくところ");
 if (S.stats.champagnes > 0) parts.push("シャンパンを入れた回数は" + S.stats.champagnes + "回");
 if (S.stats.visits > 0) parts.push("店に通った回数は" + S.stats.visits + "回、応援に使った金額の合計は" + yen(S.stats.totalSupport));
+if (S.visitStyle) parts.push("愛那と決めた通い方は「" + S.visitStyle + "」");
+if (S.goals && S.goals.length) parts.push("今の目標は" + S.goals.map(g => "「" + g.label + "」").join("、"));
 if (S.player.debtFinance > 0) parts.push("{{user}}は彼の応援のために金融からも借金をしていて、生活は綱渡りになっている");
 else if (S.player.debtFriend > 0) parts.push("{{user}}は彼の応援のために友達からお金を借りていて、関係に少し影が落ちている");
 if (h.confidence >= 70) parts.push(HOST.name + "は自信をつけてきて、辞めたいと漏らすことは減った");
@@ -3111,6 +3275,7 @@ barHtml("メンタル", (p.mental == null? 100: p.mental), "#8ab8ff") +
 barHtml("友達との関係", p.friendRel || 0, "#ffb86b") +
 (S.papas && S.papas.length? "<div>交流：パパ " + S.papas.length + " 人（" + S.papas.map(x => x.name + "（" + x.age + "）").join("、") + "）</div>": "") +
 "<div>仕事：" + job().name + "（月収 " + yen(effSalary()) + "）／所持金：" + yen(p.money) + "</div>" +
+"<div>副業：" + (SIDE_GIGS.filter(g => gigActive(g.id)).map(g => g.name).join("、") || "なし") + (S.papaUnlocked ? "／パパ活：はじめている" : "") + "</div>" +
 "<div>勤務：" + workHoursText() + "／時給：" + yen(effWage()) + "／放置で稼いだ累計：" + yen(S.stats.idleEarned || 0) + "</div>" +
 "<div>昇給ポイント：" + (p.raisePoints || 0) + "／昇給回数：" + (p.raiseCount || 0) + " 回</div>" +
 "<div>借金：" + yen(debtTotal()) + "（友達 " + yen(p.debtFriend) + "／金融 " + yen(p.debtFinance) + "）</div>" +
