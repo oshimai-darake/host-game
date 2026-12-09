@@ -374,6 +374,7 @@ money: 60000, // 所持金
 debtFriend: 0, // 友達からの借金
 debtFinance: 0, // 金融からの借金
 stamina: 80, // 体力 0-100
+mental: 100, // メンタル 0-100（パパ活で削れる。朝に少し回復）
 jobIndex: 0, // JOBS の何番目の仕事か（開始時の設定画面で選ぶ）
 workStartMin: null, // 勤務開始（0〜1439分。ユーザーが設定。null の間は仕事の目安で補完）
 workEndMin: null, // 勤務終了（0〜1439分。開始より小さい場合は翌日扱い＝日付またぎ）
@@ -421,19 +422,19 @@ texts: [
 "調剤と服薬指導をこなした。患者さんの「ありがとう」が、地味に沁みる。",
 "今日もミスなく一日が終わった。正確さが、私の価値だ。"
 ]},
-{ name: "キャバクラ", start: 20, end: 27, wage: 2600, salary: 400000, gameGain: 26000, gameCost: 26, route: "night", risk: 8,
+{ name: "キャバクラ", start: 20, end: 27, wage: 2600, salary: 400000, gameGain: 26000, gameCost: 26, mentalCost: 8, route: "night", risk: 8,
 desc: "ドレスと笑顔で夜に立つ。彼の店と地続きの世界に、足を踏み入れる。",
 texts: [
 "指名のお客さんと笑い合った。同じ夜の商売でも、立つ側が違えば景色は違った。",
 "ドレスの肩紐を直しながら思った。彼の苦労が、少しだけ分かった気がした。"
 ]},
-{ name: "デリヘル", start: 18, end: 28, wage: 3200, salary: 500000, gameGain: 34000, gameCost: 30, route: "night", risk: 10,
+{ name: "デリヘル", start: 18, end: 28, wage: 3200, salary: 500000, gameGain: 34000, gameCost: 30, mentalCost: 14, route: "night", risk: 10,
 desc: "稼ぎは跳ね上がる。心と体の消耗も、跳ね上がる。",
 texts: [
 "ホテルの部屋を出た。エレベーターの鏡の中の自分に、小さく「お疲れ」と言った。",
 "今日の稼ぎは大きい。シャワーを長く浴びたくなった。"
 ]},
-{ name: "ソープ", start: 18, end: 28, wage: 3800, salary: 600000, gameGain: 42000, gameCost: 34, route: "night", risk: 12,
+{ name: "ソープ", start: 18, end: 28, wage: 3800, salary: 600000, gameGain: 42000, gameCost: 34, mentalCost: 20, route: "night", risk: 12,
 desc: "夜の世界の最深部。一番稼げて、一番削れる。",
 texts: [
 "個室の明かりは柔らかかった。稼ぎは過去最高。帰り道、足が少し重かった。",
@@ -454,12 +455,6 @@ texts: [
 "配信を回し続けた。笑顔の裏で、喉も心も少しずつすり減っていく。",
 "今日は太いお客さんが付いた。稼ぎは大きい。鏡の中の自分とは、目を合わせなかった。"
 ]},
-{ id: "papa", name: "パパ活", gain: 25000, cost: 10, risk: 6,
-desc: "食事とお手当。大人の関係を、自分で値付けする。",
-texts: [
-"ホテルのラウンジで食事をした。封筒は、今日も黙って渡された。",
-"相手の話を聞いて、笑って、頷いた。それだけで大きなお金が動く世界だった。"
-]}
 ];
 function gigActive(id) { return Array.isArray(S.sideGigs) && S.sideGigs.includes(id); }
 function setGig(id, on) {
@@ -566,6 +561,7 @@ if (id === "work") {
 const j = job();
 p.money += j.gameGain; tot.money += j.gameGain; tot.workDays++;
 p.stamina = clamp(p.stamina - j.gameCost, 0, 100);
+if (j.mentalCost) p.mental = clamp(p.mental - j.mentalCost, 0, 100);
 S.stats.workCount++;
 if (j.route === "night" && Math.random() * 100 < (j.risk || 0)) p.stamina = clamp(p.stamina - 10, 0, 100);
 const activeGigs = SIDE_GIGS.filter(g => gigActive(g.id));
@@ -601,7 +597,7 @@ if (isQualified(ti)) { tot.notes.push("「" + JOBS[ti].name + "」の資格が�
 function executeSkipDays(n, actionId) {
 const p = S.player;
 const startDayNo = S.day;
-const beforeMoney = p.money, beforeStamina = p.stamina;
+const beforeMoney = p.money, beforeStamina = p.stamina, beforeMental = p.mental;
 const tot = { money: 0, selfSales: 0, interest: 0, payday: 0, workDays: 0, studyDays: 0, notes: [], rankUps: [] };
 for (let k = 0; k < n; k++) {
 skipDaytimeAction(actionId, tot);
@@ -626,6 +622,7 @@ saveGame(true);
 let lines = startDayNo + "日目 → " + S.day + "日目（" + n + "日ぶん）\n昼行動：" + aLabel + "\n";
 lines += "所持金：" + yen(beforeMoney) + " → " + yen(p.money) + "（昼行動 " + (tot.money >= 0 ? "+" : "") + yen(tot.money) + (tot.payday ? "／給料日 +" + yen(tot.payday) : "") + (tot.interest ? "／金融の利子 +" + yen(tot.interest) + "（借金）" : "") + ")\n";
 lines += "体力：" + beforeStamina + " → " + p.stamina + "\n";
+lines += "メンタル：" + beforeMental + " → " + p.mental + "\n";
 lines += "愛那の自力売上：+" + yen(tot.selfSales) + "（累計 " + yen(S.host.sales) + "／ランク " + rankName() + ")" + (tot.rankUps.length ? "\n―― ランクアップ！　" + tot.rankUps.join(" → ") : "") + "\n";
 lines += "放置収入：なし";
 if (tot.studyDays) lines += "\n勉強：" + tot.studyDays + "回進んだ";
@@ -1152,6 +1149,8 @@ day: 1,
 player: JSON.parse(JSON.stringify(PLAYER_INIT)),
 host: JSON.parse(JSON.stringify(HOST.init)),
 memories: [], // {day, text}
+papas: [], // パパ活のパパたち（{id, name, age}）
+papaMail: null, // 今日のパパからのLIME（{day, papaId, text, read}）
 stats: { visits: 0, champagnes: 0, totalSupport: 0, workCount: 0, borrowCount: 0, idleEarned: 0, clubSpent: 0, friendPriority: 0, selfSales: 0},
 dayFlags: { idle: false, gameWork: false}, // その日に使ったお仕事ボタン
 lastFriendEventDay: 0, treatCounts: { pamper: 0, strict: 0, equal: 0 }, lastRankSeen: "", tutorialDone: false, openingInviteDone: false, // 最後に友人のLINEイベントが起きた日（連日は起きないようにする）
@@ -1404,7 +1403,9 @@ if (typeof s.player.raiseCount !== "number") s.player.raiseCount = 0;
 if (typeof s.host[k] !== "number") s.host[k] = HOST.init[k];
 });
 // 旧セーブ互換：友達との関係が保存されていなければ初期値で補完する
-if (typeof s.player.friendRel !== "number") s.player.friendRel = PLAYER_INIT.friendRel; if (typeof s.player.name !== "string") s.player.name = ""; if (typeof s.player.callName !== "string") s.player.callName = "";
+if (typeof s.player.friendRel !== "number") s.player.friendRel = PLAYER_INIT.friendRel;
+if (typeof s.player.mental !== "number") s.player.mental = PLAYER_INIT.mental;
+if (!Array.isArray(s.papas)) s.papas = []; if (typeof s.player.name !== "string") s.player.name = ""; if (typeof s.player.callName !== "string") s.player.callName = "";
 // 旧セーブ互換：料金・会計システムの項目を補完する
 if (s.stats && typeof s.stats.friendPriority !== "number") s.stats.friendPriority = 0; if (!s.treatCounts) s.treatCounts = { pamper: 0, strict: 0, equal: 0 }; if (typeof s.lastRankSeen !== "string") s.lastRankSeen = ""; if (typeof s.tutorialDone !== "boolean") s.tutorialDone = false; if (typeof s.openingInviteDone !== "boolean") s.openingInviteDone = false; if (!Array.isArray(s.history)) s.history = [];
 if (!s.orderCounts || typeof s.orderCounts!== "object") s.orderCounts = {};
@@ -1503,6 +1504,7 @@ return rows.length? rows.join("\n"): "変動なし";
 let dayMsg = "";
 function startDay() { clearNav();
 accrueIdle();
+if (typeof S.player.mental === "number" && S.mentalRecoverDay !== S.day) { S.mentalRecoverDay = S.day; S.player.mental = clamp(S.player.mental + 8, 0, 100); } // メンタルの自然回復（朝・1日1回だけ）
 // 月替わりの昇給判定（結果は dayMsg に足す。raiseMonth でガードするので再入しても安全）
 const raiseMsg = raiseCheckIfNeeded();
 if (raiseMsg) dayMsg = dayMsg ? dayMsg + "\n" + raiseMsg : raiseMsg;
@@ -1593,7 +1595,7 @@ function openJobList() { pushNav(() => startDay(), "day");
 const cur = S.player.jobIndex;
 const mk = (j, i) => {
 const isCur = i === cur;
-let note = "時給 " + yen(j.wage) + "／月収 " + yen(j.salary) + "／即時収入 " + yen(j.gameGain) + "／体力-" + j.gameCost + (j.desc ? "　" + j.desc : "");
+let note = "時給 " + yen(j.wage) + "／月収 " + yen(j.salary) + "／即時収入 " + yen(j.gameGain) + "／体力-" + j.gameCost + (j.mentalCost? "／メンタル-" + j.mentalCost: "") + (j.desc ? "　" + j.desc : "");
 let label = j.name + (isCur ? "（今の仕事）" : "");
 let onClick = () => changeJob(i);
 let disabled = isCur;
@@ -1668,7 +1670,7 @@ function limeAds() {
 const ads = [];
 const j = job();
 if (S.day >= 2 && !gigActive("mail")) ads.push({ kind: "mail", name: "【広告】メールレディ募集", prev: "在宅・スマホだけ・顔出しなし。昼職の合間の副業に♪", color: "#e08a3c" });
-if (S.day >= 3 && S.day % 3 === 0 && !gigActive("papa")) ads.push({ kind: "match", name: "【広告】マッチングアプリ", prev: "大人の出会い、はじめてみない？　パパ活デビュー応援キャンペーン中。", color: "#d94a7a" });
+
 if (gigActive("mail") && !gigActive("chat")) ads.push({ kind: "chat", name: "【広告】チャットレディ高収入", prev: "メルレの次はチャトレ！　在宅OKで稼ぎは段違い。今なら登録ボーナス付き。すごい勢いでおすすめしてくる。", color: "#c93c78" });
 return ads;
 }
@@ -1684,6 +1686,24 @@ if (companyKindToday() === "drink" && S.companyDoneDay !== S.day) list.push({ ty
 const contact = hostContactFor();
 if (contact && S.hostContactDay !== S.day) list.push({ type: "host", contact });
 return list;
+}
+function limePapaMail() {
+if (!S.papas || !S.papas.length) return null;
+if (!S.papaMail || S.papaMail.day !== S.day) {
+if (Math.random() < 0.55) { const papa = pick(S.papas); S.papaMail = { day: S.day, papaId: papa.id, text: pick(PAPA_MAIL_TEXTS), read: false }; }
+else S.papaMail = { day: S.day, none: true };
+saveGame(true);
+}
+return (S.papaMail && !S.papaMail.none && !S.papaMail.read)? S.papaMail: null;
+}
+function openPapaMail() {
+const mail = limePapaMail(); if (!mail) { openLime(); return; }
+const papa = S.papas.find(x => x.id === mail.papaId) || { name: "パパ", age: "" };
+mail.read = true; saveGame(true);
+show('<h2 class="phase">LIME — ' + papa.name + "（" + papa.age + "）</h2>" +
+'<div class="evtext">' + mail.text + '</div>' +
+'<div class="btns"><button type="button" id="papaMailBack">もどる</button></div>');
+$("papaMailBack").onclick = () => openLime();
 }
 function openLime() { pushNav(() => startDay(), "day");
 const list = limePending();
@@ -1704,9 +1724,14 @@ ads.forEach((a, k) => {
 rows += '<button type="button" class="limeRow" data-ad="' + k + '"><span class="limeAva" style="background:' + a.color + '">広</span>' +
 '<span class="limeBody"><span class="limeName">' + a.name + '</span><br><span class="limePrev">' + a.prev + '</span></span></button>';
 });
+const pm = limePapaMail();
+if (pm) { const papa = S.papas.find(x => x.id === pm.papaId) || { name: "パパ", age: "" };
+rows += '<button type="button" class="limeRow" data-papa="1"><span class="limeAva" style="background:#e08a3c">' + papa.name.charAt(0) + '</span>' +
+'<span class="limeBody"><span class="limeName">' + papa.name + "（" + papa.age + "）" + '</span><br><span class="limePrev">' + pm.text + '</span></span><span class="limeDot"></span></button>'; }
 show('<h2 class="phase">LIME</h2>' + rows +
 '<div class="btns"><button type="button" id="limeBack">もどる</button></div>');
 document.querySelectorAll("[data-ad]").forEach(btn => { btn.onclick = () => openJobList(); });
+document.querySelectorAll("[data-papa]").forEach(btn => { btn.onclick = () => openPapaMail(); });
 $("limeBack").onclick = () => startDay();
 document.querySelectorAll("[data-lime]").forEach(btn => {
 btn.onclick = () => {
@@ -1762,6 +1787,7 @@ if (S.dayFlags.gameWork) return;
 const j = job(), p = S.player;
 p.money += j.gameGain;
 p.stamina = clamp(p.stamina - j.gameCost, 0, 100);
+if (j.mentalCost) p.mental = clamp(p.mental - j.mentalCost, 0, 100); // 夜職はメンタルも削れる（user指定）
 S.dayFlags.gameWork = true;
 S.stats.workCount++;
 let riskMsg = "";
@@ -1787,7 +1813,7 @@ break;
 }
 }
 }
-dayMsg = pick(j.texts) + "\n（即時収入 +" + yen(j.gameGain) + "／体力 -" + j.gameCost + "）" + riskMsg + gigMsg;
+dayMsg = pick(j.texts) + "\n（即時収入 +" + yen(j.gameGain) + "／体力 -" + j.gameCost + (j.mentalCost? "／メンタル -" + j.mentalCost: "") + "）" + riskMsg + gigMsg;
 saveGame(true);
 startDay();
 }
@@ -2107,6 +2133,110 @@ if (S.limeReturn) { S.limeReturn = false; startDay(); return;}
 toNight();
 }
 
+/* ---------- パパ活（夜の活動。店には行けない。2026-12-09 user仕様） ----------
+- パパは最大8人。顔合わせは1晩に最大5人、1人につき5,000C。低確率（12%）で相手がパパになる。
+- デート：通常 10,000〜20,000C／長くデート 50,000〜100,000C／旅行 50,000〜100,000C（旅行はそのまま夜が終わる）。各パパ1晩1回まで。
+- メンタルが削れる（顔合わせ-6／通常デート-10／長いデート-16／旅行-22）。朝に+8、家で過ごす夜に+10回復。 */
+const PAPA_MAX = 8, PAPA_MEET_MAX = 5, PAPA_MEET_PAY = 5000, PAPA_MEET_CHANCE = 0.12;
+const PAPA_SURNAMES = ["田中","佐藤","鈴木","高橋","伊藤","渡辺","山本","中村","小林","加藤","吉田","山田","佐々木","山口","松本","井上"];
+const PAPA_MEET_TEXTS = [
+"カフェで30分話した。悪くない人だったけど、今日はここまで。お手当だけ受け取った。",
+"ホテルのラウンジで顔合わせ。笑顔で話して、連絡先は交換しなかった。",
+"顔合わせの相手は、話の長い人だった。頷き続けて、お手当を受け取った。"
+];
+const PAPA_DATE_TEXTS = {
+normal: ["高級なレストランで食事をした。話を聞いて、笑って、頷いた。帰り際、封筒が静かに渡された。", "カフェで長く話した。相手は嬉しそうだった。封筒は、今日も黙って渡された。"],
+long: ["食事のあと、夜景の見えるバーまで付き合った。時間は長かったけど、そのぶん封筒は厚かった。", "買い物に付き合って、食事をして、最後まで笑顔でいた。足は疲れたけど、稼ぎは大きかった。"],
+travel: ["一泊の温泉旅行に行ってきた。景色はきれいだったけど、気を遣い続ける二日間だった。帰りの電車で、深く眠った。", "旅行に同行した。写真を撮って、笑って、気を遣って。封筒は、ずっしりと重かった。"]
+};
+const PAPA_MAIL_TEXTS = [
+"今週どこかで食事でもどうかな。顔を見せてくれるだけで嬉しいよ。",
+"出張で近くまで来てるんだ。今夜、少しだけ会えないか。",
+"この前は楽しかった。また誘ってもいいかな。",
+"旅行の話、本気で考えてるよ。温泉、好きかい？",
+"仕事が忙しくてね。君の顔を見るとほっとするんだ。"
+];
+let papaNightState = null;
+const randStep = (min, max, step) => min + Math.floor(Math.random() * (Math.floor((max - min) / step) + 1)) * step;
+
+function papaNightStart() {
+papaNightState = { before: JSON.parse(JSON.stringify(S.host)), meets: 0, dated: {}, earned: 0, mentalStart: S.player.mental };
+papaNightScreen("今夜は店には行かず、パパ活に時間を使う。");
+}
+function papaNightScreen(msg) {
+const p = S.player, ns = papaNightState;
+const names = S.papas.length? S.papas.map(x => x.name + "（" + x.age + "）").join("、"): "（まだいない）";
+const items = [];
+const meetLeft = PAPA_MEET_MAX - ns.meets;
+items.push({ label: "顔合わせする（残り " + meetLeft + " 回）", note: "+5,000 C／メンタル-6／低確率で相手がパパになる（現在 " + S.papas.length + "／" + PAPA_MAX + " 人）",
+disabled: meetLeft <= 0 || p.mental < 6, onClick: papaMeet });
+S.papas.forEach(x => {
+items.push({ label: x.name + "（" + x.age + "）とデートする", note: ns.dated[x.id]? "今夜はもうデートした": "通常 10,000〜20,000 C／長く 50,000〜100,000 C／旅行 50,000〜100,000 C",
+disabled: !!ns.dated[x.id] || p.mental < 10, onClick: () => papaDateMenu(x) });
+});
+items.push({ label: "夜を終える", note: "パパ活を終えて、今日を終える", onClick: () => papaNightFinish("") });
+show('<h2 class="phase">' + S.day + ' 日目・夜 — パパ活</h2>' +
+'<div class="evtext">' + msg + '</div>' +
+'<div class="delta">所持金：' + yen(p.money) + "／メンタル：" + p.mental + "／体力：" + p.stamina + "\nパパ：" + names + "\n今夜の稼ぎ：+" + yen(ns.earned) + '</div>' + btnList(items));
+wireBtns(items);
+}
+function papaMeet() {
+const p = S.player, ns = papaNightState;
+ns.meets++;
+p.money += PAPA_MEET_PAY; ns.earned += PAPA_MEET_PAY;
+p.mental = clamp(p.mental - 6, 0, 100);
+p.stamina = clamp(p.stamina - 3, 0, 100);
+let text;
+if (S.papas.length < PAPA_MAX && Math.random() < PAPA_MEET_CHANCE) {
+const papa = { id: "p" + Math.random().toString(36).slice(2, 8), name: pick(PAPA_SURNAMES) + "さん", age: 38 + Math.floor(Math.random() * 25) };
+S.papas.push(papa);
+text = "顔合わせの相手が、気に入ってくれたみたいだ。「また会いたい」と言ってくれた。\n―― " + papa.name + "（" + papa.age + "）がパパになった（" + S.papas.length + "人目）。お手当 +" + yen(PAPA_MEET_PAY) + "。";
+addMemory("パパ活で " + papa.name + "（" + papa.age + "）がパパになった（" + S.papas.length + "人目）。");
+} else {
+text = pick(PAPA_MEET_TEXTS) + "\nお手当 +" + yen(PAPA_MEET_PAY) + "。";
+}
+saveGame(true);
+papaNightScreen(text);
+}
+function papaDateMenu(papa) {
+const items = [
+{ label: "普通のデート", note: "10,000〜20,000 C／メンタル-10", onClick: () => papaDate(papa, "normal", 10000, 20000, 500, 10) },
+{ label: "長くデートしたい", note: "50,000〜100,000 C／メンタル-16", onClick: () => papaDate(papa, "long", 50000, 100000, 1000, 16) },
+{ label: "旅行に行く", note: "50,000〜100,000 C／メンタル-22／そのまま夜が終わる", onClick: () => papaDate(papa, "travel", 50000, 100000, 1000, 22) },
+{ label: "もどる", note: "", onClick: () => papaNightScreen("誰とどう過ごす？") }
+];
+show('<h2 class="phase">' + S.day + ' 日目・夜 — ' + papa.name + "（" + papa.age + "）とのデート</h2>" + btnList(items));
+wireBtns(items);
+}
+function papaDate(papa, kind, min, max, step, mentalCost) {
+const p = S.player, ns = papaNightState;
+const pay = randStep(min, max, step);
+p.money += pay; ns.earned += pay;
+p.mental = clamp(p.mental - mentalCost, 0, 100);
+p.stamina = clamp(p.stamina - (kind === "travel"? 12: kind === "long"? 8: 5), 0, 100);
+ns.dated[papa.id] = true;
+const text = pick(PAPA_DATE_TEXTS[kind]) + "\nお手当 +" + yen(pay) + "。";
+saveGame(true);
+if (kind === "travel") { papaNightFinish(text); return; }
+papaNightScreen(text);
+}
+function papaNightFinish(extraText) {
+const ns = papaNightState; const before = ns.before; const p = S.player;
+S.absentStreak = (S.absentStreak || 0) + 1;
+applyInner({ yami: INNER_RULES.absent.yami + (S.absentStreak >= 2 ? INNER_RULES.absentStreakExtra : 0) });
+let text = extraText || "パパ活の夜が終わった。";
+if (S.topDay) { text += "\n" + HOST_CONTACT.top.missText; applyInner({ yami: 2 }); addMemory("一位が見えていた日だったのに、店に行かなかった。"); }
+if (S.nightSceneId) { text += "\n" + hostMissText(); applyInner({ trust: -2, yami: 3 }); S.nightSceneId = null; S.nightBoost = 1; }
+text += "\n" + applySelfSales();
+addMemory("店に行かず、パパ活をした（今夜の稼ぎ +" + yen(ns.earned) + "／メンタル " + ns.mentalStart + "→" + p.mental + "）。");
+saveGame(true);
+show('<h2 class="phase">' + S.day + ' 日目・夜 — パパ活の結果</h2>' +
+'<div class="evtext">' + text + '</div>' +
+'<div class="delta">今夜の稼ぎ：+' + yen(ns.earned) + "／メンタル：" + ns.mentalStart + " → " + p.mental + '</div>' +
+'<div class="btns"><button type="button" class="primary" id="toResult">結果へ</button></div>');
+$("toResult").onclick = () => resultPhase(before);
+}
+
 /* ---------- 夜：今日はお店に行くかどうか ---------- */
 function nightPhase() {
 const p = S.player;
@@ -2116,6 +2246,7 @@ const canGo = p.money >= minPrice && p.stamina >= VISIT_STAMINA;
 const items = [
 { label: "店に行く", note: "コース料金は " + yen(minPrice) + " から／体力-" + VISIT_STAMINA + (canGo? "": "（今は行けない）"),
 disabled:!canGo, onClick: goClub},
+{ label: "パパ活する", note: "今夜は店に行けない／顔合わせ（1人5,000C）とパパとのデートで稼ぐ／メンタルが削れる", onClick: papaNightStart },
 { label: "今日は行かない", note: "家で過ごす（体力が少し回復／彼の様子が分かる）", onClick: skipNight}
 ];
 show('<h2 class="phase">' + S.day + ' 日目・夜 — 今日はお店に行く？</h2>' +
@@ -2129,6 +2260,7 @@ const p = S.player;
 const ev = pick(SKIP_NIGHT_EVENTS);
 const beforeStamina = p.stamina;
 p.stamina = clamp(p.stamina + SKIP_NIGHT_STAMINA, 0, 100); // 所持金は減らず、体力は少し回復
+if (typeof p.mental === "number") p.mental = clamp(p.mental + 10, 0, 100); // 家で過ごすとメンタルも少し回復
 S.absentStreak = (S.absentStreak || 0) + 1;
 // 行かない日が続くと、彼の病み度が上がっていく
 applyInner({ yami: INNER_RULES.absent.yami + (S.absentStreak >= 2 ? INNER_RULES.absentStreakExtra : 0) });
@@ -2927,7 +3059,7 @@ barHtml("支配欲", h.dominance || 0) +
 "<div>勤務：" + workHoursText() + "／時給：" + yen(effWage()) + "／放置で稼いだ累計：" + yen(S.stats.idleEarned || 0) + "</div>" +
 "<div>昇給ポイント：" + (p.raisePoints || 0) + "／昇給回数：" + (p.raiseCount || 0) + " 回</div>" +
 "<div>借金：" + yen(debtTotal()) + "（友達 " + yen(p.debtFriend) + "／金融 " + yen(p.debtFinance) + "）</div>" +
-"<div>体力：" + p.stamina + "／友達との関係：" + p.friendRel + "</div>" +
+"<div>体力：" + p.stamina + "／メンタル：" + p.mental + "／友達との関係：" + p.friendRel + "</div>" +
 "<div>通った回数：" + S.stats.visits + " 回／シャンパン：" + S.stats.champagnes + " 回／応援の合計：" + yen(S.stats.totalSupport) + "</div>" +
 "<div style='margin-top:18px'><b>セーブデータの書き出し・読み込み</b></div>" +
 "<div>今の記録を全部テキストにできます。ブラウザの記録が消えてしまっても、このテキストを取っておけば、読み込ませて進めた時点に戻れます。</div>" +
