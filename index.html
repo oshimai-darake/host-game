@@ -1946,6 +1946,7 @@ toNight();
 /* ---------- 夜：今日はお店に行くかどうか ---------- */
 function nightPhase() {
 const p = S.player;
+if (S.day === 1 && !S.firstVisitDone) { goClub(); return; } // 1日目の夜は問答無用で初回（user決定）
 const minPrice = S.firstVisitDone? role().quick: FIRST_COURSE_PRICE;
 const canGo = p.money >= minPrice && p.stamina >= VISIT_STAMINA;
 const items = [
@@ -2111,6 +2112,7 @@ courseSelectPhase(beforeRank, nightBefore);
 function courseSelectPhase(beforeRank, nightBefore) {
 const p = S.player, r = role();
 const items = [];
+if (S.day === 1 && !S.firstVisitDone) { chooseCourse("first", beforeRank, nightBefore); return; } // 1日目はコース選択なしで初回（user決定）
 if (!S.firstVisitDone) {
 items.push({ label: "初回（15分）", note: yen(FIRST_COURSE_PRICE) + "（TAX込み）／愛那と過ごせる時間は15分／焼酎・割りものが無料でセット（割りもの注文が無料）",
 onClick: () => chooseCourse("first", beforeRank, nightBefore)});
