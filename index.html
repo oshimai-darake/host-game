@@ -2491,7 +2491,7 @@ resumeTalk();
 });
 }
 
-function backToTalk() { clearNav(); $("novel").style.display = "block"; renderBottles(); }
+function backToTalk() { clearNav(); talkMode = true; showNightHud(); updateNightInfo(); $("novel").style.display = "block"; renderBottles(); if (!novelQueue.length && !typing) { novelQueue.push(pickTalkLine()); nextLine(); } }
 /* オープニング（初回）終了時の誘い：会計後、帰り際に愛那が閉店後に会えないか誘う（台詞・数値は仮） */
 function playInviteScene(before) {
   const lines = [
