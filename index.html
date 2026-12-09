@@ -488,6 +488,151 @@ const RANKS = [
 { name: "No.1", threshold: 2000000}
 ];
 
+// ★自力売上（2026-12-09 user決定）：{{user}}が来ない夜に愛那が他のお客さんから立てる売上。
+// ランク別の1晩の平均（C）。25%の夜は売上0、残りは平均×0.5〜1.5で抽選するため、期待値は平均×0.75。
+// この期待値で累計2,000,000C（No.1）まで進むと約321日（＝約320日）かかる計算。
+const SELF_SALES_BASE = [2000, 3500, 5000, 7500, 10000, 13000, 13000]; // RANKSのindexに対応
+const SELF_SALES_ZERO_RATE = 0.25;
+function rollSelfSales() {
+const base = SELF_SALES_BASE[rankIndex()] || 13000;
+if (Math.random() < SELF_SALES_ZERO_RATE) return 0;
+return Math.round(base * (0.5 + Math.random()) / 100) * 100;
+}
+function coreSelfSales() {
+const beforeRank = rankIndex();
+const gain = rollSelfSales();
+S.host.sales += gain;
+S.stats.selfSales = (S.stats.selfSales || 0) + gain;
+const ranked = rankIndex() > beforeRank;
+if (ranked) {
+applyInner(INNER_RULES.rankUp);
+addMemory(HOST.name + "が、あなたがいない夜に「" + rankName() + "」にランクアップした。");
+}
+return { gain: gain, ranked: ranked, rankName: rankName() };
+}
+function applySelfSales() {
+const r = coreSelfSales();
+let line = r.gain > 0
+? "その夜、" + HOST.name + "はあなた以外のお客さんから " + yen(r.gain) + " の売上を立てた。"
+: "その夜、" + HOST.name + "には他のお客さんは付かなかった。";
+if (r.ranked) line += "\n―― ランクアップ！　" + HOST.name + " は「" + r.rankName + "」になった！";
+return line;
+}
+
+/* ---------- 日数スキップ（次の来店日まで飛ばす、2026-12-09 user要望） ----------
+・昼画面のボタンから開く。飛ばす日数と、その間毎日繰り返す昼行動を1つ決める。
+・放置収入は入らない（到着後の startDay で貯まらないよう lastAccess を到着時点に合わせる。スキップ前に貯まっていた放置分は消えない）。
+・繰り返せる昼行動：お仕事（ゲーム上）／休む／食費を削る／勉強／何もしない。借りる系は選べない。
+・飛ばした各日：昼行動→金融の利子→給料日（該当日のみ）→夜は行かない日扱い（体力+15／病み度／愛那の自力売上）。
+・途中の友人・会社の予定、愛那からの連絡イベントは発生しない（飛ばされる）。到着した日の昼から通常通り。 */
+const SKIP_ACTIONS = [
+{ id: "work", label: "お仕事する（ゲーム上）", note: "毎日の即時収入と副業分が入る／体力が減る。夜職のリスク・副業バレ判定も毎日ある" },
+{ id: "rest", label: "休む", note: "毎日、体力+30（＋行かない夜の回復+15）" },
+{ id: "save", label: "食費を削る", note: "毎日 +5,000 C／体力-10（＋行かない夜の回復+15）" },
+{ id: "study", label: "勉強する", note: "目指す資格がある時だけ進む。お金が足りない日・対象がない日は何もしない" },
+{ id: "none", label: "何もしない", note: "昼行動なし（行かない夜の体力回復+15だけ）" }
+];
+function openSkipDays() {
+if (!S.firstVisitDone) { dayMsg = "初回の来店が終わるまでは、まだ飛ばせない。"; startDay(); return; }
+const items = SKIP_ACTIONS.map(a => ({ label: a.label, note: a.note, onClick: () => {
+const inp = document.getElementById("skipDaysInput");
+let n = inp ? parseInt(inp.value, 10) : 7;
+if (!n || n < 1) n = 1;
+if (n > 60) n = 60;
+confirmSkipDays(n, a);
+}}));
+show('<h2 class="phase">次の来店日まで飛ばす</h2>' +
+'<div class="evtext">何日飛ばす？　入力した日数ぶん先の日の昼に着くよ。\nその間、毎日繰り返す昼行動を下から1つ選んでね。\n\n・放置収入は入らない\n・愛那はその間も自力で売上を立てる（約320日でNo.1になるペース）\n・行かない日が続くので、愛那の病み度は上がっていく\n・途中の友人・会社の予定や、愛那からの連絡イベントは飛ばされる\n・給料日が途中にあれば月収は入り、金融の利子は毎日つく</div>' +
+'<p class="sub">飛ばす日数（1〜60）</p><div class="btns"><input type="number" id="skipDaysInput" min="1" max="60" value="7" style="width:120px;font-size:18px;padding:8px"></div>' +
+btnList(items) +
+'<div class="btns"><button type="button" id="skipBack">やめる（昼に戻る）</button></div>');
+wireBtns(items);
+$("skipBack").onclick = () => startDay();
+}
+function confirmSkipDays(n, a) {
+const items = [
+{ label: n + "日飛ばす（昼行動：" + a.label + "）", note: (S.day + n) + "日目の昼に着く", onClick: () => executeSkipDays(n, a.id) },
+{ label: "やめる", note: "設定画面に戻る", onClick: openSkipDays }
+];
+show('<h2 class="phase">確認</h2>' +
+'<div class="evtext">' + S.day + "日目から " + n + "日飛ばして、" + (S.day + n) + '日目の昼まで進める。\n昼行動は毎日「' + a.label + '」。放置収入は入らない。</div>' + btnList(items));
+wireBtns(items);
+}
+function skipDaytimeAction(id, tot) {
+const p = S.player;
+if (id === "work") {
+const j = job();
+p.money += j.gameGain; tot.money += j.gameGain; tot.workDays++;
+p.stamina = clamp(p.stamina - j.gameCost, 0, 100);
+S.stats.workCount++;
+if (j.route === "night" && Math.random() * 100 < (j.risk || 0)) p.stamina = clamp(p.stamina - 10, 0, 100);
+const activeGigs = SIDE_GIGS.filter(g => gigActive(g.id));
+activeGigs.forEach(g => { p.money += g.gain; tot.money += g.gain; p.stamina = clamp(p.stamina - g.cost, 0, 100); });
+for (const g of activeGigs) {
+if (Math.random() * 100 < g.risk) {
+setGig(g.id, false);
+if (!S.gigBan) S.gigBan = {};
+S.gigBan[g.id] = S.day + 7;
+p.raisePoints = 0;
+tot.notes.push("副業の「" + g.name + "」が職場にバレた（" + S.day + "日目）");
+addMemory("副業の「" + g.name + "」が職場にバレた。");
+break;
+}
+}
+} else if (id === "rest") {
+p.stamina = clamp(p.stamina + 30, 0, 100);
+} else if (id === "save") {
+p.money += 5000; tot.money += 5000;
+p.stamina = clamp(p.stamina - 10, 0, 100);
+} else if (id === "study") {
+const ti = studyTarget();
+if (ti >= 0 && JOBS[ti] && JOBS[ti].studySessions && !isQualified(ti) && p.money >= JOBS[ti].studyCost) {
+p.money -= JOBS[ti].studyCost; tot.money -= JOBS[ti].studyCost;
+p.stamina = clamp(p.stamina - 12, 0, 100);
+if (!S.studyProgress) S.studyProgress = {};
+S.studyProgress[ti] = studyProg(ti) + 1;
+tot.studyDays++;
+if (isQualified(ti)) { tot.notes.push("「" + JOBS[ti].name + "」の資格が取れた（" + S.day + "日目）"); addMemory("勉強を終えて「" + JOBS[ti].name + "」の資格を取った。"); S.studyTarget = -1; }
+}
+}
+}
+function executeSkipDays(n, actionId) {
+const p = S.player;
+const startDayNo = S.day;
+const beforeMoney = p.money, beforeStamina = p.stamina;
+const tot = { money: 0, selfSales: 0, interest: 0, payday: 0, workDays: 0, studyDays: 0, notes: [], rankUps: [] };
+for (let k = 0; k < n; k++) {
+skipDaytimeAction(actionId, tot);
+if (p.debtFinance > 0) { const it = Math.floor(p.debtFinance * FINANCE_INTEREST); p.debtFinance += it; tot.interest += it; }
+if (S.day % PAYDAY_INTERVAL === 0) { const sal = effSalary(); p.money += sal; tot.payday += sal; }
+S.absentStreak = (S.absentStreak || 0) + 1;
+applyInner({ yami: INNER_RULES.absent.yami + (S.absentStreak >= 2 ? INNER_RULES.absentStreakExtra : 0) });
+if (S.topDay) { applyInner({ yami: 2 }); tot.notes.push("売上No.1が見えていた日を逃した（" + S.day + "日目）"); }
+p.stamina = clamp(p.stamina + SKIP_NIGHT_STAMINA, 0, 100);
+const r = coreSelfSales();
+tot.selfSales += r.gain;
+if (r.ranked) tot.rankUps.push(r.rankName);
+S.topDay = false; S.topAchieved = false; S.nightSceneId = null; S.nightBoost = 1; S.lateNight = false;
+S.day++;
+S.dayFlags = { idle: false, gameWork: false };
+S.dayPartDone = false;
+}
+S.lastAccess = Date.now();
+const aLabel = (SKIP_ACTIONS.find(a => a.id === actionId) || {}).label || actionId;
+addMemory(startDayNo + "日目から " + n + "日間を飛ばした（昼行動：" + aLabel + "／愛那の自力売上 +" + yen(tot.selfSales) + "）。");
+saveGame(true);
+let lines = startDayNo + "日目 → " + S.day + "日目（" + n + "日ぶん）\n昼行動：" + aLabel + "\n";
+lines += "所持金：" + yen(beforeMoney) + " → " + yen(p.money) + "（昼行動 " + (tot.money >= 0 ? "+" : "") + yen(tot.money) + (tot.payday ? "／給料日 +" + yen(tot.payday) : "") + (tot.interest ? "／金融の利子 +" + yen(tot.interest) + "（借金）" : "") + ")\n";
+lines += "体力：" + beforeStamina + " → " + p.stamina + "\n";
+lines += "愛那の自力売上：+" + yen(tot.selfSales) + "（累計 " + yen(S.host.sales) + "／ランク " + rankName() + ")" + (tot.rankUps.length ? "\n―― ランクアップ！　" + tot.rankUps.join(" → ") : "") + "\n";
+lines += "放置収入：なし";
+if (tot.studyDays) lines += "\n勉強：" + tot.studyDays + "回進んだ";
+if (tot.notes.length) lines += "\n" + tot.notes.join("\n");
+show('<h2 class="phase">日数を飛ばした結果</h2>' + '<div class="evtext">' + lines + "</div>" +
+'<div class="btns"><button type="button" class="primary" id="skipDone">' + S.day + '日目の昼へ</button></div>');
+$("skipDone").onclick = () => { dayMsg = ""; startDay(); };
+}
+
 // ★ここを差し替え：昼パートの行動（effects の数値も仮）
 const DAY_ACTIONS = [
 { id: "hunt", label: "転職活動する", note: "進捗が貯まる／数回で転職成功（月収UP・忙しくなる）",
@@ -1002,7 +1147,7 @@ day: 1,
 player: JSON.parse(JSON.stringify(PLAYER_INIT)),
 host: JSON.parse(JSON.stringify(HOST.init)),
 memories: [], // {day, text}
-stats: { visits: 0, champagnes: 0, totalSupport: 0, workCount: 0, borrowCount: 0, idleEarned: 0, clubSpent: 0, friendPriority: 0},
+stats: { visits: 0, champagnes: 0, totalSupport: 0, workCount: 0, borrowCount: 0, idleEarned: 0, clubSpent: 0, friendPriority: 0, selfSales: 0},
 dayFlags: { idle: false, gameWork: false}, // その日に使ったお仕事ボタン
 lastFriendEventDay: 0, treatCounts: { pamper: 0, strict: 0, equal: 0 }, lastRankSeen: "", tutorialDone: false, openingInviteDone: false, // 最後に友人のLINEイベントが起きた日（連日は起きないようにする）
 friendMonth: -1, // 友人LINEの発生日を抽選済みの月（変わったら再抽選）
@@ -1373,8 +1518,10 @@ show('<h2 class="phase">' + S.day + ' 日目・昼</h2>' +
 '<p class="sub">生活の時間。スマホのアイコンを選んでね。お仕事は各1日1回まで。生活行動を1つ選ぶと夜に進みます。</p>' +
 flavor + (dayMsg ? '<div class="evtext">' + dayMsg + "</div>" : "") +
 phoneHtml() +
+'<div class="btns"><button type="button" id="skipDaysBtn">次の来店日まで飛ばす（放置収入なし）</button></div>' +
 '<p class="sub">お仕事：' + j.name + "／" + workHoursText() + "／時給 " + yen(effWage()) + "（勤務時間は「状態」から変更できます）</p>");
 wirePhone();
+const sb = $("skipDaysBtn"); if (sb) sb.onclick = () => openSkipDays();
 const cb = $("chatAdBanner");
 if (cb) cb.onclick = () => openJobList();
 }
@@ -1751,6 +1898,7 @@ if (isNight) {
 // 飲み会に行った夜は店に行けない（彼のチャンスの日だった場合は逃した文も足す）
 let text = ev.goText;
 if (hostContactFor() && S.bookingDay !== S.day) { applyInner(INNER_RULES.bookingPrivate); text += "\n" + hostMissText(); addMemory("ブッキング：私生活（会社の飲み会）を優先し、彼の大事な夜を逃した。");}
+text += "\n" + applySelfSales();
 show('<h2 class="phase">' + S.day + ' 日目・夜</h2>' +
 '<div class="evtext">' + text + "</div>" +
 '<div class="delta">' + deltaHtml({ money: -ev.cost, raise: ev.raiseGain }) + "</div>" +
@@ -1931,7 +2079,7 @@ const d = { money: -spend, stamina: p.stamina - beforeStamina, friendRel: ev.pla
 addMemory(ev.friend + "と遊びに行った。その夜は店に行かなかった。");
 saveGame(true);
 show('<h2 class="phase">' + S.day + ' 日目・夜</h2>' +
-'<div class="evtext">' + ev.playText + "</div>" +
+'<div class="evtext">' + ev.playText + "\n" + applySelfSales() + "</div>" +
 '<div class="delta">' + deltaHtml(d) + "</div>" +
 '<div class="btns"><button type="button" class="primary" id="toResult">結果へ</button></div>');
 $("toResult").onclick = () => resultPhase(before);
@@ -1973,10 +2121,11 @@ applyInner({ yami: INNER_RULES.absent.yami + (S.absentStreak >= 2 ? INNER_RULES.
 let text = ev.text;
 if (S.topDay) { text += "\n" + HOST_CONTACT.top.missText; applyInner({ yami: 2 }); addMemory("一位が見えていた日だったのに、店に行かなかった。"); }
 if (S.nightSceneId) { text += "\n" + hostMissText(); applyInner({ trust: -2, yami: 3 }); S.nightSceneId = null; S.nightBoost = 1; }
+text += "\n" + applySelfSales();
 addMemory("店に行かなかった（彼の様子：" + ev.short + "）");
 saveGame(true);
 show('<h2 class="phase">' + S.day + ' 日目・夜</h2>' +
-'<div class="evtext">' + ev.text + "</div>" +
+'<div class="evtext">' + text + "</div>" +
 '<div class="delta">' + deltaHtml({ stamina: p.stamina - beforeStamina }) + "</div>" +
 '<div class="btns"><button type="button" class="primary" id="toResult">結果へ</button></div>');
 $("toResult").onclick = () => resultPhase(before);
@@ -2564,6 +2713,7 @@ freqLine,
 "ランク：" + rankName(),
 "最後に会ったときの役職：" + (S.lastRankSeen || "（まだ会っていない）"),
 "累計売上：" + yen(h.sales) + "／指名数：" + h.nominations + " 本",
+"うち、あなた以外のお客さんからの売上：" + yen(S.stats.selfSales || 0) + "（愛那はあなたなしだとNo.1まで約320日かかる計算）",
 "自信：" + h.confidence + "／信頼：" + h.trust,
 "",
 "■ 二人の関係",
