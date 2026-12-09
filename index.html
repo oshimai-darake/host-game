@@ -1331,7 +1331,7 @@ if (courseId === "quick") return role().quick + taxIncl(ordersSubtotal);
 return taxIncl(role().free + ordersSubtotal);
 }
 function newNight() {
-return { courseId: null, douhan: false, items: [], ordersSubtotal: 0, keepUsed: false, sceneLine: "", bottles: [], minutes: 0}; // bottles: 今夜注文したシャンパンの画像（その夜かぎりの下端表示用）
+return { courseId: null, douhan: false, items: [], ordersSubtotal: 0, keepUsed: false, sceneLine: "", bottles: [], minutes: 0, talkCount: 0}; // bottles: 今夜注文したシャンパンの画像（その夜かぎりの下端表示用）
 }
 function currentBill() {
 if (!S.night ||!S.night.courseId) return 0;
@@ -2483,7 +2483,11 @@ nextLine();
 }
 function nextLine() {
 let line = novelQueue.shift();
-if (!line && talkMode && S.night) { if (maybeAinaQuestion()) return; novelQueue.push(pickTalkLine()); line = novelQueue.shift(); }
+if (!line && talkMode && S.night) {
+if (talkLimitActive() && (S.night.talkCount || 0) >= TALK_LIMIT) { talkMode = false; endNightToCheckout(); return; }
+if (maybeAinaQuestion()) { S.night.talkCount = (S.night.talkCount || 0) + 1; updateNightInfo(); return; }
+S.night.talkCount = (S.night.talkCount || 0) + 1; updateNightInfo();
+novelQueue.push(pickTalkLine()); line = novelQueue.shift(); }
 if (!line) {
 $("novel").style.display = "none";
 renderBottles();
@@ -2743,10 +2747,12 @@ let talkMode = false;
 let nightCtx = null;
 let lastTalkText = "";
 function pickTalkLine() { let line = TALK_LINES[Math.floor(Math.random() * TALK_LINES.length)]; if (TALK_LINES.length > 1) { let guard = 0; while (line.text === lastTalkText && guard++ < 8) line = TALK_LINES[Math.floor(Math.random() * TALK_LINES.length)]; } lastTalkText = line.text; return line; }
-function beginFreeTalk() { if (!S.night) return; clearNav(); talkMode = true; showNightHud(); if (S.night.courseId === "first" && !S.firstOrderReactDone) $("orderBtn").classList.add("blink"); else $("orderBtn").classList.remove("blink"); updateNightInfo(); $("novel").style.display = "block"; novelQueue.push(pickTalkLine()); nextLine(); }
+function beginFreeTalk() { if (!S.night) return; clearNav(); talkMode = true; showNightHud(); if (S.night.courseId === "first" && !S.firstOrderReactDone) $("orderBtn").classList.add("blink"); else $("orderBtn").classList.remove("blink"); updateNightInfo(); $("novel").style.display = "block"; nextLine(); }
 function showNightHud() { $("nightInfo").style.display = "block"; $("novelBtns").style.display = "flex"; }
 function hideNightHud() { $("nightInfo").style.display = "none"; $("novelBtns").style.display = "none"; }
-function updateNightInfo() { if (!S.night) return; const limit = COURSE_MINUTES[S.night.courseId]; const min = S.night.minutes || 0; $("nightInfo").textContent = "経過 " + min + "分" + (limit === Infinity ? "（フリータイム）" : "／残り " + Math.max(0, limit - min) + "分") + "／所持金 " + yen(S.player.money); }
+const TALK_LIMIT = 5; // 2日目以降、クイックでもフリータイムでも自由会話は5回まで（user指定）
+function talkLimitActive() { return !!(S.night && S.firstVisitDone && (S.night.courseId === "quick" || S.night.courseId === "free")); }
+function updateNightInfo() { if (!S.night) return; const limit = COURSE_MINUTES[S.night.courseId]; const min = S.night.minutes || 0; $("nightInfo").textContent = "経過 " + min + "分" + (limit === Infinity ? "（フリータイム）" : "／残り " + Math.max(0, limit - min) + "分") + (talkLimitActive() ? "／会話あと " + Math.max(0, TALK_LIMIT - (S.night.talkCount || 0)) + "回" : "") + "／所持金 " + yen(S.player.money); }
 function advanceNightTime(min) { if (!S.night) return; S.night.minutes = (S.night.minutes || 0) + min; updateNightInfo(); const limit = COURSE_MINUTES[S.night.courseId]; if (limit !== Infinity && S.night.minutes >= limit) endNightToCheckout(); }
 function endNightToCheckout() { if (!S.night || !nightCtx) return; talkMode = false; hideNightHud(); $("novel").style.display = "none"; doCheckout(nightCtx.beforeRank, nightCtx.nightBefore); }
 function openOrders() { if (!S.night || !nightCtx) return;
@@ -2759,7 +2765,7 @@ playLines([{ name: "愛那", text: "「いいよ、今日は注文なんて。�
 return;
 }
 pushNav(() => backToTalk(), "talk"); $("novel").style.display = "none"; orderPhase(nightCtx.beforeRank, nightCtx.nightBefore); }
-function resumeTalk() { if (!S.night) return; clearNav(); talkMode = true; showNightHud(); updateNightInfo(); $("novel").style.display = "block"; const fr = takeFirstReact(); if (fr) { playLines(fr, null); return; } novelQueue.push(pickTalkLine()); nextLine(); }
+function resumeTalk() { if (!S.night) return; clearNav(); talkMode = true; showNightHud(); updateNightInfo(); $("novel").style.display = "block"; const fr = takeFirstReact(); if (fr) { playLines(fr, null); return; } nextLine(); }
 
 // 愛那からの質問：自由会話中に1夜1回まで割り込む
 function maybeAinaQuestion() {
@@ -2840,7 +2846,7 @@ saveGame(true);
 return r? r.lines: null;
 }
 
-function backToTalk() { clearNav(); talkMode = true; showNightHud(); updateNightInfo(); $("novel").style.display = "block"; renderBottles(); const fr = takeFirstReact(); if (fr) { playLines(fr, null); return; } if (!novelQueue.length && !typing) { novelQueue.push(pickTalkLine()); nextLine(); } }
+function backToTalk() { clearNav(); talkMode = true; showNightHud(); updateNightInfo(); $("novel").style.display = "block"; renderBottles(); const fr = takeFirstReact(); if (fr) { playLines(fr, null); return; } if (!novelQueue.length && !typing) { nextLine(); } }
 /* オープニング（初回）終了時の誘い：会計後、帰り際に愛那が閉店後に会えないか誘う（台詞・数値は仮） */
 function playInviteScene(before) {
   const lines = [
