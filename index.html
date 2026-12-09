@@ -130,7 +130,7 @@ p.sub{font-size:12px;opacity:.8;margin-bottom:12px;line-height:1.7}
 #choices{position:absolute;left:0;right:0;bottom:32%;display:none;flex-direction:column;gap:12px;padding:0 24px;z-index:5}
 #nightInfo{position:absolute;top:calc(10px + env(safe-area-inset-top));left:12px;z-index:6;background:rgba(5,10,26,.72);border:1px solid rgba(140,190,255,.45);color:#cfe6ff;border-radius:999px;padding:4px 12px;font-size:12.5px}
 #novelBtns{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:6;gap:8px}
-#novelBtns button{font-family:"KiwiMaru","DotGothic16",sans-serif;font-size:13px;font-weight:bold;color:#fff;background:rgba(20,16,44,.78);border:1px solid rgba(255,150,210,.65);border-radius:999px;padding:7px 16px;cursor:pointer;box-shadow:0 0 10px rgba(255,110,190,.35)}
+#novelBtns button.blink{animation:btnBlink 1s ease-in-out infinite}@keyframes btnBlink{0%,100%{filter:brightness(1)}50%{filter:brightness(1.7);box-shadow:0 0 14px rgba(255,217,138,.95)}}#novelBtns button{font-family:"KiwiMaru","DotGothic16",sans-serif;font-size:13px;font-weight:bold;color:#fff;background:rgba(20,16,44,.78);border:1px solid rgba(255,150,210,.65);border-radius:999px;padding:7px 16px;cursor:pointer;box-shadow:0 0 10px rgba(255,110,190,.35)}
 #choices button{padding:15px;font-size:15px;border:1px solid #ffd98a;background:rgba(20,14,35,.94);color:#fff;border-radius:10px;cursor:pointer;line-height:1.5}
 /* 料金メニュー（ページ式） */
 .pageNav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
@@ -1055,19 +1055,19 @@ text: "今日は話すだけ。それでも彼は、席に来てくれたこと�
 // response は選んだ後に続く台詞、memory は思い出ログに残す文）
 const NIGHT_SCENES = [
 { id: "first", when: "first", lines: [
-{ name: "", text: "初めての指名。緊張でグラスの水滴ばかり見ていたら、彼が先に笑った。"},
-{ name: "愛那", text: "「……来てくれたんだ。俺なんかを指名してくれる人、初めてでさ」"},
-{ name: "愛那", text: "「正直、今日も誰にも選ばれないと思ってた。だから、すごく嬉しい」"}
+{ name: "", text: "一番もう少し話していたかった人をと言われ、やって来た彼はひどく緊張していた。"},
+{ name: "愛那", text: "「俺？　ほんとに俺でいいの？」"},
+{ name: "愛那", text: "「俺ぶっちゃけ新人で……まさか選んでもらえると思ってなかった」"}
 ],
 choice: { options: [
 { label: "「これから毎週来るよ」", axis: "pamper", effects: { confidence: 6, trust: 4},
-response: [ { name: "愛那", text: "「毎週……！　ほんとに？　じゃあ俺、来週までに少しはマシな顔でいられるように頑張る」"}],
+response: [ { name: "愛那", text: "「ま、毎週？　すごい助かるけど……あっ嬉しいけど、お金かかるんじゃ？」"}],
 memory: "初めての指名の日、「毎週来る」と約束した。"},
 { label: "「今日は様子を見に来ただけ」", axis: "equal", effects: { confidence: 2, trust: 1},
-response: [ { name: "愛那", text: "「そっか。……うん、それでも来てくれたのは事実だもんな。ありがとう」"}]},
+response: [ { name: "愛那", text: "「よ、様子見かあ……そうだよね。じっくり選んで」"}]},
 { label: "「笑顔がよかったから」", axis: "pamper", effects: { confidence: 4, trust: 2},
-response: [ { name: "愛那", text: "「笑顔……俺の？　初めて言われた。……ちょっと、照れるな」"}],
-memory: "初日に「笑顔がよかった」と伝えたら、彼は照れていた。"}
+response: [ { name: "愛那", text: "「笑顔とかそんな気にしてなかったけど……君がいうなら自信持とうかな」"}],
+memory: "初日に「笑顔がよかった」と伝えたら、彼は少し自信を持ったようだった。"}
 ]}},
 { id: "normal1", when: "normal", lines: [
 { name: "", text: "彼は少し遅れて席に着いた。ネクタイがほんの少し曲がっている。"},
@@ -2199,7 +2199,13 @@ const TALK_LINES = [
   { name: "", text: "愛那はグラスを磨きながら、ときどきこちらをちらりと見た。", expr: "away" },
   { name: "愛那", text: "今度来るときは、もっと上手くやるから。見てて", expr: "polish" },
   { name: "愛那", text: "あんたって、俺のどこが良くて指名してくれたの？", expr: "flustered" },
-  { name: "愛那", text: "時間、あっという間だな。……もっと話したいのに", expr: "touched" }
+  { name: "愛那", text: "時間、あっという間だな。……もっと話したいのに", expr: "touched" },
+  { name: "愛那", text: "あんた、今日ちょっと顔色悪いよ？　……あ、こういうの、言わない方がいいんだっけ。ごめん、思ったことすぐ口に出ちゃう", expr: "flustered" },
+  { name: "愛那", text: "接客って、笑ってればいいと思ってた。……全然そんなことないんだな", expr: "away" },
+  { name: "愛那", text: "あんたのグラス、もう空じゃん。……注ぎ方、ぎこちない？　まだ練習中なんだ、許して", expr: "flustered" },
+  { name: "", text: "愛那は注文の聞き方を間違えて、慌てて先輩に確認しに行った。", expr: "neutral" },
+  { name: "愛那", text: "他の指名の人ってさ、何を話してるんだろ。……ねえ、俺との時間、退屈じゃない？", expr: "flustered" },
+  { name: "愛那", text: "あんたが来る日は、朝からちょっとそわそわする。……慣れてないだけだと思うけど", expr: "blush" }
 ];
 function pickScene() {
 if (S.day === 1) return NIGHT_SCENES.find(s => s.when === "first");
@@ -2292,7 +2298,19 @@ if (o.axis && INNER_RULES.axis[o.axis]) applyInner(INNER_RULES.axis[o.axis]); //
 if (o.axis && S.treatCounts) S.treatCounts[o.axis] = (S.treatCounts[o.axis] || 0) + 1;
 if (o.memory) addMemory(o.memory);
 if (S.night && o.response && o.response[0]) S.night.sceneLine = o.response[0].text; // 注文履歴に残す「その夜の印象的な会話」
-playLines(o.response || [], () => beginFreeTalk());
+playLines(o.response || [], () => {
+if (scene.id === "first") {
+// 初回だけ：選択肢のあと、愛那が呼び方を聞く（2026-12-09 user台詞）
+const cn = S.player.callName || S.player.name || "あなた";
+addMemory("初回の夜、愛那に「" + cn + "」と呼んでもらうことになった。");
+playLines([
+{ name: "愛那", text: "「あのさ、……なんて呼べばいい？」"},
+{ name: "愛那", text: "「" + cn + "…… " + cn + "か。いい名前だね」"}
+], () => beginFreeTalk());
+return;
+}
+beginFreeTalk();
+});
 });
 // 選択肢はノベル画面の上に重ねるため、表示を維持する
 $("novel").style.display = "block";
@@ -2321,13 +2339,22 @@ let talkMode = false;
 let nightCtx = null;
 let lastTalkText = "";
 function pickTalkLine() { let line = TALK_LINES[Math.floor(Math.random() * TALK_LINES.length)]; if (TALK_LINES.length > 1) { let guard = 0; while (line.text === lastTalkText && guard++ < 8) line = TALK_LINES[Math.floor(Math.random() * TALK_LINES.length)]; } lastTalkText = line.text; return line; }
-function beginFreeTalk() { if (!S.night) return; talkMode = true; showNightHud(); updateNightInfo(); $("novel").style.display = "block"; novelQueue.push(pickTalkLine()); nextLine(); }
+function beginFreeTalk() { if (!S.night) return; talkMode = true; showNightHud(); if (S.night.courseId === "first" && !S.firstOrderReactDone) $("orderBtn").classList.add("blink"); else $("orderBtn").classList.remove("blink"); updateNightInfo(); $("novel").style.display = "block"; novelQueue.push(pickTalkLine()); nextLine(); }
 function showNightHud() { $("nightInfo").style.display = "block"; $("novelBtns").style.display = "flex"; }
 function hideNightHud() { $("nightInfo").style.display = "none"; $("novelBtns").style.display = "none"; }
 function updateNightInfo() { if (!S.night) return; const limit = COURSE_MINUTES[S.night.courseId]; const min = S.night.minutes || 0; $("nightInfo").textContent = "経過 " + min + "分" + (limit === Infinity ? "（フリータイム）" : "／残り " + Math.max(0, limit - min) + "分"); }
 function advanceNightTime(min) { if (!S.night) return; S.night.minutes = (S.night.minutes || 0) + min; updateNightInfo(); const limit = COURSE_MINUTES[S.night.courseId]; if (limit !== Infinity && S.night.minutes >= limit) endNightToCheckout(); }
 function endNightToCheckout() { if (!S.night || !nightCtx) return; talkMode = false; hideNightHud(); $("novel").style.display = "none"; doCheckout(nightCtx.beforeRank, nightCtx.nightBefore); }
-function openOrders() { if (!S.night || !nightCtx) return; $("novel").style.display = "none"; orderPhase(nightCtx.beforeRank, nightCtx.nightBefore); }
+function openOrders() { if (!S.night || !nightCtx) return;
+if (S.night.courseId === "first" && !S.firstOrderReactDone) {
+// 初回だけ：注文ボタンを初めて触ると、愛那が1回だけ反応してから注文画面を開く（2026-12-09 user台詞）
+S.firstOrderReactDone = true; saveGame(true);
+$("orderBtn").classList.remove("blink");
+talkMode = false;
+playLines([{ name: "愛那", text: "「いいよ、今日は注文なんて。お試しだから。無理しないで？」" }], () => { openOrders(); });
+return;
+}
+$("novel").style.display = "none"; orderPhase(nightCtx.beforeRank, nightCtx.nightBefore); }
 function backToTalk() { $("novel").style.display = "block"; renderBottles(); }
 /* オープニング（初回）終了時の誘い：会計後、帰り際に愛那が閉店後に会えないか誘う（台詞・数値は仮） */
 function playInviteScene(before) {
