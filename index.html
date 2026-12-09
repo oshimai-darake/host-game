@@ -69,6 +69,8 @@ p.sub{font-size:12px;opacity:.8;margin-bottom:12px;line-height:1.7}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,#b48be8,#ffd98a);border-radius:4px}
 /* ブッキング（誘いが重なった夜）のカード表示 */
 .bkWrap{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+@keyframes phoneSlideUp{from{transform:translateY(70vh);opacity:0}to{transform:translateY(0);opacity:1}}
+.phone.slideIn{animation:phoneSlideUp .55s cubic-bezier(.22,.9,.3,1) both}
 .phone{border:2px solid rgba(160,190,255,.35);border-radius:26px;background:linear-gradient(180deg,#101736,#0a0f28);padding:14px 12px 16px;margin:12px 0;box-shadow:0 6px 24px rgba(0,0,10,.45),inset 0 0 30px rgba(70,110,255,.08)}
 .phoneBar{text-align:center;font-size:12px;color:#bcd2ff;letter-spacing:.2em;margin-bottom:12px}
 .apps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 6px}
@@ -1544,6 +1546,7 @@ if (cb) cb.onclick = () => openJobList();
 }
 
 /* ---------- 昼のスマホ画面（アイコン選択） ---------- */
+let lastPhoneDay = 0; // スマホのスライドインは1日1回（その日の最初の昼画面だけ）
 const APP_ICONS = {
 clock: '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="17"/><path d="M24 14v11l7 4"/></svg>',
 bag: '<svg viewBox="0 0 48 48"><rect x="9" y="17" width="30" height="20" rx="4"/><path d="M18 17v-3a6 6 0 0 1 12 0v3M9 26h30"/></svg>',
@@ -1563,7 +1566,9 @@ return '<button type="button" class="app' + (opts.off ? " off" : "") + '" id="ap
 function phoneHtml() {
 const pend = S.idlePending;
 const limeN = S.day > 1 ? limePending().length : 0;
-let h = '<div class="phone"><div class="phoneBar">' + S.day + '日目 ・ 昼</div><div class="apps">';
+const slideCls = (typeof lastPhoneDay !== "undefined" && lastPhoneDay !== S.day)? " slideIn": "";
+if (typeof lastPhoneDay !== "undefined") lastPhoneDay = S.day;
+let h = '<div class="phone' + slideCls + '"><div class="phoneBar">' + S.day + '日目 ・ 昼</div><div class="apps">';
 h += appIcon("idle", APP_ICONS.clock, "放置分", "linear-gradient(145deg,#4a90d9,#2b5ea7)", { off: S.dayFlags.idle, dot: !S.dayFlags.idle && pend.amount > 0 });
 h += appIcon("gwork", APP_ICONS.bag, "お仕事", "linear-gradient(145deg,#d9904a,#a75e2b)", { off: S.dayFlags.gameWork, dot: !S.dayFlags.gameWork });
 h += appIcon("lime", APP_ICONS.lime, "LIME", "#06C755", { off: S.day <= 1, dot: limeN > 0 });
@@ -2656,7 +2661,20 @@ function playInviteScene(before) {
   ];
   playLines(lines, () => {
     showNovelChoices([
-      { label: "会う", response: [{ name: "愛那", text: "ほんと？　……閉店まで待ってて。すぐ行くから", expr: "blush" }], effects: { affection: 3, dependence: 2 }, memory: "初回の帰り際、愛那に閉店後に会おうと誘われ、会う約束をした。" },
+      { label: "会う", response: [
+{ name: "愛那", text: "ほんと？　……閉店まで待ってて。すぐ行くから", expr: "blush" },
+{ name: "", text: "閉店後、店の裏口で愛那が待っていた。仕事着のまま、少し息を切らしている。" },
+{ name: "愛那", text: "……来てくれた。本当に来てくれると思わなくて、その……ありがとう" },
+{ name: "愛那", text: "あのさ、今日のことなんだけど。……{{user}}が、俺を指名してくれたこと" },
+{ name: "愛那", text: "俺、ずっと指名ゼロだったから。誰にも選ばれないまま、辞めるんだと思ってた" },
+{ name: "愛那", text: "だから今日、名前を呼ばれた時……頭、真っ白になって。嬉しいって、こういうことかって" },
+{ name: "愛那", text: "うまく言えないんだけど……本当に、本当に嬉しかった。……こんな言い方しかできなくて、ごめん" },
+{ name: "愛那", text: "俺、まだ全然ダメでさ。話も下手だし、段取りも悪いし" },
+{ name: "愛那", text: "でも、約束する。……{{user}}を、いつも、いつでも笑顔にするホストになる" },
+{ name: "愛那", text: "時間かかるかもしれないけど。……絶対、なるから" },
+{ name: "愛那", text: "だから、その……また来てほしい。……ダメかな" },
+{ name: "愛那", text: "……ありがとう。俺、頑張る。{{user}}が来てよかったって思える店に、俺がする" }
+], effects: { affection: 3, dependence: 2 }, memory: "初回の帰り際、愛那に閉店後に会おうと誘われ、会う約束をした。アフターで、指名してくれたことが本当に嬉しかったことと、{{user}}をいつでも笑顔にするホストになるからまた来てほしいという気持ちを、不器用に伝えられた。" },
       { label: "今日は帰る", response: [{ name: "愛那", text: "……そっか。うん、気をつけて帰ってね", expr: "away" }], effects: { yami: 2 }, memory: "初回の帰り際、愛那に閉店後に会おうと誘われたが、今日は帰った。" }
     ], o => {
       if (o.effects) applyInner(o.effects);
