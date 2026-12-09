@@ -1308,6 +1308,7 @@ S.night.items.push({ name, subtotal});
 S.night.ordersSubtotal += subtotal;
 const key = countName || name;
 S.orderCounts[key] = (S.orderCounts[key] || 0) + 1;
+if (S.night.courseId === "first") { const total = S.night.ordersSubtotal; const tier = total > 30000? 4: total > 10000? 3: total > 5000? 2: total > 0? 1: 0; if (tier > (S.night.firstReactTier || 0)) { S.night.firstReactTier = tier; S.night.pendingFirstReact = tier; } }
 }
 /* ----- カレンダー ----- */
 function monthOf(day) { return Math.floor((day - 1) / MONTH_DAYS);}
@@ -2427,7 +2428,7 @@ playLines([{ name: "愛那", text: "「いいよ、今日は注文なんて。�
 return;
 }
 pushNav(() => backToTalk(), "talk"); $("novel").style.display = "none"; orderPhase(nightCtx.beforeRank, nightCtx.nightBefore); }
-function resumeTalk() { if (!S.night) return; clearNav(); talkMode = true; showNightHud(); updateNightInfo(); $("novel").style.display = "block"; novelQueue.push(pickTalkLine()); nextLine(); }
+function resumeTalk() { if (!S.night) return; clearNav(); talkMode = true; showNightHud(); updateNightInfo(); $("novel").style.display = "block"; const fr = takeFirstReact(); if (fr) { playLines(fr, null); return; } novelQueue.push(pickTalkLine()); nextLine(); }
 
 // 愛那からの質問：自由会話中に1夜1回まで割り込む
 function maybeAinaQuestion() {
@@ -2491,7 +2492,24 @@ resumeTalk();
 });
 }
 
-function backToTalk() { clearNav(); talkMode = true; showNightHud(); updateNightInfo(); $("novel").style.display = "block"; renderBottles(); if (!novelQueue.length && !typing) { novelQueue.push(pickTalkLine()); nextLine(); } }
+/* ★仮案：初回の夜だけ、追加注文の小計で愛那の反応が変わる（〜5,000C 喜ぶ／〜10,000C 恐縮／〜30,000C 心配／それ以上 困惑して怯える） */
+const FIRST_ORDER_REACT = {
+1: { lines: [{ name: "愛那", text: "「え、いいの？　……ありがとう！　俺、今日が初めての指名で、初めての注文でさ。……すごく、嬉しい」" }] },
+2: { lines: [{ name: "愛那", text: "「えっ、また頼んでくれるの？　……嬉しいけどさ、その、無理してない？　俺なんかに、そんなに……」" }] },
+3: { inner: { yami: 2 }, memory: "初回の夜、注文の多さに愛那が心配していた。", lines: [{ name: "愛那", text: "「ま、待って。……こんなに頼んで、大丈夫？　あんたの生活の方が心配になってきた。……俺の心配より先に、そっち」" }] },
+4: { inner: { yami: 4, dependence: 2 }, memory: "初回の夜、高額な注文に愛那が困惑して怯えていた。", lines: [{ name: "愛那", text: "「……なんで？　なんで俺なんかに、こんな金額……？　怖いよ。……何か、返さなきゃいけないの？　俺」" }] }
+};
+function takeFirstReact() {
+if (!S.night || !S.night.pendingFirstReact) return null;
+const tier = S.night.pendingFirstReact;
+S.night.pendingFirstReact = 0;
+const r = FIRST_ORDER_REACT[tier];
+if (r) { if (r.inner) applyInner(r.inner); if (r.memory) addMemory(r.memory); }
+saveGame(true);
+return r? r.lines: null;
+}
+
+function backToTalk() { clearNav(); talkMode = true; showNightHud(); updateNightInfo(); $("novel").style.display = "block"; renderBottles(); const fr = takeFirstReact(); if (fr) { playLines(fr, null); return; } if (!novelQueue.length && !typing) { novelQueue.push(pickTalkLine()); nextLine(); } }
 /* オープニング（初回）終了時の誘い：会計後、帰り際に愛那が閉店後に会えないか誘う（台詞・数値は仮） */
 function playInviteScene(before) {
   const lines = [
