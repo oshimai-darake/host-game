@@ -66,6 +66,12 @@ p.sub{font-size:12px;opacity:.8;margin-bottom:12px;line-height:1.7}
 .delta.up{color:#9fe8b1}.delta.down{color:#ff9db1}
 /* 内面パラメータのバー */
 .bar{height:8px;background:rgba(255,255,255,.12);border-radius:4px;margin:3px 0 8px;overflow:hidden}
+.statPanel{border:1.5px solid;border-radius:14px;padding:12px 14px 6px;margin-bottom:14px}
+.statPanel h3{margin:0 0 9px;font-size:15.5px;letter-spacing:.05em}
+.statPanel.host{border-color:rgba(255,138,226,.55);background:rgba(90,30,80,.16)}
+.statPanel.host h3{color:#ffb3ec}
+.statPanel.you{border-color:rgba(140,190,255,.55);background:rgba(30,50,100,.16)}
+.statPanel.you h3{color:#bcd6ff}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,#b48be8,#ffd98a);border-radius:4px}
 /* ブッキング（誘いが重なった夜）のカード表示 */
 .bkWrap{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
@@ -3080,27 +3086,36 @@ mem,
 document.querySelectorAll("[data-close]").forEach(b => {
 b.onclick = () => { $(b.dataset.close).style.display = "none";};
 });
-function barHtml(label, v) {
-return "<div>" + label + "：" + v + '<div class="bar"><i style="width:' + clamp(v, 0, 100) + '%"></i></div></div>';
+function barHtml(label, v, color) {
+return "<div>" + label + "：" + v + '<div class="bar"><i style="width:' + clamp(v, 0, 100) + "%" + (color? ";background:" + color: "") + '"></i></div></div>';
 }
 $("statusBtn").onclick = () => {
 const p = S.player, h = S.host;
 $("statusBody").innerHTML =
 "<div><b>" + S.day + " 日目</b></div>" +
 (S.cheat? "<div><b>チートモード</b>（最初から金持ち）</div>": "") +
-"<div>ランク：" + rankName() + "／売上：" + yen(h.sales) + "／指名：" + h.nominations + " 本／自信：" + h.confidence + "／信頼：" + h.trust + "</div>" +
+"<div class='statPanel host'><h3>愛那の状態（彼）</h3>" +
+"<div>ランク：" + rankName() + "／売上：" + yen(h.sales) + "／指名：" + h.nominations + " 本</div>" +
+barHtml("自信", h.confidence || 0, "#ffd98a") +
+barHtml("信頼", h.trust || 0, "#8ad8ff") +
 "<div>役職（仮案）：" + roleName() + "／クイック " + yen(role().quick) + "（TAX込み）／フリータイム基本料金 " + yen(role().free) + "（TAX別）</div>" +
-"<div><b>彼の内面</b></div>" +
+"<div><b>内面</b></div>" +
 barHtml("好感度", h.affection || 0) +
 barHtml("依存度", h.dependence || 0) +
 barHtml("病み度", h.yami || 0) +
 barHtml("支配欲", h.dominance || 0) +
+"</div>" +
+"<div class='statPanel you'><h3>" + (p.name || "あなた") + "の状態（あなた）</h3>" +
+barHtml("体力", p.stamina, "#7ee787") +
+barHtml("メンタル", (p.mental == null? 100: p.mental), "#8ab8ff") +
+barHtml("友達との関係", p.friendRel || 0, "#ffb86b") +
+(S.papas && S.papas.length? "<div>交流：パパ " + S.papas.length + " 人（" + S.papas.map(x => x.name + "（" + x.age + "）").join("、") + "）</div>": "") +
 "<div>仕事：" + job().name + "（月収 " + yen(effSalary()) + "）／所持金：" + yen(p.money) + "</div>" +
 "<div>勤務：" + workHoursText() + "／時給：" + yen(effWage()) + "／放置で稼いだ累計：" + yen(S.stats.idleEarned || 0) + "</div>" +
 "<div>昇給ポイント：" + (p.raisePoints || 0) + "／昇給回数：" + (p.raiseCount || 0) + " 回</div>" +
 "<div>借金：" + yen(debtTotal()) + "（友達 " + yen(p.debtFriend) + "／金融 " + yen(p.debtFinance) + "）</div>" +
-"<div>体力：" + p.stamina + "／メンタル：" + p.mental + "／友達との関係：" + p.friendRel + "</div>" +
 "<div>通った回数：" + S.stats.visits + " 回／シャンパン：" + S.stats.champagnes + " 回／応援の合計：" + yen(S.stats.totalSupport) + "</div>" +
+"</div>" +
 "<div style='margin-top:18px'><b>セーブデータの書き出し・読み込み</b></div>" +
 "<div>今の記録を全部テキストにできます。ブラウザの記録が消えてしまっても、このテキストを取っておけば、読み込ませて進めた時点に戻れます。</div>" +
 "<div><button type='button' class='ovBtn' id='saveExportBtn'>セーブデータをテキストで出す</button></div>" +
