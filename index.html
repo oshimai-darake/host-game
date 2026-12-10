@@ -425,46 +425,46 @@ const CHEAT_START_MONEY = 100000000;
 // wage は時給（放置収入の計算に使う）、salary は月収（給料日用）
 // gameGain/gameCost は「ゲーム上でお仕事する」の即時収入と体力消費、texts はそのイベント文
 const JOBS = [
-{ name: "事務職", start: 9, end: 17, wage: 1250, salary: 210000, gameGain: 8000, gameCost: 15, route: "normal", starter: true,
+{ name: "事務職", start: 9, end: 17, wage: 1250, salary: 80000, gameGain: 8000, gameCost: 15, route: "normal", starter: true,
 texts: [
 "書類の山を片付けた。地味だけど、確実にお金になる。",
 "会議で意見が通った。小さな達成感と一緒に、今日の稼ぎも確定した。"
 ]},
-{ name: "接客業（アパレル店員）", start: 10, end: 19, wage: 1350, salary: 250000, gameGain: 10000, gameCost: 18, route: "normal", starter: true,
+{ name: "接客業（アパレル店員）", start: 10, end: 19, wage: 1350, salary: 95000, gameGain: 10000, gameCost: 18, route: "normal", starter: true,
 texts: [
 "常連のお客さんにコーデを褒められた。接客は嫌いじゃない。",
 "セールの初日で店内は戦場だった。足が棒だけど、稼ぎもそれなりになった。"
 ]},
-{ name: "夜勤（コールセンター）", start: 22, end: 30, wage: 1600, salary: 300000, gameGain: 13000, gameCost: 22, route: "normal", starter: true,
+{ name: "夜勤（コールセンター）", start: 22, end: 30, wage: 1600, salary: 115000, gameGain: 13000, gameCost: 22, route: "normal", starter: true,
 texts: [
 "深夜の問い合わせ対応をこなした。夜勤手当は、やっぱり大きい。",
 "眠気と戦いながら朝まで働いた。空が白む頃、財布は重くなっていた。"
 ]},
-{ name: "SE（システムエンジニア）", start: 9, end: 18, wage: 1900, salary: 380000, gameGain: 16000, gameCost: 20, route: "pro", studySessions: 10, studyCost: 8000,
+{ name: "SE（システムエンジニア）", start: 9, end: 18, wage: 1900, salary: 145000, gameGain: 16000, gameCost: 20, route: "pro", studySessions: 10, studyCost: 8000,
 desc: "資格と実務で食う高収入職。",
 texts: [
 "障害対応を片付けた。画面の向こうの誰かの日常を、今日も守った。",
 "レビューが一発で通った。技術は、裏切らない。"
 ]},
-{ name: "薬剤師", start: 9, end: 18, wage: 2100, salary: 420000, gameGain: 18000, gameCost: 18, route: "pro", studySessions: 20, studyCost: 25000,
+{ name: "薬剤師", start: 9, end: 18, wage: 2100, salary: 160000, gameGain: 18000, gameCost: 18, route: "pro", studySessions: 20, studyCost: 25000,
 desc: "国家資格の安定職。白衣の清潔感も込み。",
 texts: [
 "調剤と服薬指導をこなした。患者さんの「ありがとう」が、地味に沁みる。",
 "今日もミスなく一日が終わった。正確さが、私の価値だ。"
 ]},
-{ name: "キャバクラ", start: 20, end: 27, wage: 2600, salary: 400000, gameGain: 26000, gameCost: 26, mentalCost: 8, route: "night", risk: 8,
+{ name: "キャバクラ", start: 20, end: 27, wage: 2600, salary: 0, gameGain: 26000, gameCost: 26, mentalCost: 8, route: "night", risk: 8,
 desc: "ドレスと笑顔で夜に立つ。彼の店と地続きの世界に、足を踏み入れる。",
 texts: [
 "指名のお客さんと笑い合った。同じ夜の商売でも、立つ側が違えば景色は違った。",
 "ドレスの肩紐を直しながら思った。彼の苦労が、少しだけ分かった気がした。"
 ]},
-{ name: "デリヘル", start: 18, end: 28, wage: 3200, salary: 500000, gameGain: 34000, gameCost: 30, mentalCost: 14, route: "night", risk: 10,
+{ name: "デリヘル", start: 18, end: 28, wage: 3200, salary: 0, gameGain: 34000, gameCost: 30, mentalCost: 14, route: "night", risk: 10,
 desc: "稼ぎは跳ね上がる。心と体の消耗も、跳ね上がる。",
 texts: [
 "ホテルの部屋を出た。エレベーターの鏡の中の自分に、小さく「お疲れ」と言った。",
 "今日の稼ぎは大きい。シャワーを長く浴びたくなった。"
 ]},
-{ name: "ソープ", start: 18, end: 28, wage: 3800, salary: 600000, gameGain: 42000, gameCost: 34, mentalCost: 20, route: "night", risk: 12,
+{ name: "ソープ", start: 18, end: 28, wage: 3800, salary: 0, gameGain: 42000, gameCost: 34, mentalCost: 20, route: "night", risk: 12,
 desc: "夜の世界の最深部。一番稼げて、一番削れる。",
 texts: [
 "個室の明かりは柔らかかった。稼ぎは過去最高。帰り道、足が少し重かった。",
@@ -589,7 +589,8 @@ function skipDaytimeAction(id, tot) {
 const p = S.player;
 if (id === "work") {
 const j = job();
-p.money += j.gameGain; tot.money += j.gameGain; tot.workDays++;
+const g = j.route === "night"? j.gameGain: 0;
+p.money += g; tot.money += g; tot.workDays++;
 p.stamina = clamp(p.stamina - j.gameCost, 0, 100);
 if (j.mentalCost) p.mental = clamp(p.mental - j.mentalCost, 0, 100);
 S.stats.workCount++;
@@ -1305,6 +1306,7 @@ answeredQ: [], // 愛那からの質問に答えたID
 history: [], // 注文履歴（1夜ごと：{day, course, role, rank, items, ordersSubtotal, total, sceneLine}）
 orderCounts: {}, // 商品名→注文回数
 champagneLog: [], // シャンパンの記録（{name, day, role, line}）
+qaHistory: [], // 愛那からの質問への回答履歴（{id, day, rank, q, a, before, after}）
 decorative: [], // 飾りボトルの購入記録（{id, name, day, price, role}）
 firstChampagne: null, // 初めて注文したシャンパン（{name, day, role}）
 keepBottles: [], // キープボトル（{shochuId, name, type, remaining, boughtDay, tag}）
@@ -1378,12 +1380,13 @@ if (!S) return;
 ensureWorkHours();
 const shift = workShift();
 const now = Date.now();
+if (S.bedriddenToday) { S.lastAccess = now; return; }
 if (!S.lastAccess) { S.lastAccess = now; return;}
 const mins = workOverlapMinutes(S.lastAccess, now, shift);
 if (mins > 0) {
 const cap = workDurationMin();
 S.idlePending.minutes = Math.min((S.idlePending.minutes || 0) + mins, cap);
-S.idlePending.amount = Math.floor(S.idlePending.minutes * shift.wage / 60);
+S.idlePending.amount = job().route === "night"? Math.floor(S.idlePending.minutes * shift.wage / 60): 0; // 昼の仕事は給料日まで入らない（2026-12-10 user指定）
 }
 S.lastAccess = now;
 }
@@ -1556,6 +1559,7 @@ if (!Array.isArray(s.companyDays)) s.companyDays = [];
 if (!s.companyKinds || typeof s.companyKinds !== "object") s.companyKinds = {};
 s.companyDoneDay = s.companyDoneDay || 0;
 s.raiseMonth = s.raiseMonth || 0;
+if (!Array.isArray(s.qaHistory)) s.qaHistory = [];
 s.topDay = !!s.topDay; s.topDayDay = s.topDayDay || 0; s.topAchieved = !!s.topAchieved; s.lateNight = !!s.lateNight;
 s.hostContactDay = s.hostContactDay || 0;
 if (typeof s.nightBoost !== "number") s.nightBoost = 1;
@@ -1638,7 +1642,7 @@ function renderHeader() {
 const visitedClub = !!(S && S.stats && S.stats.visits > 0);
 ["statusBtn", "memoryBtn", "priceBtn", "catalogBtn"].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = visitedClub? "": "none"; });
 if (!S) { $("dayLine").textContent = "駆け出しホスト応援ゲーム（試作）"; $("moneyLine").textContent = ""; return; } const mg = (S.goals || []).filter(g => !goalDone(g)).map(g => ({ g, rem: goalMoneyRemaining(g) })).filter(x => x.rem !== null && x.rem > 0).sort((a, b) => a.rem - b.rem)[0];
-$("moneyLine").textContent = "所持金 " + yen(S.player.money) + (mg ? "（『" + mg.g.label + "』まであと " + yen(mg.rem) + "！）" : "");
+$("moneyLine").textContent = "所持金 " + yen(S.player.money) + (mg ? "（あと " + yen(mg.rem) + "）" : "");
 const p = S.player, h = S.host;
 $("dayLine").textContent = S.day + "日目／" + HOST.name + "（" + HOST.reading + "）" + rankName().replace(/（[^）]*）/g, "");
 }
@@ -1676,6 +1680,9 @@ return rows.length? rows.join("\n"): "変動なし";
 let dayMsg = "";
 function startDay() { clearNav();
 checkEndings();
+if (S.player.stamina <= 0 && !(S.bedriddenDays > 0) && !S.bedriddenToday) { S.bedriddenDays = 2; addMemory("体力が尽きて、寝込んでしまった。"); }
+S.bedriddenToday = (S.bedriddenDays || 0) > 0;
+if (S.bedriddenToday) { const bmsg = "―― 体力が尽きて寝込んでいる（あと " + S.bedriddenDays + " 日）。今日は仕事もホストクラブも行けない。"; dayMsg = dayMsg ? dayMsg + "\n" + bmsg : bmsg; }
 accrueIdle();
 if (typeof S.player.mental === "number" && S.mentalRecoverDay !== S.day) { S.mentalRecoverDay = S.day; S.player.mental = clamp(S.player.mental + 8, 0, 100); } // メンタルの自然回復（朝・1日1回だけ）
 // 月替わりの昇給判定（結果は dayMsg に足す。raiseMonth でガードするので再入しても安全）
@@ -1783,7 +1790,7 @@ function openJobList() { pushNav(() => startDay(), "day");
 const cur = S.player.jobIndex;
 const mk = (j, i) => {
 const isCur = i === cur;
-let note = "時給 " + yen(j.wage) + "／月収 " + yen(j.salary) + "／即時収入 " + yen(j.gameGain) + "／体力-" + j.gameCost + (j.mentalCost? "／メンタル-" + j.mentalCost: "") + (j.desc ? "　" + j.desc : "");
+let note = (j.route === "night"? "即時収入 " + yen(j.gameGain) + "（税金なし・その場で入る）": "月収 " + yen(j.salary) + "（手取り・生活費を引いた額。収入は給料日のみ）") + "／体力-" + j.gameCost + (j.mentalCost? "／メンタル-" + j.mentalCost: "") + (j.desc ? "　" + j.desc : "");
 let label = j.name + (isCur ? "（今の仕事）" : "");
 let onClick = () => changeJob(i);
 let disabled = isCur;
@@ -1994,8 +2001,10 @@ startDay();
 
 function doGameWork() {
 if (S.dayFlags.gameWork) return;
+if (S.bedriddenToday) { dayMsg = "寝込んでいる。今日は仕事ができない。"; saveGame(true); startDay(); return; }
 const j = job(), p = S.player;
-p.money += j.gameGain; addIncome(j.gameGain);
+const gain = j.route === "night"? j.gameGain: 0; // 昼の仕事は給料日のみ。夜職は即時・税金なし
+p.money += gain; if (gain) addIncome(gain);
 p.stamina = clamp(p.stamina - j.gameCost, 0, 100);
 if (j.mentalCost) p.mental = clamp(p.mental - j.mentalCost, 0, 100); // 夜職はメンタルも削れる（user指定）
 S.dayFlags.gameWork = true;
@@ -2023,7 +2032,7 @@ break;
 }
 }
 }
-dayMsg = pick(j.texts) + "\n（即時収入 +" + yen(j.gameGain) + "／体力 -" + j.gameCost + (j.mentalCost? "／メンタル -" + j.mentalCost: "") + "）" + riskMsg + gigMsg;
+dayMsg = pick(j.texts) + "\n（" + (gain? "即時収入 +" + yen(gain) + "（税金なし）": "収入は給料日のみ") + "／体力 -" + j.gameCost + (j.mentalCost? "／メンタル -" + j.mentalCost: "") + "）" + riskMsg + gigMsg;
 saveGame(true);
 startDay();
 }
@@ -2453,13 +2462,13 @@ function nightPhase() {
 const p = S.player;
 if (S.day === 1 && !S.firstVisitDone) { goClub(); return; } // 1日目の夜は問答無用で初回（user決定）
 const minPrice = S.firstVisitDone? role().quick: FIRST_COURSE_PRICE;
-const canGo = p.money >= minPrice && p.stamina >= VISIT_STAMINA;
+const canGo = p.money >= minPrice && p.stamina >= VISIT_STAMINA && !S.bedriddenToday;
 const items = [
 { label: "店に行く", note: "コース料金は " + yen(minPrice) + " から／体力-" + VISIT_STAMINA + (canGo? "": "（今は行けない）"),
 disabled:!canGo, onClick: goClub},
 { label: "今日は行かない", note: "家で過ごす（体力が少し回復／彼の様子が分かる）", onClick: skipNight}
 ];
-if (S.papaUnlocked) items.splice(1, 0, { label: "パパ活する", note: "今夜は店に行けない／顔合わせ（1人5,000C）とパパとのデートで稼ぐ／メンタルが削れる", onClick: papaNightStart });
+if (S.papaUnlocked) items.splice(1, 0, { label: "パパ活する", note: "今夜は店に行けない／顔合わせ（1人5,000C）とパパとのデートで稼ぐ／メンタルが削れる", disabled: !!S.bedriddenToday, onClick: papaNightStart });
 show('<h2 class="phase">' + S.day + ' 日目・夜 — 今日はお店に行く？</h2>' +
 '<p class="sub">' + HOST.name + ' のいる店は、今夜も灯りがついている。行くかどうかは、あなたが決める。</p>' + btnList(items));
 wireBtns(items);
@@ -2684,37 +2693,1874 @@ const TALK_LINES = [
   { name: "愛那", text: "{{user}}が来る日は、朝からちょっとそわそわする。……慣れてないだけだと思うけど", expr: "blush" }
 ];
 /* ★仮案：愛那からの質問（自由会話中に1夜1回まで、ランダムで割り込む。各質問は1回だけ） */
-const AINA_QUESTIONS = [
-{ id: "q_work", q: "「ねえ、{{user}}って普段どんな仕事してるの？　……答えたくなければいいけど」", options: [
-{ label: "「事務の仕事だよ」", axis: "equal", effects: { trust: 2 }, response: [{ name: "愛那", text: "「事務かあ。……俺、書類とか絶対無理だ。尊敬する」" }] },
-{ label: "「内緒」", inner: { yami: 2 }, response: [{ name: "愛那", text: "「内緒か……。そっか、{{user}}の知らない部分、まだまだあるんだな」" }] },
-{ label: "「今日は仕事の話はなし」", axis: "strict", effects: { trust: 1 }, response: [{ name: "愛那", text: "「わ、はい。……ごめん、詮索するつもりじゃなかった」" }] }
-]},
-{ id: "q_off", q: "「休みの日って、何してるの？　{{user}}の休日、想像つかなくて」", options: [
-{ label: "「家でだらだらしてる」", axis: "pamper", inner: { affection: 2 }, response: [{ name: "愛那", text: "「だらだらか。……じゃあ今日は、その貴重な時間を使ってくれてるんだ」" }] },
-{ label: "「友達と出かけてる」", inner: { yami: 2, dependence: 2 }, response: [{ name: "愛那", text: "「友達……いいな。俺、休みの日はずっと一人でさ」" }] },
-{ label: "「趣味に全振り」", axis: "equal", effects: { confidence: 1 }, response: [{ name: "愛那", text: "「趣味に全振りって、かっこいい言い方だな。俺も何か見つけたい」" }] }
-]},
-{ id: "q_type", q: "「好きなタイプって、どんな人？　……参考までに、聞いとこうと思って」", options: [
-{ label: "「頑張ってる人」", axis: "equal", effects: { confidence: 4 }, response: [{ name: "愛那", text: "「頑張ってる人……。そっか。……俺、頑張れてるかな。まだ全然だけど」" }] },
-{ label: "「優しい人」", axis: "pamper", inner: { affection: 3 }, response: [{ name: "愛那", text: "「優しい人か。俺、優しいつもりではいるんだけど……伝わってる？」" }] },
-{ label: "「顔がいい人」", axis: "strict", response: [{ name: "愛那", text: "「顔かあ……。シビアだな。でも、正直でいいと思う」" }] }
-]},
-{ id: "q_others", q: "「俺のこと、他のお客さんに話したりする？　……悪い意味じゃなくて」", options: [
-{ label: "「話さないよ」", effects: { trust: 3 }, response: [{ name: "愛那", text: "「……そっか。ありがとう。{{user}}って、そういうところ、ちゃんとしてる」" }] },
-{ label: "「自慢してる」", axis: "pamper", inner: { affection: 2, dependence: 2 }, response: [{ name: "愛那", text: "「自慢……！？　俺なんかを？　……ちょっと、嬉しいじゃん」" }] },
-{ label: "「聞かれたら話すかも」", inner: { yami: 3 }, response: [{ name: "愛那", text: "「そ、そうだよね。別に止める権利、俺にはないし……うん」" }] }
-]},
-{ id: "q_drink", q: "「{{user}}は、なんでお酒飲みに来るの？　……俺でよければ、理由、知りたい」", options: [
-{ label: "「息抜きしたいから」", axis: "equal", effects: { trust: 2 }, response: [{ name: "愛那", text: "「息抜きか。じゃあ俺、ちゃんと息抜きになれてるといいな」" }] },
-{ label: "「あんたに会いたいから」", axis: "pamper", inner: { affection: 4, dependence: 3 }, response: [{ name: "愛那", text: "「え……俺に？　……そんな直球で言われたら、どうしていいか分かんないよ」" }] },
-{ label: "「なんとなく」", inner: { yami: 1 }, response: [{ name: "愛那", text: "「なんとなく、か。……まあ、理由なんてなくても、来てくれるなら嬉しいけど」" }] }
-]},
-{ id: "q_again", q: "「……ねえ、また来週も来てくれる？　図々しいのは分かってるけど」", options: [
-{ label: "「来るよ」", axis: "pamper", effects: { trust: 3 }, inner: { affection: 2 }, response: [{ name: "愛那", text: "「ほんと？　……ありがとう。……でも、無理はしないで？　来れる時でいいから」" }] },
-{ label: "「分からない」", axis: "equal", response: [{ name: "愛那", text: "「そっか。……うん、分からないのが普通だよな。来てくれたら、嬉しい」" }] },
-{ label: "「頑張り次第だね」", axis: "strict", effects: { confidence: 2 }, inner: { dominance: 1 }, response: [{ name: "愛那", text: "「頑張り次第……！　はい、頑張ります。……接客って、試験みたいだな」" }] }
-]}
+const AINA_Q50 = [
+ {
+  "id": "Q01",
+  "cat": "daily",
+  "rankMin": 0,
+  "rankMax": 6,
+  "cond": {},
+  "choices": [
+   {
+    "text": "家でゆっくりしてる。",
+    "eff": {
+     "affection": 2,
+     "trust": 1
+    }
+   },
+   {
+    "text": "趣味に時間を使ってる。",
+    "eff": {
+     "affection": 3
+    }
+   },
+   {
+    "text": "友達と遊ぶことが多いよ。",
+    "eff": {
+     "trust": 2
+    }
+   },
+   {
+    "text": "愛那のことを考えてる。",
+    "eff": {
+     "dependence": 3,
+     "confidence": 1
+    }
+   }
+  ],
+  "qNew": "「あんた、休みの日って何してんの？」",
+  "qExp": "「僕に会わない日は何して過ごしてるの？」"
+ },
+ {
+  "id": "Q02",
+  "cat": "daily",
+  "rankMin": 0,
+  "rankMax": 6,
+  "cond": {},
+  "choices": [
+   {
+    "text": "好き！　おすすめ教えて。",
+    "eff": {
+     "affection": 4
+    }
+   },
+   {
+    "text": "あまり読まないけど、愛那の好きな作品は気になる。",
+    "eff": {
+     "affection": 2,
+     "trust": 1
+    }
+   },
+   {
+    "text": "アニメの方が好きかな。",
+    "eff": {
+     "affection": 2
+    }
+   },
+   {
+    "text": "漫画には興味ない。",
+    "eff": {}
+   }
+  ],
+  "q": "「漫画とか読む？　俺、結構読むんだけど」"
+ },
+ {
+  "id": "Q03",
+  "cat": "daily",
+  "rankMin": 0,
+  "rankMax": 6,
+  "cond": {},
+  "choices": [
+   {
+    "text": "甘いもの。",
+    "eff": {
+     "affection": 3
+    }
+   },
+   {
+    "text": "自分で作ったご飯。",
+    "eff": {
+     "affection": 2,
+     "trust": 1
+    }
+   },
+   {
+    "text": "好きな人と食べるご飯。",
+    "eff": {
+     "affection": 2,
+     "dependence": 1
+    }
+   },
+   {
+    "text": "食べることにあまり興味ない。",
+    "eff": {}
+   }
+  ],
+  "q": "「何食べてる時が一番幸せ？」"
+ },
+ {
+  "id": "Q04",
+  "cat": "daily",
+  "rankMin": 0,
+  "rankMax": 6,
+  "cond": {},
+  "choices": [
+   {
+    "text": "JAZZとかシティポップ。",
+    "eff": {
+     "affection": 4
+    }
+   },
+   {
+    "text": "流行ってる曲かな。",
+    "eff": {
+     "affection": 1
+    }
+   },
+   {
+    "text": "愛那の好きな曲を知りたい。",
+    "eff": {
+     "affection": 2,
+     "confidence": 1
+    }
+   },
+   {
+    "text": "気分によって全然違う。",
+    "eff": {
+     "affection": 1,
+     "trust": 1
+    }
+   }
+  ],
+  "q": "「普段どんな音楽聴くの？」"
+ },
+ {
+  "id": "Q05",
+  "cat": "daily",
+  "rankMin": 0,
+  "rankMax": 6,
+  "cond": {},
+  "choices": [
+   {
+    "text": "毎日ちゃんと寝てるよ。",
+    "eff": {
+     "trust": 2,
+     "yami": -1
+    }
+   },
+   {
+    "text": "最近ちょっと寝不足。",
+    "eff": {
+     "trust": 2
+    }
+   },
+   {
+    "text": "愛那こそ寝てるの？",
+    "eff": {
+     "affection": 3
+    }
+   },
+   {
+    "text": "心配しなくて大丈夫。",
+    "eff": {}
+   }
+  ],
+  "q": "「ちゃんと寝てる？」"
+ },
+ {
+  "id": "Q06",
+  "cat": "daily",
+  "rankMin": 0,
+  "rankMax": 6,
+  "cond": {},
+  "choices": [
+   {
+    "text": "仕事や勉強かな。",
+    "eff": {
+     "affection": 3,
+     "trust": 2
+    }
+   },
+   {
+    "text": "人の話を聞くこと。",
+    "eff": {
+     "affection": 2
+    }
+   },
+   {
+    "text": "まだ探してるところ。",
+    "eff": {
+     "trust": 2
+    }
+   },
+   {
+    "text": "愛那を応援すること！",
+    "eff": {
+     "confidence": 2,
+     "dependence": 2
+    }
+   }
+  ],
+  "q": "「自分で得意だと思うことってある？」"
+ },
+ {
+  "id": "Q07",
+  "cat": "daily",
+  "rankMin": 1,
+  "rankMax": 6,
+  "cond": {},
+  "choices": [
+   {
+    "text": "欲しかったものを買う。",
+    "eff": {
+     "affection": 1
+    }
+   },
+   {
+    "text": "美味しいものを食べる。",
+    "eff": {
+     "affection": 2
+    }
+   },
+   {
+    "text": "貯金するのが好き。",
+    "eff": {
+     "affection": 3,
+     "trust": 1
+    }
+   },
+   {
+    "text": "愛那に会いに来る。",
+    "eff": {
+     "confidence": 2,
+     "dependence": 2
+    }
+   }
+  ],
+  "q": "「頑張った時って、自分に何か買ったりする？」"
+ },
+ {
+  "id": "Q08",
+  "cat": "daily",
+  "rankMin": 0,
+  "rankMax": 6,
+  "cond": {
+   "affection": 20
+  },
+  "choices": [
+   {
+    "text": "やりたいことを全部できた日。",
+    "eff": {
+     "affection": 3
+    }
+   },
+   {
+    "text": "何もせずゆっくりできた日。",
+    "eff": {
+     "affection": 2
+    }
+   },
+   {
+    "text": "好きな人と笑って過ごせた日。",
+    "eff": {
+     "affection": 2,
+     "dependence": 1
+    }
+   },
+   {
+    "text": "愛那に会えた日。",
+    "eff": {
+     "confidence": 2,
+     "dependence": 3
+    }
+   }
+  ],
+  "q": "「何して過ごせたら、いい一日だったって思う？」"
+ },
+ {
+  "id": "Q09",
+  "cat": "values",
+  "rankMin": 0,
+  "rankMax": 6,
+  "cond": {},
+  "choices": [
+   {
+    "text": "守れない約束はしない。",
+    "eff": {
+     "trust": 5,
+     "affection": 2
+    }
+   },
+   {
+    "text": "事情があれば仕方ないと思う。",
+    "eff": {
+     "trust": 2
+    }
+   },
+   {
+    "text": "相手によるかな。",
+    "eff": {}
+   },
+   {
+    "text": "その場の気持ちで約束することもある。",
+    "eff": {
+     "trust": -3
+    }
+   }
+  ],
+  "q": "「約束って、どれくらい大事にする？」"
+ },
+ {
+  "id": "Q10",
+  "cat": "values",
+  "rankMin": 0,
+  "rankMax": 6,
+  "cond": {},
+  "choices": [
+   {
+    "text": "あると思う。",
+    "eff": {
+     "trust": 1
+    }
+   },
+   {
+    "text": "優しくても嘘は嘘だと思う。",
+    "eff": {
+     "trust": 3,
+     "yami": 1
+    }
+   },
+   {
+    "text": "相手を守るためなら必要な時もある。",
+    "eff": {
+     "trust": 2
+    }
+   },
+   {
+    "text": "楽しければ本当かどうかは気にしない。",
+    "eff": {
+     "yami": -1
+    }
+   }
+  ],
+  "q": "「優しい嘘って、あると思う？」"
+ },
+ {
+  "id": "Q11",
+  "cat": "values",
+  "rankMin": 0,
+  "rankMax": 6,
+  "cond": {},
+  "choices": [
+   {
+    "text": "努力してる人が好き。",
+    "eff": {
+     "confidence": 4,
+     "affection": 3
+    }
+   },
+   {
+    "text": "結果を出せる人かな。",
+    "eff": {
+     "confidence": 1,
+     "yami": 1
+    }
+   },
+   {
+    "text": "どちらもその人の魅力だと思う。",
+    "eff": {
+     "confidence": 2,
+     "affection": 2
+    }
+   },
+   {
+    "text": "人に評価されるために努力する必要はないと思う。",
+    "eff": {
+     "affection": 3,
+     "yami": -2
+    }
+   }
+  ],
+  "q": "「努力と才能だったら、どっちを評価する？」"
+ },
+ {
+  "id": "Q12",
+  "cat": "values",
+  "rankMin": 0,
+  "rankMax": 6,
+  "cond": {
+   "trust": 40
+  },
+  "choices": [
+   {
+    "text": "安心して毎日を過ごせること。",
+    "eff": {
+     "affection": 3,
+     "yami": -2
+    }
+   },
+   {
+    "text": "自分で選んだ人生を歩むこと。",
+    "eff": {
+     "trust": 3,
+     "affection": 3
+    }
+   },
+   {
+    "text": "家族を作って安定した生活をすること。",
+    "eff": {
+     "yami": 2
+    }
+   },
+   {
+    "text": "普通なんて人によって違うよ。",
+    "eff": {
+     "trust": 3,
+     "yami": -2
+    }
+   }
+  ],
+  "q": "「普通の人生って、どんな人生なんだろうね」"
+ },
+ {
+  "id": "Q13",
+  "cat": "values",
+  "rankMin": 0,
+  "rankMax": 6,
+  "cond": {},
+  "choices": [
+   {
+    "text": "頼れるよ。お互い様だと思う。",
+    "eff": {
+     "affection": 3,
+     "trust": 2
+    }
+   },
+   {
+    "text": "できるだけ自分で解決する。",
+    "eff": {
+     "affection": 2
+    }
+   },
+   {
+    "text": "頼るのは苦手。",
+    "eff": {
+     "trust": 2
+    }
+   },
+   {
+    "text": "愛那には頼りたい。",
+    "eff": {
+     "dependence": 3
+    }
+   }
+  ],
+  "q": "「困った時、人に頼れる？」"
+ },
+ {
+  "id": "Q14",
+  "cat": "values",
+  "rankMin": 0,
+  "rankMax": 6,
+  "cond": {},
+  "choices": [
+   {
+    "text": "自分の生活を守れること。",
+    "eff": {
+     "affection": 4,
+     "trust": 2
+    }
+   },
+   {
+    "text": "大切な人が幸せでいること。",
+    "eff": {
+     "affection": 2,
+     "dependence": 1
+    }
+   },
+   {
+    "text": "お金と自由。",
+    "eff": {
+     "trust": 2
+    }
+   },
+   {
+    "text": "誰かに必要とされること。",
+    "eff": {
+     "dependence": 3,
+     "yami": 1
+    }
+   }
+  ],
+  "q": "「何があれば幸せだと思う？」"
+ },
+ {
+  "id": "Q15",
+  "cat": "values",
+  "rankMin": 0,
+  "rankMax": 6,
+  "cond": {
+   "trust": 20
+  },
+  "choices": [
+   {
+    "text": "違う考え方も尊重する。",
+    "eff": {
+     "trust": 4,
+     "dominance": -2
+    }
+   },
+   {
+    "text": "納得できるまで話し合う。",
+    "eff": {
+     "trust": 3
+    }
+   },
+   {
+    "text": "相手に合わせる。",
+    "eff": {
+     "dominance": 2
+    }
+   },
+   {
+    "text": "それぞれ好きにすればいいと思う。",
+    "eff": {
+     "dominance": -2
+    }
+   }
+  ],
+  "q": "「仲いい人と意見が合わなかったらどうする？」"
+ },
+ {
+  "id": "Q16",
+  "cat": "values",
+  "rankMin": 0,
+  "rankMax": 6,
+  "cond": {
+   "confOrYami": 1
+  },
+  "choices": [
+   {
+    "text": "何かできるかどうかで人の価値は決まらない。",
+    "eff": {
+     "trust": 4,
+     "yami": -4
+    }
+   },
+   {
+    "text": "誰にでも得意なことはあるよ。",
+    "eff": {
+     "confidence": 3,
+     "affection": 2
+    }
+   },
+   {
+    "text": "努力することは必要だと思う。",
+    "eff": {
+     "yami": 1
+    }
+   },
+   {
+    "text": "私には愛那の価値が分かるよ。",
+    "eff": {
+     "confidence": 2,
+     "dependence": 3
+    }
+   }
+  ],
+  "q": "「何もできない人にも、価値ってあると思う？」"
+ },
+ {
+  "id": "Q17",
+  "cat": "growth",
+  "rankMin": 0,
+  "rankMax": 2,
+  "cond": {},
+  "choices": [
+   {
+    "text": "顔が好みだった。",
+    "eff": {
+     "confidence": 2
+    }
+   },
+   {
+    "text": "一生懸命だったから。",
+    "eff": {
+     "confidence": 4,
+     "affection": 2
+    }
+   },
+   {
+    "text": "話してて落ち着いたから。",
+    "eff": {
+     "confidence": 4,
+     "affection": 3
+    }
+   },
+   {
+    "text": "売れてないから応援したくなった。",
+    "eff": {
+     "confidence": 1,
+     "dependence": 2
+    }
+   }
+  ],
+  "q": "「なんで俺を指名してくれたの？」"
+ },
+ {
+  "id": "Q18",
+  "cat": "growth",
+  "rankMin": 0,
+  "rankMax": 2,
+  "cond": {},
+  "choices": [
+   {
+    "text": "楽しかった！",
+    "eff": {
+     "confidence": 3
+    }
+   },
+   {
+    "text": "愛那といると落ち着く。",
+    "eff": {
+     "confidence": 4,
+     "affection": 2
+    }
+   },
+   {
+    "text": "もう少し愛那から話してほしい。",
+    "eff": {
+     "trust": 3,
+     "confidence": -1
+    }
+   },
+   {
+    "text": "まだ緊張してる感じがするね。",
+    "eff": {
+     "trust": 2,
+     "confidence": -1
+    }
+   }
+  ],
+  "q": "「今日、ちゃんと楽しかった？」"
+ },
+ {
+  "id": "Q19",
+  "cat": "growth",
+  "rankMin": 0,
+  "rankMax": 6,
+  "cond": {},
+  "choices": [
+   {
+    "text": "顔がかっこいい。",
+    "eff": {
+     "confidence": 2
+    }
+   },
+   {
+    "text": "真面目で誠実なところ。",
+    "eff": {
+     "confidence": 4,
+     "affection": 2
+    }
+   },
+   {
+    "text": "人の話をちゃんと聞いてくれるところ。",
+    "eff": {
+     "confidence": 4,
+     "affection": 3
+    }
+   },
+   {
+    "text": "私のために頑張ってくれるところ。",
+    "eff": {
+     "confidence": 2,
+     "dependence": 2
+    }
+   }
+  ],
+  "qNew": "「俺のどこがいいと思う？」",
+  "qExp": "「僕の魅力、ちゃんと言葉にして教えて？」"
+ },
+ {
+  "id": "Q20",
+  "cat": "growth",
+  "rankMin": 2,
+  "rankMax": 6,
+  "cond": {},
+  "choices": [
+   {
+    "text": "話すのが上手になった。",
+    "eff": {
+     "confidence": 4
+    }
+   },
+   {
+    "text": "自信がついたと思う。",
+    "eff": {
+     "confidence": 3
+    }
+   },
+   {
+    "text": "前より本音が分からなくなった。",
+    "eff": {
+     "trust": 2,
+     "yami": 3
+    }
+   },
+   {
+    "text": "根っこの部分は変わってないと思う。",
+    "eff": {
+     "affection": 3,
+     "yami": -2
+    }
+   }
+  ],
+  "q": "「最初の頃と比べて、俺変わった？」"
+ },
+ {
+  "id": "Q21",
+  "cat": "growth",
+  "rankMin": 0,
+  "rankMax": 6,
+  "cond": {},
+  "choices": [
+   {
+    "text": "愛那の接客が一番好き。",
+    "eff": {
+     "confidence": 3
+    }
+   },
+   {
+    "text": "それぞれ違う魅力があるよ。",
+    "eff": {
+     "trust": 2,
+     "dominance": -1
+    }
+   },
+   {
+    "text": "愛那は落ち着くんだよね。",
+    "eff": {
+     "confidence": 3,
+     "affection": 2
+    }
+   },
+   {
+    "text": "もっと話が上手な人もいると思う。",
+    "eff": {
+     "confidence": -2,
+     "trust": 2
+    }
+   }
+  ],
+  "qNew": "「他のホストの方が楽しいって思うことある？」",
+  "qExp": "「僕って他のホストと何が違う？」"
+ },
+ {
+  "id": "Q22",
+  "cat": "growth",
+  "rankMin": 2,
+  "rankMax": 6,
+  "cond": {},
+  "choices": [
+   {
+    "text": "努力が報われるなら嬉しい。",
+    "eff": {
+     "confidence": 3,
+     "affection": 2
+    }
+   },
+   {
+    "text": "無理して売れる必要はないよ。",
+    "eff": {
+     "affection": 3,
+     "yami": -2
+    }
+   },
+   {
+    "text": "もっと有名になってほしい。",
+    "eff": {
+     "confidence": 3
+    }
+   },
+   {
+    "text": "今の愛那の方が好きかも。",
+    "eff": {
+     "confidence": -1,
+     "yami": 2
+    }
+   }
+  ],
+  "q": "「僕がもっと売れたら、嬉しい？」"
+ },
+ {
+  "id": "Q23",
+  "cat": "growth",
+  "rankMin": 3,
+  "rankMax": 6,
+  "cond": {},
+  "choices": [
+   {
+    "text": "全部本気だったら嬉しいな。",
+    "eff": {
+     "dependence": 2,
+     "yami": 1
+    }
+   },
+   {
+    "text": "営業でも楽しいからいいよ。",
+    "eff": {
+     "yami": -2
+    }
+   },
+   {
+    "text": "営業と本音は違って当然だと思う。",
+    "eff": {
+     "trust": 4,
+     "yami": -2
+    }
+   },
+   {
+    "text": "本当の気持ちもいつか聞けたら嬉しい。",
+    "eff": {
+     "trust": 3,
+     "affection": 2
+    }
+   }
+  ],
+  "q": "「僕が言うことって、どこまで本気だと思う？」"
+ },
+ {
+  "id": "Q24",
+  "cat": "growth",
+  "rankMin": 5,
+  "rankMax": 6,
+  "cond": {},
+  "choices": [
+   {
+    "text": "一番であり続けること。",
+    "eff": {
+     "confidence": 2,
+     "yami": 2
+    }
+   },
+   {
+    "text": "自分が本当にやりたいこと。",
+    "eff": {
+     "affection": 4,
+     "yami": -3
+    }
+   },
+   {
+    "text": "ゆっくり休むこと。",
+    "eff": {
+     "trust": 3,
+     "yami": -3
+    }
+   },
+   {
+    "text": "愛那が自分で決めていいよ。",
+    "eff": {
+     "trust": 3,
+     "dominance": -1
+    }
+   }
+  ],
+  "q": "「僕が一番になったら、その次は何を目指せばいいと思う？」"
+ },
+ {
+  "id": "Q25",
+  "cat": "money",
+  "rankMin": 0,
+  "rankMax": 6,
+  "cond": {},
+  "choices": [
+   {
+    "text": "予算を決めてるよ。",
+    "eff": {
+     "trust": 4,
+     "yami": -2
+    }
+   },
+   {
+    "text": "その日の余裕に合わせてる。",
+    "eff": {
+     "trust": 2
+    }
+   },
+   {
+    "text": "今日は予算を決めてない。",
+    "eff": {
+     "yami": 1
+    }
+   },
+   {
+    "text": "お金のことは聞かないでほしい。",
+    "eff": {}
+   }
+  ],
+  "q": "「今日って、使う金額決めて来てる？」"
+ },
+ {
+  "id": "Q26",
+  "cat": "money",
+  "rankMin": 0,
+  "rankMax": 6,
+  "cond": {},
+  "choices": [
+   {
+    "text": "好きだし続けたい。",
+    "eff": {
+     "affection": 3,
+     "trust": 2
+    }
+   },
+   {
+    "text": "大変だけど生活のために働いてる。",
+    "eff": {
+     "affection": 2,
+     "trust": 2
+    }
+   },
+   {
+    "text": "自分に合う仕事を探してる。",
+    "eff": {
+     "affection": 2
+    }
+   },
+   {
+    "text": "仕事の話はしたくない。",
+    "eff": {}
+   }
+  ],
+  "q": "「今の仕事、好き？」"
+ },
+ {
+  "id": "Q27",
+  "cat": "money",
+  "rankMin": 1,
+  "rankMax": 6,
+  "cond": {},
+  "choices": [
+   {
+    "text": "将来の役に立つものを買った時。",
+    "eff": {
+     "affection": 4,
+     "trust": 2
+    }
+   },
+   {
+    "text": "楽しい思い出ができた時。",
+    "eff": {
+     "confidence": 2
+    }
+   },
+   {
+    "text": "大切な人が喜んでくれた時。",
+    "eff": {
+     "affection": 2,
+     "dependence": 2
+    }
+   },
+   {
+    "text": "自分が欲しかったものを買った時。",
+    "eff": {
+     "affection": 2
+    }
+   }
+  ],
+  "q": "「お金使ってよかったって思うの、どんな時？」"
+ },
+ {
+  "id": "Q28",
+  "cat": "money",
+  "rankMin": 0,
+  "rankMax": 6,
+  "cond": {},
+  "choices": [
+   {
+    "text": "自分の生活に余裕がある時。",
+    "eff": {
+     "trust": 3,
+     "dependence": -1,
+     "dominance": -1
+    }
+   },
+   {
+    "text": "定期的に会いに来たい。",
+    "eff": {
+     "confidence": 2,
+     "dependence": 2
+    }
+   },
+   {
+    "text": "その時の気分で決めたい。",
+    "eff": {}
+   },
+   {
+    "text": "まだ分からない。",
+    "eff": {}
+   }
+  ],
+  "qNew": "「どれくらいのペースなら無理なく来れそう？」",
+  "qExp": "「僕に会う時間、どれくらい作れそう？」"
+ },
+ {
+  "id": "Q29",
+  "cat": "money",
+  "rankMin": 1,
+  "rankMax": 6,
+  "cond": {},
+  "choices": [
+   {
+    "text": "余裕ができたらまた来る。",
+    "eff": {
+     "trust": 3,
+     "dependence": -1
+    }
+   },
+   {
+    "text": "店に行けなくても連絡はする。",
+    "eff": {
+     "trust": 2,
+     "dependence": 2
+    }
+   },
+   {
+    "text": "その時は一旦ホストから離れる。",
+    "eff": {
+     "trust": 2,
+     "dependence": -2
+    }
+   },
+   {
+    "text": "今は考えたくない。",
+    "eff": {}
+   }
+  ],
+  "q": "「しばらく店に来れなくなったら、どうする？」"
+ },
+ {
+  "id": "Q30",
+  "cat": "money",
+  "rankMin": 2,
+  "rankMax": 6,
+  "cond": {},
+  "choices": [
+   {
+    "text": "愛那の努力を見守ること。",
+    "eff": {
+     "affection": 4,
+     "confidence": 2
+    }
+   },
+   {
+    "text": "売上に貢献すること。",
+    "eff": {
+     "confidence": 2
+    }
+   },
+   {
+    "text": "お互いが楽しい時間を過ごすこと。",
+    "eff": {
+     "affection": 3,
+     "yami": -2
+    }
+   },
+   {
+    "text": "愛那のことを理解すること。",
+    "eff": {
+     "trust": 3,
+     "affection": 2
+    }
+   }
+  ],
+  "q": "「僕を応援するって、どういうことだと思ってる？」"
+ },
+ {
+  "id": "Q31",
+  "cat": "trust",
+  "rankMin": 0,
+  "rankMax": 6,
+  "cond": {
+   "trust": 20
+  },
+  "choices": [
+   {
+    "text": "本人の許可なしには話さない。",
+    "eff": {
+     "trust": 5
+    }
+   },
+   {
+    "text": "深刻な危険があるなら助けを求める。",
+    "eff": {
+     "trust": 4
+    }
+   },
+   {
+    "text": "仲のいい友達には話すこともある。",
+    "eff": {
+     "trust": -3
+    }
+   },
+   {
+    "text": "内容によるかな。",
+    "eff": {}
+   }
+  ],
+  "q": "「人から聞いた秘密って、誰かに話したりする？」"
+ },
+ {
+  "id": "Q32",
+  "cat": "trust",
+  "rankMin": 0,
+  "rankMax": 6,
+  "cond": {
+   "trust": 40
+  },
+  "choices": [
+   {
+    "text": "しないよ。人間なんだから。",
+    "eff": {
+     "trust": 4,
+     "yami": -3
+    }
+   },
+   {
+    "text": "話したい時だけ話してくれればいい。",
+    "eff": {
+     "trust": 5,
+     "affection": 2
+    }
+   },
+   {
+    "text": "元気な愛那を見ていたいかな。",
+    "eff": {
+     "trust": -2,
+     "yami": 2
+    }
+   },
+   {
+    "text": "無理に話さなくても一緒にいられるよ。",
+    "eff": {
+     "trust": 4,
+     "yami": -2
+    }
+   }
+  ],
+  "q": "「俺が弱音吐いたら、がっかりする？」"
+ },
+ {
+  "id": "Q33",
+  "cat": "trust",
+  "rankMin": 0,
+  "rankMax": 6,
+  "cond": {
+   "trust": 40
+  },
+  "choices": [
+   {
+    "text": "家族でも距離を置いていいと思う。",
+    "eff": {
+     "trust": 4,
+     "yami": -3
+    }
+   },
+   {
+    "text": "大切にできる範囲でいいんじゃない？",
+    "eff": {
+     "trust": 3,
+     "yami": -2
+    }
+   },
+   {
+    "text": "家族は大事にした方がいいと思う。",
+    "eff": {
+     "yami": 2
+    }
+   },
+   {
+    "text": "愛那がどうしたいかが大事だよ。",
+    "eff": {
+     "trust": 4,
+     "affection": 2
+    }
+   }
+  ],
+  "q": "「家族だからって、大事にしなきゃいけないのかな」"
+ },
+ {
+  "id": "Q34",
+  "cat": "trust",
+  "rankMin": 0,
+  "rankMax": 6,
+  "cond": {
+   "trust": 60,
+   "yami": 40
+  },
+  "choices": [
+   {
+    "text": "大変だったんだろうなとは思う。",
+    "eff": {
+     "trust": 3,
+     "yami": -1
+    }
+   },
+   {
+    "text": "可哀想かどうかで愛那を見てない。",
+    "eff": {
+     "trust": 5,
+     "affection": 3
+    }
+   },
+   {
+    "text": "可哀想だと思う。",
+    "eff": {
+     "trust": -2,
+     "yami": 2
+    }
+   },
+   {
+    "text": "愛那自身がどう感じてるか聞きたい。",
+    "eff": {
+     "trust": 4
+    }
+   }
+  ],
+  "q": "「俺のこと、可哀想だと思う？」"
+ },
+ {
+  "id": "Q35",
+  "cat": "trust",
+  "rankMin": 3,
+  "rankMax": 6,
+  "cond": {
+   "trust": 80
+  },
+  "choices": [
+   {
+    "text": "弟さんを大切にしてるんだね。",
+    "eff": {
+     "trust": 3,
+     "affection": 3
+    }
+   },
+   {
+    "text": "愛那自身の人生も大切にしてほしい。",
+    "eff": {
+     "affection": 4,
+     "yami": -3
+    }
+   },
+   {
+    "text": "弟さんの人生は弟さんのものだよ。",
+    "eff": {
+     "trust": 3,
+     "dominance": -2
+    }
+   },
+   {
+    "text": "愛那は愛那の人生を歩めばいいと思う。",
+    "eff": {
+     "trust": 3,
+     "yami": -2
+    }
+   }
+  ],
+  "q": "「弟にさ、俺よりちゃんとした人生歩んでほしいって思うの、変かな」"
+ },
+ {
+  "id": "Q36",
+  "cat": "trust",
+  "rankMin": 0,
+  "rankMax": 6,
+  "cond": {
+   "trust": 80
+  },
+  "choices": [
+   {
+    "text": "愛那自身と話すのが楽しいよ。",
+    "eff": {
+     "trust": 4,
+     "affection": 4,
+     "yami": -2
+    }
+   },
+   {
+    "text": "ホストの愛那だから好きなのかもしれない。",
+    "eff": {
+     "trust": 2,
+     "yami": 2
+    }
+   },
+   {
+    "text": "実際に話してみないと分からない。",
+    "eff": {
+     "trust": 3
+    }
+   },
+   {
+    "text": "肩書きはあまり関係ないと思う。",
+    "eff": {
+     "trust": 4,
+     "affection": 2
+    }
+   }
+  ],
+  "q": "「俺がホストじゃなくても、話してて楽しいと思う？」"
+ },
+ {
+  "id": "Q37",
+  "cat": "love",
+  "rankMin": 0,
+  "rankMax": 6,
+  "cond": {},
+  "choices": [
+   {
+    "text": "自分の人生を大切にしてる人。",
+    "eff": {
+     "affection": 3,
+     "trust": 2
+    }
+   },
+   {
+    "text": "優しくて安心できる人。",
+    "eff": {
+     "affection": 2
+    }
+   },
+   {
+    "text": "尊敬できる人。",
+    "eff": {
+     "affection": 3
+    }
+   },
+   {
+    "text": "愛那みたいな人。",
+    "eff": {
+     "confidence": 2,
+     "affection": 1
+    }
+   }
+  ],
+  "q": "「どういう人を好きになるの？」"
+ },
+ {
+  "id": "Q38",
+  "cat": "love",
+  "rankMin": 0,
+  "rankMax": 6,
+  "cond": {
+   "affection": 40
+  },
+  "choices": [
+   {
+    "text": "お互い自立した対等な関係。",
+    "eff": {
+     "affection": 4,
+     "dominance": -2
+    }
+   },
+   {
+    "text": "お互い支え合える関係。",
+    "eff": {
+     "affection": 3,
+     "trust": 2
+    }
+   },
+   {
+    "text": "何でも相談できる関係。",
+    "eff": {
+     "trust": 3,
+     "affection": 2
+    }
+   },
+   {
+    "text": "いつでも一緒にいられる関係。",
+    "eff": {
+     "dependence": 2
+    }
+   }
+  ],
+  "q": "「好きな人とは、どんな関係でいたい？」"
+ },
+ {
+  "id": "Q39",
+  "cat": "love",
+  "rankMin": 0,
+  "rankMax": 6,
+  "cond": {
+   "affection": 40
+  },
+  "choices": [
+   {
+    "text": "愛那が好きそうなものを見つけた時。",
+    "eff": {
+     "affection": 4
+    }
+   },
+   {
+    "text": "面白いことがあって話したい時。",
+    "eff": {
+     "affection": 3,
+     "trust": 1
+    }
+   },
+   {
+    "text": "寂しい時かな。",
+    "eff": {
+     "dependence": 2
+    }
+   },
+   {
+    "text": "店にいる時だけかな。",
+    "eff": {}
+   }
+  ],
+  "q": "「店にいない時、僕のこと思い出したりする？」"
+ },
+ {
+  "id": "Q40",
+  "cat": "love",
+  "rankMin": 0,
+  "rankMax": 6,
+  "cond": {
+   "affection": 60,
+   "trust": 40
+  },
+  "choices": [
+   {
+    "text": "思う。普通の話もしたい。",
+    "eff": {
+     "affection": 4,
+     "trust": 3
+    }
+   },
+   {
+    "text": "今の関係も好きだから急がなくていい。",
+    "eff": {
+     "trust": 3,
+     "yami": -1
+    }
+   },
+   {
+    "text": "ホストと客の関係が心地いい。",
+    "eff": {
+     "trust": 2,
+     "dependence": -1
+    }
+   },
+   {
+    "text": "まだ分からない。",
+    "eff": {}
+   }
+  ],
+  "q": "「仕事とか関係なく、俺と話してみたいって思う？」"
+ },
+ {
+  "id": "Q41",
+  "cat": "love",
+  "rankMin": 0,
+  "rankMax": 6,
+  "cond": {
+   "affection": 80
+  },
+  "choices": [
+   {
+    "text": "好きでも一人で生きていけると思う。",
+    "eff": {
+     "affection": 4,
+     "dependence": -2
+    }
+   },
+   {
+    "text": "違うけど、両方あることもある。",
+    "eff": {
+     "trust": 3,
+     "affection": 2
+    }
+   },
+   {
+    "text": "必要としているだけでは恋愛とは限らない。",
+    "eff": {
+     "trust": 4,
+     "yami": 1
+    }
+   },
+   {
+    "text": "自分でも区別できないことがある。",
+    "eff": {
+     "trust": 2
+    }
+   }
+  ],
+  "q": "「好きって気持ちと、必要としてるって気持ち、違うと思う？」"
+ },
+ {
+  "id": "Q42",
+  "cat": "love",
+  "rankMin": 3,
+  "rankMax": 6,
+  "cond": {
+   "affection": 80,
+   "trust": 60
+  },
+  "choices": [
+   {
+    "text": "あると思う。気持ちは変わるから。",
+    "eff": {
+     "affection": 4,
+     "trust": 2
+    }
+   },
+   {
+    "text": "本当になったなら、演技とは違うんじゃない？",
+    "eff": {
+     "trust": 4,
+     "yami": -1
+    }
+   },
+   {
+    "text": "本人にも区別できないことがありそう。",
+    "eff": {
+     "trust": 3
+    }
+   },
+   {
+    "text": "無理に答えを出さなくてもいいと思う。",
+    "eff": {
+     "affection": 3,
+     "yami": -3
+    }
+   }
+  ],
+  "q": "「演技してた気持ちが、本当になることってあると思う？」"
+ },
+ {
+  "id": "Q43",
+  "cat": "depend",
+  "rankMin": 0,
+  "rankMax": 6,
+  "cond": {
+   "dependence": 40
+  },
+  "choices": [
+   {
+    "text": "立ってるよ。でも何もしなくても会いたい。",
+    "eff": {
+     "affection": 4,
+     "dependence": -2,
+     "yami": -2
+    }
+   },
+   {
+    "text": "話を聞いてくれるだけで嬉しい。",
+    "eff": {
+     "confidence": 3,
+     "affection": 2
+    }
+   },
+   {
+    "text": "愛那がいてくれて助かってる。",
+    "eff": {
+     "dependence": 3,
+     "confidence": 2
+    }
+   },
+   {
+    "text": "役に立つ必要なんてないよ。",
+    "eff": {
+     "trust": 3,
+     "yami": -2
+    }
+   }
+  ],
+  "q": "「俺、ちゃんとあんたの役に立ててる？」"
+ },
+ {
+  "id": "Q44",
+  "cat": "depend",
+  "rankMin": 0,
+  "rankMax": 6,
+  "cond": {
+   "dependence": 60
+  },
+  "choices": [
+   {
+    "text": "返せる時に返すから、待たなくていいよ。",
+    "eff": {
+     "dependence": -3,
+     "dominance": -2
+    }
+   },
+   {
+    "text": "忙しい時は返せないけど、嫌いになったわけじゃない。",
+    "eff": {
+     "trust": 4,
+     "yami": -2
+    }
+   },
+   {
+    "text": "返事を待っててくれるのは嬉しい。",
+    "eff": {
+     "dependence": 2
+    }
+   },
+   {
+    "text": "連絡の頻度はお互い自由でいたい。",
+    "eff": {
+     "dependence": -2,
+     "dominance": -3
+    }
+   }
+  ],
+  "q": "「連絡返ってこない時って、待っててもいいの？」"
+ },
+ {
+  "id": "Q45",
+  "cat": "depend",
+  "rankMin": 0,
+  "rankMax": 6,
+  "cond": {
+   "dependence": 80,
+   "trust": 40
+  },
+  "choices": [
+   {
+    "text": "幸せでいられる。でも愛那も大切だよ。",
+    "eff": {
+     "trust": 3,
+     "affection": 3,
+     "dependence": -2
+    }
+   },
+   {
+    "text": "寂しいけど、自分の生活は続けるよ。",
+    "eff": {
+     "trust": 3,
+     "dependence": -2
+    }
+   },
+   {
+    "text": "今は想像できない。",
+    "eff": {
+     "dependence": 3,
+     "yami": 1
+    }
+   },
+   {
+    "text": "愛那にも自分の幸せを見つけてほしい。",
+    "eff": {
+     "affection": 3,
+     "yami": -2
+    }
+   }
+  ],
+  "q": "「……俺がいなくても、あんたは幸せでいられる？」"
+ },
+ {
+  "id": "Q46",
+  "cat": "depend",
+  "rankMin": 0,
+  "rankMax": 6,
+  "cond": {
+   "dependence": 80,
+   "trust": 60
+  },
+  "choices": [
+   {
+    "text": "気持ちが変わったら正直に伝えるよ。",
+    "eff": {
+     "trust": 5,
+     "yami": -1
+    }
+   },
+   {
+    "text": "必要かどうかだけで関係を決めたくない。",
+    "eff": {
+     "trust": 4,
+     "dependence": -3
+    }
+   },
+   {
+    "text": "そんな先のことは分からないよ。",
+    "eff": {}
+   },
+   {
+    "text": "愛那の価値は私が決めるものじゃないよ。",
+    "eff": {
+     "trust": 3,
+     "yami": -2,
+     "dependence": -2
+    }
+   }
+  ],
+  "q": "「俺が必要なくなったら、ちゃんと言ってくれる？」"
+ },
+ {
+  "id": "Q47",
+  "cat": "dark",
+  "rankMin": 0,
+  "rankMax": 6,
+  "cond": {
+   "yami": 40,
+   "trust": 40
+  },
+  "choices": [
+   {
+    "text": "最初にやりたかったこと、覚えてる？",
+    "eff": {
+     "trust": 3,
+     "yami": -2
+    }
+   },
+   {
+    "text": "今すぐ答えを出さなくてもいいと思う。",
+    "eff": {
+     "trust": 3,
+     "yami": -3
+    }
+   },
+   {
+    "text": "愛那が頑張ってきたことは無駄じゃないよ。",
+    "eff": {
+     "confidence": 3,
+     "affection": 2
+    }
+   },
+   {
+    "text": "仕事以外の時間も大切にしてほしい。",
+    "eff": {
+     "affection": 3,
+     "yami": -2
+    }
+   }
+  ],
+  "q": "「俺、何のためにこの仕事してるんだろうな」"
+ },
+ {
+  "id": "Q48",
+  "cat": "dark",
+  "rankMin": 3,
+  "rankMax": 6,
+  "cond": {
+   "yami": 80,
+   "trust": 80
+  },
+  "choices": [
+   {
+    "text": "無理に笑わなくていいよ。",
+    "eff": {
+     "trust": 4,
+     "yami": -3
+    }
+   },
+   {
+    "text": "何も話さなくてもいいよ。",
+    "eff": {
+     "trust": 4,
+     "affection": 2
+    }
+   },
+   {
+    "text": "今日は休めるといいね。",
+    "eff": {
+     "yami": -3,
+     "affection": 2
+    }
+   },
+   {
+    "text": "今は話したくないなら聞かないよ。",
+    "eff": {
+     "trust": 3,
+     "yami": -2
+    }
+   }
+  ],
+  "q": "「……俺、今どんな顔してればいいんだろう」"
+ },
+ {
+  "id": "Q49",
+  "cat": "dark",
+  "rankMin": 0,
+  "rankMax": 6,
+  "cond": {
+   "dominance": 40
+  },
+  "choices": [
+   {
+    "text": "相談はするけど、決めるのは自分だよ。",
+    "eff": {
+     "trust": 3,
+     "dominance": -3
+    }
+   },
+   {
+    "text": "意見を聞きたい時には聞くね。",
+    "eff": {
+     "trust": 2,
+     "dominance": -2
+    }
+   },
+   {
+    "text": "相談できることなら相談するよ。",
+    "eff": {
+     "trust": 2,
+     "dominance": 1
+    }
+   },
+   {
+    "text": "私生活のことは自分で決めたい。",
+    "eff": {
+     "dominance": -2
+    }
+   }
+  ],
+  "q": "「大事なこと決める時、俺にも相談してくれない？」"
+ },
+ {
+  "id": "Q50",
+  "cat": "dark",
+  "rankMin": 0,
+  "rankMax": 6,
+  "cond": {
+   "dominance": 80,
+   "trust": 20
+  },
+  "choices": [
+   {
+    "text": "大切だけど、私の人生は私のものだよ。",
+    "eff": {
+     "trust": 2,
+     "dominance": -4,
+     "dependence": -1
+    }
+   },
+   {
+    "text": "大切な人の一人だと思ってる。",
+    "eff": {
+     "trust": 2,
+     "dominance": -2
+    }
+   },
+   {
+    "text": "その時々で関係は変わっていくと思う。",
+    "eff": {
+     "trust": 2,
+     "dependence": -1
+    }
+   },
+   {
+    "text": "必要かどうかで人間関係を測りたくない。",
+    "eff": {
+     "trust": 3,
+     "dominance": -3
+    }
+   }
+  ],
+  "q": "「……あんたの人生に、俺ってどれくらい必要なの？」"
+ }
 ];
 
 /* ★仮案：ユーザーから愛那への質問（「質問する」ボタン。各質問は1回だけ、5分進む。信頼が要る質問もある） */
@@ -2760,6 +4606,7 @@ return pick(NIGHT_SCENES.filter(s => s.when === "normal"));
 }
 
 function goClub() {
+if (S.bedriddenToday) { skipNight(); return; }
 const p = S.player, h = S.host;
 const beforeRank = rankIndex();
 const nightBefore = JSON.parse(JSON.stringify(h));
@@ -2918,27 +4765,63 @@ pushNav(() => backToTalk(), "talk"); $("novel").style.display = "none"; orderPha
 function resumeTalk() { if (!S.night) return; clearNav(); talkMode = true; showNightHud(); updateNightInfo(); $("novel").style.display = "block"; const fr = takeFirstReact(); if (fr) { playLines(fr, null); return; } const pc = S.night.pendingChampagneLine; if (pc) { S.night.pendingChampagneLine = null; saveGame(true); playLines([{ name: "愛那", text: pc }], null); return; } nextLine(); }
 
 // 愛那からの質問：自由会話中に1夜1回まで割り込む
+function qaEligible(q) {
+const h = S.host, r = rankIndex();
+if (r < (q.rankMin || 0) || r > (q.rankMax == null? 6: q.rankMax)) return false;
+const c = q.cond || {};
+if (c.trust != null && h.trust < c.trust) return false;
+if (c.affection != null && h.affection < c.affection) return false;
+if (c.dependence != null && h.dependence < c.dependence) return false;
+if (c.yami != null && h.yami < c.yami) return false;
+if (c.dominance != null && h.dominance < c.dominance) return false;
+if (c.confOrYami && !(h.confidence <= 39 || h.yami >= 40)) return false;
+return true;
+}
+function pickQuestion() {
+const done = new Set((S.qaHistory || []).map(x => x.id));
+const pool = AINA_Q50.filter(q => !done.has(q.id) && qaEligible(q));
+if (!pool.length) return null;
+const W = { daily: 100, values: 80, growth: 80, money: 60, trust: 50, love: 50, depend: 40, dark: 40 };
+let total = 0; pool.forEach(q => total += W[q.cat] || 50);
+let roll = Math.random() * total;
+for (const q of pool) { roll -= W[q.cat] || 50; if (roll <= 0) return q; }
+return pool[pool.length - 1];
+}
+function applyQEffects(eff) {
+const h = S.host;
+if (eff.confidence) h.confidence = clamp(h.confidence + eff.confidence, 0, 100);
+if (eff.trust) h.trust = clamp(h.trust + eff.trust, 0, 100);
+const inner = {};
+["affection", "dependence", "yami", "dominance"].forEach(k => { if (eff[k]) inner[k] = eff[k]; });
+if (Object.keys(inner).length) applyInner(inner);
+}
 function maybeAinaQuestion() {
 if (!S.night || S.night.qaAsked) return false;
-const rest = AINA_QUESTIONS.filter(q => !(S.answeredQ || []).includes(q.id));
-if (!rest.length) return false;
 if ((S.night.minutes || 0) < 5) return false;
 if (Math.random() >= 0.35) return false;
+const q = pickQuestion();
+if (!q) return false;
 S.night.qaAsked = true;
-const q = rest[Math.floor(Math.random() * rest.length)];
+const h = S.host;
+const qtext = eraIndex() === 1 ? (q.qExp || q.q || q.qNew) : (q.qNew || q.q || q.qExp);
+const before = { confidence: h.confidence, trust: h.trust, affection: h.affection, dependence: h.dependence, yami: h.yami, dominance: h.dominance };
 talkMode = false;
-playLines([{ name: "愛那", text: q.q }], () => {
-showNovelChoices(q.options, o => {
+playLines([{ name: "愛那", text: qtext }], () => {
+const opts = q.choices.map(ch => ({ label: ch.text, _ch: ch }));
+opts.push({ label: "（答えない）", _skip: true });
+showNovelChoices(opts, o => {
+if (!S.qaHistory) S.qaHistory = [];
+if (o._skip) { S.qaHistory.push({ id: q.id, day: S.day, rank: rankName(), q: qtext, a: "（答えなかった）", before, after: before }); saveGame(true); resumeTalk(); return; }
+const eff = Object.assign({}, o._ch.eff || {});
+if (q.id === "Q21" && o._ch === q.choices[3] && h.confidence >= 80 && (eff.confidence || 0) < 0) eff.confidence = 0; // Q21特殊補正：自信80以上ではDの自信低下を無効化
+applyQEffects(eff);
+const after = { confidence: h.confidence, trust: h.trust, affection: h.affection, dependence: h.dependence, yami: h.yami, dominance: h.dominance };
+S.qaHistory.push({ id: q.id, day: S.day, rank: rankName(), q: qtext, a: o._ch.text, before, after });
 if (!S.answeredQ) S.answeredQ = [];
 S.answeredQ.push(q.id);
-const e = o.effects || {};
-S.host.confidence = clamp(S.host.confidence + (e.confidence || 0), 0, 100);
-S.host.trust = clamp(S.host.trust + (e.trust || 0), 0, 100);
-if (o.axis && INNER_RULES.axis[o.axis]) applyInner(INNER_RULES.axis[o.axis]);
-if (o.inner) applyInner(o.inner);
-if (o.axis && S.treatCounts) S.treatCounts[o.axis] = (S.treatCounts[o.axis] || 0) + 1;
+addMemory("愛那の質問" + qtext + "に「" + o._ch.text + "」と答えた。");
 saveGame(true);
-playLines(o.response || [], () => resumeTalk());
+resumeTalk();
 });
 $("novel").style.display = "block";
 });
@@ -3321,6 +5204,7 @@ notes += "給料日：月収 " + yen(effSalary()) + " が入った。\n";
 addMemory("給料日。月収 " + yen(effSalary()) + " が入った。");
 }
 if (h.yami >= 60) S.yamiStreak = (S.yamiStreak || 0) + 1; else S.yamiStreak = 0;
+if (S.bedriddenToday) { p.stamina = clamp(p.stamina + 40, 0, 100); S.bedriddenDays = Math.max(0, (S.bedriddenDays || 0) - 1); S.bedriddenToday = false; notes += "寝込んでいた。体力は少し戻った。\n"; }
 if (S.night && S.night.battle) { const bt = S.night.battle; const gain = h.sales - hostBefore.sales;
 if (gain >= bt.target) { h.confidence = clamp(h.confidence + 6, 0, 100); notes += "締め日の売上勝負：今夜の売上 " + yen(gain) + " で、ライバル（" + yen(bt.target) + "）を上回った！\n"; addMemory("締め日の売上勝負で、愛那がライバルを上回った。"); }
 else { applyInner({ yami: 4 }); h.confidence = clamp(h.confidence - 3, 0, 100); notes += "締め日の売上勝負：今夜の売上 " + yen(gain) + " で、ライバル（" + yen(bt.target) + "）に届かなかった。\n"; addMemory("締め日の売上勝負で、愛那はライバルに届かなかった。"); }
@@ -3366,6 +5250,7 @@ const decoKinds = DECORATIVE_BOTTLES.filter(d => decoList.some(x => x.id === d.i
 lines.push("飾りボトルコレクション：全" + DECORATIVE_BOTTLES.length + "種中 " + decoKinds.length + "種（総所持 " + decoList.length + "個）：" +
 decoKinds.map(d => d.name + "×" + decoList.filter(x => x.id === d.id).length).join("、"));
 }
+(S.qaHistory || []).forEach(x => { lines.push("質問【" + x.id + "】（" + x.day + "日目・" + x.rank + "）" + x.q + " → 「" + x.a + "」"); });
 const counts = Object.keys(S.orderCounts || {});
 if (counts.length) {
 const top = counts.slice().sort((a, b) => S.orderCounts[b] - S.orderCounts[a]).slice(0, 3);
