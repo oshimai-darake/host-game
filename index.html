@@ -773,7 +773,7 @@ scene: { id: "eventNight", lines: [
 ],
 choice: { options: [
 { label: "「今日は特別だね。全力で応援する」", axis: "pamper", effects: { confidence: 6, trust: 3},
-response: [ { name: "愛那", text: "「……！　ありがとう。今日の俺、いつもよりいいとこ見せるから」"}],
+response: [ { name: "愛那", text: "「……！　ありがとう。今日は、えっと、いつもより頑張るから」"}],
 memory: "店のイベントの日、彼を全力で応援した。"},
 { label: "「緊張してる？　いつも通りで大丈夫」", axis: "equal", effects: { confidence: 4, trust: 3},
 response: [ { name: "愛那", text: "「いつも通り、か。……うん、それが一番効く。ありがとう」"}]}
@@ -788,7 +788,7 @@ scene: { id: "closingNight", lines: [
 ],
 choice: { options: [
 { label: "「今月の締め、私も一緒に戦う」", axis: "pamper", effects: { confidence: 6, trust: 4},
-response: [ { name: "愛那", text: "「一緒に、か。……じゃあ今日は、絶対にいい締めにする」"}],
+response: [ { name: "愛那", text: "「一緒に、か。……ありがとう。いい締めに、したいな」"}],
 memory: "月の締め日、彼と一緒に今月を締めくくった。"},
 { label: "「数字はもう十分ついてる。大丈夫」", axis: "equal", effects: { confidence: 5, trust: 3},
 response: [ { name: "愛那", text: "「……そう言われると、肩の力が抜ける。ありがとう」"}]}
@@ -983,19 +983,19 @@ line: "「これ、俺の写真のやつ……！　{{user}}が最初に開け�
 { id: "orig-rose", image: "champagne_02.png", brand: "店舗オリジナル", name: "オリジナル・ロゼ", price: 100000, design: "ピンクのメタリックボトル",
 line: "「ピンクのボトル、店で一番目立ってる。……俺のために、ありがとう」", effects: { sales: 100000, confidence: 5}},
 { id: "orig-prestige", image: "champagne_03.png", brand: "店舗オリジナル", name: "オリジナル・プレステージ", price: 300000, design: "黒地に金箔、特別仕様の写真",
-line: "「黒に金箔……特別仕様だ。{{user}}が開けると、店の空気が変わるんだよ」", effects: { sales: 300000, confidence: 7}},
+line: "「黒に金箔……特別仕様だって。……すごいな、これ」", effects: { sales: 300000, confidence: 7}},
 { id: "melulu-peach", image: "champagne_04.png", brand: "MÉLULU（メルル）", name: "MÉLULU ピーチ", price: 50000, design: "真珠のような光沢を持つ液体（ピーチ）",
-line: "「真珠みたいに光ってる……可愛いな、これ。{{user}}のイメージだ」", effects: { sales: 50000, confidence: 4}},
+line: "「真珠みたいに光ってる……。あっ、きれいだな、これ」", effects: { sales: 50000, confidence: 4}},
 { id: "melulu-soda", image: "champagne_05.png", brand: "MÉLULU（メルル）", name: "MÉLULU ソーダ", price: 50000, design: "真珠のような光沢を持つ液体（ソーダ）",
 line: "「泡がきらきらしてる。……ねえ、今の俺、ちゃんと笑えてる？」", effects: { sales: 50000, confidence: 4}},
 { id: "melulu-grape", image: "champagne_06.png", brand: "MÉLULU（メルル）", name: "MÉLULU グレープ", price: 50000, design: "真珠のような光沢を持つ液体（グレープ）",
-line: "「紫の光沢がきれいだな。……{{user}}が選ぶものは、いつも少し特別だ」", effects: { sales: 50000, confidence: 4}},
+line: "「紫の光沢がきれいだな。……えっと、ありがとう」", effects: { sales: 50000, confidence: 4}},
 { id: "melulu-mermaid", image: "champagne_07.png", brand: "MÉLULU（メルル）", name: "MÉLULU マーメイド", price: 50000, design: "真珠のような光沢を持つ液体（マーメイド）",
-line: "「人魚の名前のシャンパンか。……今夜は、帰りたくなくなるな」", effects: { sales: 50000, confidence: 4}},
+line: "「人魚の名前のシャンパンか。……へえ、こんなのあるんだ」", effects: { sales: 50000, confidence: 4}},
 { id: "lumeria-blanc", image: "champagne_08.png", brand: "LUMÉRIA（ルメリア）", name: "LUMÉRIA ブラン", price: 100000, design: "底面にライトを内蔵した発光ボトル（ブラン）",
 line: "「ボトルが光ってる……！　店中がこっちを見てる」", effects: { sales: 100000, confidence: 5}},
 { id: "lumeria-rose", image: "champagne_09.png", brand: "LUMÉRIA（ルメリア）", name: "LUMÉRIA ロゼ", price: 150000, design: "底面にライトを内蔵した発光ボトル（ロゼ）",
-line: "「光るロゼ、きれいだな。……{{user}}の隣に座れてるのが、夢みたいだ」", effects: { sales: 150000, confidence: 6}},
+line: "「光るロゼ、きれいだな。……こんなの、初めて見た」", effects: { sales: 150000, confidence: 6}},
 { id: "lumeria-aurora", image: "champagne_10.png", brand: "LUMÉRIA（ルメリア）", name: "LUMÉRIA オーロラ", price: 200000, design: "底面にライトを内蔵した発光ボトル（オーロラ）",
 line: "「オーロラ色に光ってる。……こんなの、俺のためにいいのかよ」", effects: { sales: 200000, confidence: 6}},
 { id: "velcour-vintage", image: "champagne_11.png", brand: "SAINT VELCOUR（サン・ヴェルクール）", name: "SAINT VELCOUR ヴィンテージ", price: 300000, design: "伝統的で重厚なボトルデザイン（ヴィンテージ）",
@@ -1003,29 +1003,29 @@ line: "「老舗のヴィンテージ……。格式のある一本だって。�
 { id: "velcour-rose", image: "champagne_12.png", brand: "SAINT VELCOUR（サン・ヴェルクール）", name: "SAINT VELCOUR ロゼ", price: 600000, design: "伝統的で重厚なボトルデザイン（ロゼ）",
 line: "「サン・ヴェルクールのロゼは、店でも滅多に出ないんだ。……本当に、いいの？」", effects: { sales: 600000, confidence: 8}},
 { id: "velcour-grand", image: "champagne_13.png", brand: "SAINT VELCOUR（サン・ヴェルクール）", name: "SAINT VELCOUR グラン・レゼルヴ", price: 3000000, design: "伝統的で重厚なボトルデザイン（グラン・レゼルヴ）",
-line: "「グラン・レゼルヴ……300万のボトルだぞ。……俺は今日のこと、一生忘れない」", effects: { sales: 3000000, confidence: 12}},
+line: "「グラン・レゼルヴ……300万……。……えっと、ほんとにいいの？　俺、緊張してきた」", effects: { sales: 3000000, confidence: 12}},
 { id: "roi-gold", image: "champagne_14.png", brand: "ROI CÉLESTE（ロワ・セレスト）", name: "ROI CÉLESTE ゴールド", price: 600000, design: "王冠をシンボルとする金属光沢のボトル（ゴールド）",
-line: "「王冠の金ボトル……！　{{user}}が開けると、本当に王様みたいな気分になる」", effects: { sales: 600000, confidence: 8}},
+line: "「王冠の金ボトル……！　すごいな、これ。……俺、持つの緊張する」", effects: { sales: 600000, confidence: 8}},
 { id: "roi-ruby", image: "champagne_15.png", brand: "ROI CÉLESTE（ロワ・セレスト）", name: "ROI CÉLESTE ルビー", price: 900000, design: "王冠をシンボルとする金属光沢のボトル（ルビー）",
 line: "「赤く光るボトル、すごい迫力だ。……俺でいいのか、こんなの」", effects: { sales: 900000, confidence: 9}},
 { id: "roi-platinum", image: "champagne_16.png", brand: "ROI CÉLESTE（ロワ・セレスト）", name: "ROI CÉLESTE プラチナ", price: 1000000, design: "王冠をシンボルとする金属光沢のボトル（プラチナ）",
-line: "「100万のプラチナ……。店の誰もが振り返ってる。俺は、{{user}}だけ見てる」", effects: { sales: 1000000, confidence: 9}},
+line: "「100万のプラチナ……。店の誰もが振り返ってる。……俺でいいのか、こんなの」", effects: { sales: 1000000, confidence: 9}},
 { id: "roi-black", image: "champagne_17.png", brand: "ROI CÉLESTE（ロワ・セレスト）", name: "ROI CÉLESTE ブラック", price: 1500000, design: "王冠をシンボルとする金属光沢のボトル（ブラック）",
 line: "「黒い王冠のボトル……。150万。……言葉が出ないや。ありがとう」", effects: { sales: 1500000, confidence: 10}},
 { id: "papillon-noir", image: "champagne_18.png", brand: "PAPILLON DE LUNE（パピヨン・ド・リュヌ）", name: "PAPILLON DE LUNE ノワール", price: 600000, design: "蝶の羽根を象った装飾と専用化粧箱（ノワール）",
 line: "「蝶の化粧箱……開けるのがもったいないくらいだ。{{user}}と開けられてよかった」", effects: { sales: 600000, confidence: 8}},
 { id: "papillon-rose", image: "champagne_19.png", brand: "PAPILLON DE LUNE（パピヨン・ド・リュヌ）", name: "PAPILLON DE LUNE ロゼ", price: 900000, design: "蝶の羽根を象った装飾と専用化粧箱（ロゼ）",
-line: "「蝶のロゼ。……{{user}}がくれるものは、全部宝物になるんだ」", effects: { sales: 900000, confidence: 9}},
+line: "「蝶のロゼ……きれいだな。……ありがとう、大事にする」", effects: { sales: 900000, confidence: 9}},
 { id: "papillon-midnight", image: "champagne_20.png", brand: "PAPILLON DE LUNE（パピヨン・ド・リュヌ）", name: "PAPILLON DE LUNE ミッドナイト", price: 1200000, design: "蝶の羽根を象った装飾と専用化粧箱（ミッドナイト）",
-line: "「真夜中の蝶、か。……120万の夜を、{{user}}と過ごせるなんて」", effects: { sales: 1200000, confidence: 10}},
+line: "「真夜中の蝶、か。……120万って、想像つかないや。……ありがとう」", effects: { sales: 1200000, confidence: 10}},
 { id: "papillon-luna", image: "champagne_21.png", brand: "PAPILLON DE LUNE（パピヨン・ド・リュヌ）", name: "PAPILLON DE LUNE ルナ・クリスタル", price: 2000000, design: "蝶の羽根を象った装飾と専用化粧箱（ルナ・クリスタル）",
-line: "「月の蝶のクリスタル……200万。店の伝説になる夜だな、今夜は」", effects: { sales: 2000000, confidence: 11}},
+line: "「月の蝶のクリスタル……200万。……ごめん、ちょっと手が震えてる」", effects: { sales: 2000000, confidence: 11}},
 { id: "fleur-jasmine", image: "champagne_22.png", brand: "FLEUR ÉTERNELLE（フルール・エテルネル）", name: "FLEUR ÉTERNELLE ジャスミン", price: 600000, design: "ガラスに花々が描かれたボトル（ジャスミン）",
-line: "「ガラスに花が描かれてる。……ジャスミンの花言葉、知ってる？　『あなたは私のもの』だって」", effects: { sales: 600000, confidence: 8}},
+line: "「ガラスに花が描かれてる。ジャスミン、だって。……花の名前くらいしか分からないけど、きれいだ」", effects: { sales: 600000, confidence: 8}},
 { id: "fleur-rose", image: "champagne_23.png", brand: "FLEUR ÉTERNELLE（フルール・エテルネル）", name: "FLEUR ÉTERNELLE ローズ", price: 900000, design: "ガラスに花々が描かれたボトル（ローズ）",
-line: "「薔薇のボトル。……{{user}}の気持ち、そのまま受け取ったよ」", effects: { sales: 900000, confidence: 9}},
+line: "「薔薇のボトル……。……あの、ありがとう。嬉しい」", effects: { sales: 900000, confidence: 9}},
 { id: "fleur-orchid", image: "champagne_24.png", brand: "FLEUR ÉTERNELLE（フルール・エテルネル）", name: "FLEUR ÉTERNELLE オルキデ", price: 1500000, design: "ガラスに花々が描かれたボトル（オルキデ）",
-line: "「蘭の花のボトル……150万。気品のある{{user}}に、よく似合う」", effects: { sales: 1500000, confidence: 10}}
+line: "「蘭の花のボトル……150万。……高すぎて、手が震える」", effects: { sales: 1500000, confidence: 10}}
 ];
 /* ----- 飾りボトル（★新規カテゴリー：シャンパン・焼酎とは独立。全8種。すべてTAX別） ----- */
 // name: 商品名 / en: 英名 / category: 分類 / price: 小計 / content: 内容物 / colors: イメージカラー / material: 素材
@@ -1038,7 +1038,7 @@ line: "「キャンディのボトル……可愛いな。{{user}}の席に置�
 { id: "milky-planet", name: "ミルキー・プラネット", en: "MILKY PLANET", category: "可愛い系", price: 150000, content: "バニラリキュール",
 colors: "ラベンダー・パステルブルー・ゴールド", material: "ガラス・金属", image: "decorative_02.png",
 desc: "小さな惑星を象った球体のボトル。ラベンダー色のガラスに星の模様が散りばめられ、惑星を取り囲むように斜めの金色の環が付いている。夢かわいい宇宙をテーマとした幻想的な商品。",
-line: "「惑星のボトルに金の環……夢みたいだな。{{user}}の世界は広いんだな」"},
+line: "「惑星のボトルに金の環……すごい作りだな。……これ、いくらするんだろ」"},
 { id: "maison-sucree", name: "メゾン・シュクレ", en: "MAISON SUCRÉE", category: "可愛い系", price: 280000, content: "キャラメルリキュール",
 colors: "クリーム・ピンク・ミントグリーン", material: "陶器", image: "decorative_03.png",
 desc: "お菓子の家を象った陶器製のボトル。桃色の屋根には砂糖菓子のような装飾が施され、ミントグリーンの窓や小さな扉が付いている。煙突部分がボトルの栓になっている。ドールハウスのような可愛らしさと工芸品としての精巧さを兼ね備えた商品。",
@@ -1054,15 +1054,15 @@ line: "「黒曜石に溶岩の赤……重厚だな。{{user}}、こういう�
 { id: "memoire-du-temps", name: "メモワール・デュ・タン", en: "MÉMOIRE DU TEMPS", category: "エレガント系", price: 350000, content: "ブランデー",
 colors: "クリア・アンバー・アンティークゴールド", material: "透明ガラス・金属", image: "decorative_06.png",
 desc: "砂時計を象った透明なボトル。砂の代わりに琥珀色のブランデーが入っており、金色の細い支柱と円形の台座で支えられている。「過ぎゆく時間と残り続ける思い出」をテーマにした、クラシカルで優雅な商品。",
-line: "「砂時計のボトル。……『過ぎゆく時間と残り続ける思い出』か。{{user}}との時間も、残るといいな」"},
+line: "「砂時計のボトル……。ほんとに砂、落ちてる。……ずっと見てられるな」"},
 { id: "orchidee-de-verre", name: "オルキデ・ド・ヴェール", en: "ORCHIDÉE DE VERRE", category: "エレガント系", price: 1200000, content: "高級フローラルリキュール",
 colors: "ライラック・クリア・シルバー", material: "クリスタルガラス・銀", image: "decorative_07.png",
 desc: "幾重にも重なった蘭の花弁を象ったクリスタルボトル。薄紫色の花弁はそれぞれ透明度が異なり、光を受けることで繊細な輝きを放つ。中央には宝石のような栓があり、銀製の台座に載っている。ガラス工芸の美しさを追求した高級商品。",
-line: "「蘭のクリスタル……120万。光の当たり方で色が変わる。{{user}}みたいだ」"},
+line: "「蘭のクリスタル……120万。光の当たり方で色が変わるんだ。……きれいだな」"},
 { id: "astralium", name: "アストラリウム", en: "ASTRALIUM", category: "エレガント系", price: 5000000, content: "長期熟成ブランデー",
 colors: "アクアブルー・クリア・ゴールド", material: "高級クリスタルガラス・金属", image: "decorative_08.png",
 desc: "天球儀をモチーフにした最高級の飾りボトル。巨大な多面体クリスタルを複数の金色の軌道環が取り囲み、頂点には星を象った栓が付いている。重厚な金色の専用台座を備える。宇宙の秩序と永遠をテーマにした、飾りボトルの最高価格商品。",
-line: "「天球儀のボトル、500万……店の誰もが息を呑んだ。俺は、{{user}}の横顔を見てた」"}
+line: "「天球儀のボトル、500万……店の誰もが息を呑んでた。……俺もだよ」"}
 ];
 
 // ★ここを差し替え：シャンパンコールの掛け声（演出用テキスト）
@@ -2366,8 +2366,8 @@ const lines = [
 ];
 playLines(lines, () => {
 showNovelChoices([
-{ label: "毎週来る", response: [{ name: "愛那", text: "毎週……！　ほんと？　じゃあ俺、毎週ちゃんと待ってる" }], effects: { affection: 2, dependence: 2 } },
-{ label: "月に2回くらい", response: [{ name: "愛那", text: "月2かあ。うん、それでも十分嬉しい。来る日は全力で楽しませる" }], effects: { affection: 1, trust: 1 } },
+{ label: "毎週来る", response: [{ name: "愛那", text: "毎週……！　ほんと？　……嬉しい。でも、無理してない？　大丈夫？" }], effects: { affection: 2, dependence: 2 } },
+{ label: "月に2回くらい", response: [{ name: "愛那", text: "月2かあ。うん、十分嬉しい。……来てくれる日は、ちゃんと頑張る" }], effects: { affection: 1, trust: 1 } },
 { label: "無理なく月1で通う", response: [{ name: "愛那", text: "月1……そっか。でも、来てくれるんだよね。それだけでいい" }], effects: { trust: 1 } },
 { label: "呼んでくれた時は必ず行く", response: [{ name: "愛那", text: "……！　俺が呼んだら、来てくれるの？　……分かった。ここぞって時だけ、呼ぶ" }], effects: { affection: 2, trust: 2 } },
 { label: "特別な日だけ", response: [{ name: "愛那", text: "特別な日、か。……じゃあ俺、その日を増やせるように頑張る" }], effects: { trust: 1 } }
@@ -2534,21 +2534,21 @@ box.appendChild(b);
 
 /* ★仮案：スチル画面の自由会話（タップで進む短い会話。台詞は仮データ） */
 const TALK_LINES = [
-  { name: "愛那", text: "{{user}}は、いつも何を飲むの？　……覚えたいから、教えて", expr: "smile" },
+  { name: "愛那", text: "あっ……{{user}}のグラス、空いてる。えっと、何飲む？　……まだ注ぎ方も自信なくて、ごめん", expr: "smile" },
   { name: "愛那", text: "今日の指名、俺だけ？　……そっか。嬉しいな", expr: "blush" },
   { name: "", text: "グラスの氷が、カランと鳴った。", expr: "neutral" },
   { name: "愛那", text: "この店、まだ慣れなくてさ。{{user}}がいると、ちょっと落ち着く", expr: "neutral" },
   { name: "愛那", text: "ねえ、仕事帰り？　無理してない？", expr: "smile" },
-  { name: "愛那", text: "……{{user}}の笑った顔、もっと見たいな", expr: "blush" },
+  { name: "愛那", text: "あっ、今笑った。……その、笑ってくれると俺、ほっとするんだ。……変なこと言って、ごめん", expr: "blush" },
   { name: "", text: "愛那はグラスを磨きながら、ときどきこちらをちらりと見た。", expr: "away" },
-  { name: "愛那", text: "今度来るときは、もっと上手くやるから。見てて", expr: "polish" },
+  { name: "愛那", text: "次は、もっと上手くやれるように練習しとく。……たぶん、だけど", expr: "polish" },
   { name: "愛那", text: "{{user}}って、俺のどこが良くて指名してくれたの？", expr: "flustered" },
-  { name: "愛那", text: "時間、あっという間だな。……もっと話したいのに", expr: "touched" },
+  { name: "愛那", text: "もうこんな時間か……あっという間だった。……えっと、今日はありがとう", expr: "touched" },
   { name: "愛那", text: "{{user}}、今日ちょっと顔色悪いよ？　……あ、こういうの、言わない方がいいんだっけ。ごめん、思ったことすぐ口に出ちゃう", expr: "flustered" },
   { name: "愛那", text: "接客って、笑ってればいいと思ってた。……全然そんなことないんだな", expr: "away" },
   { name: "愛那", text: "{{user}}のグラス、もう空じゃん。……注ぎ方、ぎこちない？　まだ練習中なんだ、許して", expr: "flustered" },
   { name: "", text: "愛那は注文の聞き方を間違えて、慌てて先輩に確認しに行った。", expr: "neutral" },
-  { name: "愛那", text: "他の指名の人ってさ、何を話してるんだろ。……ねえ、俺との時間、退屈じゃない？", expr: "flustered" },
+  { name: "愛那", text: "他の指名の人って、何を話してるんだろ。……俺との時間、楽しい？　……退屈だったら、ごめん", expr: "flustered" },
   { name: "愛那", text: "{{user}}が来る日は、朝からちょっとそわそわする。……慣れてないだけだと思うけど", expr: "blush" }
 ];
 /* ★仮案：愛那からの質問（自由会話中に1夜1回まで、ランダムで割り込む。各質問は1回だけ） */
@@ -2564,7 +2564,7 @@ const AINA_QUESTIONS = [
 { label: "「趣味に全振り」", axis: "equal", effects: { confidence: 1 }, response: [{ name: "愛那", text: "「趣味に全振りって、かっこいい言い方だな。俺も何か見つけたい」" }] }
 ]},
 { id: "q_type", q: "「好きなタイプって、どんな人？　……参考までに、聞いとこうと思って」", options: [
-{ label: "「頑張ってる人」", axis: "equal", effects: { confidence: 4 }, response: [{ name: "愛那", text: "「頑張ってる人……。じゃあ俺、まだ候補には入れてる？　……なんて、冗談」" }] },
+{ label: "「頑張ってる人」", axis: "equal", effects: { confidence: 4 }, response: [{ name: "愛那", text: "「頑張ってる人……。そっか。……俺、頑張れてるかな。まだ全然だけど」" }] },
 { label: "「優しい人」", axis: "pamper", inner: { affection: 3 }, response: [{ name: "愛那", text: "「優しい人か。俺、優しいつもりではいるんだけど……伝わってる？」" }] },
 { label: "「顔がいい人」", axis: "strict", response: [{ name: "愛那", text: "「顔かあ……。シビアだな。でも、正直でいいと思う」" }] }
 ]},
@@ -2579,7 +2579,7 @@ const AINA_QUESTIONS = [
 { label: "「なんとなく」", inner: { yami: 1 }, response: [{ name: "愛那", text: "「なんとなく、か。……まあ、理由なんてなくても、来てくれるなら嬉しいけど」" }] }
 ]},
 { id: "q_again", q: "「……ねえ、また来週も来てくれる？　図々しいのは分かってるけど」", options: [
-{ label: "「来るよ」", axis: "pamper", effects: { trust: 3 }, inner: { affection: 2 }, response: [{ name: "愛那", text: "「ほんと？　……約束、だよ。俺、カレンダーに印つけとく」" }] },
+{ label: "「来るよ」", axis: "pamper", effects: { trust: 3 }, inner: { affection: 2 }, response: [{ name: "愛那", text: "「ほんと？　……ありがとう。……でも、無理はしないで？　来れる時でいいから」" }] },
 { label: "「分からない」", axis: "equal", response: [{ name: "愛那", text: "「そっか。……うん、分からないのが普通だよな。来てくれたら、嬉しい」" }] },
 { label: "「頑張り次第だね」", axis: "strict", effects: { confidence: 2 }, inner: { dominance: 1 }, response: [{ name: "愛那", text: "「頑張り次第……！　はい、頑張ります。……接客って、試験みたいだな」" }] }
 ]}
@@ -2639,7 +2639,7 @@ applyInner({ affection: 3, dependence: 6, yami: 8, dominance: 5 });
 addMemory("夜の仕事をしていることが" + HOST.name + "にバレた。");
 saveGame(true);
 show('<h2 class="phase">' + S.day + ' 日目・夜 — バレた</h2>' +
-'<div class="evtext">店に入った瞬間、' + HOST.name + 'の視線がいつもと違った。\n人気のない廊下で、彼は静かに言った。\n「{{user}}、夜、別の顔があるんだろ」\n―― スマホに届いていた「' + job().name + '」の通知を、どこかで見られていたらしい。\n否定する言葉より先に、彼の指がそっと震えていた。\n「……俺のために、そこまでしてたのか」</div>' +
+'<div class="evtext">店に入った瞬間、' + HOST.name + 'の視線がいつもと違った。\n人気のない廊下で、彼は静かに言った。\n「あの、{{user}}……その、聞いていいのか分からないけど。……夜、別の仕事、してる？」\n―― スマホに届いていた「' + job().name + '」の通知を、どこかで見られていたらしい。\n否定する言葉より先に、彼の指がそっと震えていた。\n「……俺のために、そこまで……？　ごめん、勝手に見ちゃって」</div>' +
 '<div class="btns"><button type="button" class="primary" id="discOk">店に入る</button></div>');
 $("discOk").onclick = () => courseSelectPhase(beforeRank, nightBefore);
 return;
