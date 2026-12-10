@@ -1308,6 +1308,8 @@ orderCounts: {}, // 商品名→注文回数
 champagneLog: [], // シャンパンの記録（{name, day, role, line}）
 qaHistory: [], // 愛那からの質問への回答履歴（{id, day, rank, q, a, before, after}）
 limeInbox: [], // 愛那からの受信専用LIME（{id, day, text}）
+afterHistory: [], // アフター履歴（{day, side, success, rank, motive, params}）
+afterDoneDay: 0, firstNominationDay: 0,
 limeRead: 0, limeDay: 0, limeFlags: {},
 decorative: [], // 飾りボトルの購入記録（{id, name, day, price, role}）
 firstChampagne: null, // 初めて注文したシャンパン（{name, day, role}）
@@ -1564,6 +1566,9 @@ s.companyDoneDay = s.companyDoneDay || 0;
 s.raiseMonth = s.raiseMonth || 0;
 if (!Array.isArray(s.qaHistory)) s.qaHistory = [];
 if (!Array.isArray(s.limeInbox)) s.limeInbox = [];
+if (!Array.isArray(s.afterHistory)) s.afterHistory = [];
+if (typeof s.afterDoneDay !== "number") s.afterDoneDay = 0;
+if (typeof s.firstNominationDay !== "number") s.firstNominationDay = 0;
 if (typeof s.limeRead !== "number") s.limeRead = 0;
 if (typeof s.limeDay !== "number") s.limeDay = 0;
 if (!s.limeFlags) s.limeFlags = {};
@@ -4624,7 +4629,7 @@ const p = S.player, h = S.host;
 const beforeRank = rankIndex();
 const nightBefore = JSON.parse(JSON.stringify(h));
 p.stamina = clamp(p.stamina - VISIT_STAMINA, 0, 100);
-h.nominations += 1;
+h.nominations += 1; if (h.nominations === 1 && !S.firstNominationDay) S.firstNominationDay = S.day;
 S.stats.visits++; (S.visitDays = S.visitDays || []).push(S.day); if (hostContactFor()) S.callHonored = (S.callHonored || 0) + 1;
 S.lastRankSeen = rankName();
 S.absentStreak = 0; // 来たので「行かない日」の連続はリセット
@@ -4941,6 +4946,7 @@ function playInviteScene(before) {
     ], o => {
       if (o.effects) applyInner(o.effects);
       if (o.memory) addMemory(o.memory);
+      (S.afterHistory = S.afterHistory || []).push({ day: S.day, side: "host", success: o.label === "会う", rank: rankName(), motive: "新規客の定着", opening: true, params: { confidence: S.host.confidence, trust: S.host.trust, affection: S.host.affection, dependence: S.host.dependence, yami: S.host.yami, dominance: S.host.dominance } });
       saveGame(true);
       playLines(o.response || [], () => resultPhase(before));
     });
@@ -5112,7 +5118,7 @@ saveGame(true);
 show('<h2 class="phase">' + S.day + ' 日目・夜 — 会計</h2>' +
 '<div class="evtext">会計は ' + yen(bill) + " だった（ツケ払いはできないので、その場で払った）。\n" + HOST.name + "：「今日もありがとう。……気をつけて帰れよ」" + topMsg + rankMsg + "</div>" +
 '<div class="btns"><button type="button" class="primary" id="toResult">結果へ</button></div>');
-$("toResult").onclick = () => { if (wasFirst && !S.openingInviteDone) { S.openingInviteDone = true; saveGame(true); playInviteScene(before); } else resultPhase(before); };
+$("toResult").onclick = () => { if (wasFirst && !S.openingInviteDone) { S.openingInviteDone = true; saveGame(true); playInviteScene(before); } else afterPhase(before); };
 }
 
 /* ---------- シャンパン（専用メニュー） ---------- */
@@ -5236,6 +5242,131 @@ $("bottlesR").innerHTML = R.map(f => '<img src="' + imgUrl(f) + '" alt="">').joi
 layer.classList.toggle("onNovel", $("novel").style.display === "block"); // ノベル中はテキストボックスの上に逃がす
 layer.style.display = "flex";
 refreshStill();
+}
+
+/* ---------- アフター（発生・成立確率。仕様書 aina-after-spec.md 準拠） ---------- */
+const AFTER_BASE = [{ inv: 8, acc: 75 }, { inv: 12, acc: 70 }, { inv: 18, acc: 60 }, { inv: 15, acc: 45 }, { inv: 12, acc: 35 }, { inv: 8, acc: 25 }, { inv: 5, acc: 15 }];
+const AFTER_ORDER_MULT = [1.5, 1.3, 1.2, 1.0, 0.9, 0.8, 0.7];
+const AFTER_PARAM = {
+confidence: [[-5, -5], [0, 0], [3, 0], [5, 0], [8, 0]],
+trust: [[0, 0], [2, 3], [5, 8], [10, 15], [15, 20]],
+affection: [[0, 0], [3, 5], [8, 10], [15, 20], [25, 30]],
+dependence: [[0, 0], [2, 3], [6, 8], [12, 15], [20, 25]],
+yami: [[0, 0], [-2, -2], [-5, -5], [-10, -15], [-20, -25]],
+dominance: [[0, 0], [1, 0], [3, 2], [6, 5], [10, 8]] };
+function band5(v) { return v < 20? 0: v < 40? 1: v < 60? 2: v < 80? 3: 4; }
+function afterOrderCorrection() {
+const items = (S.night && S.night.items) || [];
+let bottleMax = 0, hasKeep = false, hasWari = false;
+const wariNames = new Set(WARIMONO.map(w => w.name));
+items.forEach(it => {
+if (it.name.indexOf("シャンパン") === 0 || it.name.indexOf("飾りボトル") === 0) bottleMax = Math.max(bottleMax, it.subtotal);
+else if (it.name.indexOf("（キープボトル購入）") >= 0) hasKeep = true;
+else if (wariNames.has(it.name.replace("（初回セット）", ""))) hasWari = true;
+});
+if (bottleMax >= 3000000) return [30, 35];
+if (bottleMax >= 1000000) return [25, 30];
+if (bottleMax >= 500000) return [20, 25];
+if (bottleMax >= 300000) return [15, 18];
+if (bottleMax >= 100000) return [10, 12];
+if (bottleMax >= 50000) return [6, 8];
+if (hasKeep) return [3, 5];
+if (hasWari) return [1, 2];
+return [0, 0];
+}
+function afterChances() {
+const h = S.host, r = rankIndex();
+let inv = AFTER_BASE[r].inv, acc = AFTER_BASE[r].acc;
+const days = (S.visitDays || []).filter(d => d < S.day && d >= S.day - 28);
+const cnt = days.length;
+const freq = cnt === 0? [-5, -10]: cnt === 1? [0, 0]: cnt <= 3? [5, 8]: cnt <= 7? [10, 15]: [15, 20];
+inv += freq[0]; acc += freq[1];
+if (S.firstNominationDay === S.day) inv += 5;
+if (days.length) { const prev = Math.max.apply(null, days); if (S.day - prev >= 28 && (S.stats.visits || 0) >= 2) { inv += 10; acc += 5; } }
+if (days.indexOf(S.day - 1) >= 0) { inv -= 5; acc -= 5; }
+if ((S.afterHistory || []).some(x => x.success && x.day >= S.day - 3 && x.day <= S.day)) { inv -= 15; acc -= 20; }
+const oc = afterOrderCorrection(), mult = AFTER_ORDER_MULT[r];
+inv += oc[0] * mult; acc += oc[1] * mult;
+// 売上貢献補正は月間売上目標が未確定のため無効（仕様書5節）
+["confidence", "trust", "affection", "dependence", "yami", "dominance"].forEach(k => { const c = AFTER_PARAM[k][band5(h[k])]; inv += c[0]; acc += c[1]; });
+if (h.yami >= 60 && h.trust >= 80) { const yb = AFTER_PARAM.yami[band5(h.yami)]; inv -= yb[0] / 2; acc -= yb[1] / 2; }
+if (h.yami >= 80 && h.trust >= 80 && h.affection >= 60) { inv += 10; acc += 10; }
+if (h.yami >= 80 && h.trust <= 39) inv -= 10;
+if (h.dependence >= 80 && h.trust <= 19) inv -= 10;
+return { invite: Math.min(85, Math.max(0, Math.round(inv))), accept: Math.min(95, Math.max(0, Math.round(acc))) };
+}
+function afterMotive() {
+const h = S.host, r = rankIndex();
+if (h.dominance >= 60) return "相手を把握したい";
+if (h.dependence >= 60) return "離れがたい";
+if (h.yami >= 60 && h.trust >= 60) return "甘えたい";
+if (h.affection >= 60 && h.trust >= 40) return "個人的な好意";
+const oc = afterOrderCorrection();
+if (oc[0] >= 15) return "お礼";
+if ((S.visitDays || []).filter(d => d >= S.day - 28).length >= 4 && h.trust >= 40) return "常連との交流";
+if (oc[0] > 0) return "営業";
+if (r <= 1 && (S.stats.visits || 0) <= 3) return "新規客の定着";
+return "営業";
+}
+function afterInviteLine() {
+const h = S.host;
+if (h.trust >= 80 && h.yami >= 80) return "「……コンビニ寄って帰んない？　ちょっと一人になりたくなくて。」";
+if (h.dependence >= 80) return "「もう帰るの？　……少しだけ、まだ一緒にいたい。」";
+if (h.dominance >= 80) return "「この後の予定、聞いてなかったね。」";
+if (h.affection >= 80) return "「アフターって言うと変なんだけど。俺が、もうちょっと一緒にいたい。」";
+if (eraIndex() === 0 && afterOrderCorrection()[0] >= 10) return "「今日あんなにしてもらったのに、このまま帰すのもなんか……。ご飯くらい行かない？」";
+if (eraIndex() === 1) {
+if ((S.visitDays || []).filter(d => d >= S.day - 28).length >= 4) return "「この後空いてる。久しぶりにゆっくり話そっか。」";
+return "「ねえ、今日まだ帰りたくないって言ったら困る？」";
+}
+return "「あの、この後って時間ある？　よかったら、少し話さない？」";
+}
+function afterRefuseLine() {
+const h = S.host;
+if (h.yami >= 60 && h.trust >= 60) return "「今日、俺といても楽しくないと思う。ごめん。ちょっと寝たい。」";
+if (h.yami >= 60 && h.trust < 40) return "「ごめんね。今日はちょっと難しいかな。」";
+if (h.affection >= 60) return "「あー……今日誘ってくれたの、タイミング悪すぎる。俺も行きたかった。」";
+if (rankIndex() >= 3) return "「誘ってくれたの嬉しい。今日はどうしても外せない予定があるんだ。」";
+return "「あっ……ごめん。明日ちょっと早くて。また今度でもいい？」";
+}
+function playAfterScene(motive, before) {
+const personal = motive === "個人的な好意" || motive === "甘えたい" || motive === "離れがたい" || S.host.affection >= 60;
+if (personal) { stillForce = "casual"; refreshStill(); }
+const lines = personal? [
+{ name: "", text: "店を出て、近くのコンビニに寄った。愛那は缶コーヒーを二つ買って、一つを手渡してくれた。"},
+{ name: "愛那", text: "「……こういう時間、久しぶりかも」"},
+{ name: "", text: "他愛ない話をして、少しだけ笑って、それぞれ帰った。"} ] : [
+{ name: "", text: "近くのレストランで、遅い夕食をご一緒した。愛那の所作は店の中と同じで、丁寧で、少しよそよそしかった。"},
+{ name: "愛那", text: "「今日のこと、絶対忘れないからね」"},
+{ name: "", text: "礼儀正しく見送られて、それぞれ帰った。"} ];
+addMemory("アフターに行った（" + (personal? "コンビニで静かに過ごした": "レストランで食事をした") + "）。");
+playLines(lines, () => resultPhase(before));
+}
+function afterPhase(before) {
+if (!S.night || S.afterDoneDay === S.day) { resultPhase(before); return; }
+S.afterDoneDay = S.day;
+const ch = afterChances();
+const snap = () => ({ confidence: S.host.confidence, trust: S.host.trust, affection: S.host.affection, dependence: S.host.dependence, yami: S.host.yami, dominance: S.host.dominance });
+const record = (side, success, motive) => { (S.afterHistory = S.afterHistory || []).push({ day: S.day, side, success, rank: rankName(), motive, params: snap() }); saveGame(true); };
+if (Math.random() * 100 < ch.invite) {
+const motive = afterMotive();
+playLines([{ name: "愛那", text: afterInviteLine() }], () => {
+showNovelChoices([{ label: "行く", _go: true }, { label: "今日は帰る", _go: false }], o => {
+if (o._go) { record("host", true, motive); playAfterScene(motive, before); }
+else { record("host", false, motive); resultPhase(before); }
+});
+$("novel").style.display = "block";
+});
+return;
+}
+show('<h2 class="phase">' + S.day + ' 日目・夜 — 店の外で</h2>' +
+'<div class="evtext">店を出る前に、少しだけ迷う。今夜、このまま帰る？　それとも――</div>' +
+'<div class="btns"><button type="button" class="primary" id="askAfter">アフターに誘う</button><button type="button" id="noAfter">今日は帰る</button></div>');
+$("noAfter").onclick = () => resultPhase(before);
+$("askAfter").onclick = () => {
+if (Math.random() * 100 < ch.accept) { const motive = afterMotive(); record("player", true, motive); playAfterScene(motive, before); }
+else { record("player", false, null); playLines([{ name: "愛那", text: afterRefuseLine() }], () => resultPhase(before)); }
+};
 }
 
 /* ---------- 結果 ---------- */
