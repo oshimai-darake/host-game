@@ -431,46 +431,46 @@ const CHEAT_START_MONEY = 100000000;
 // wage は時給（放置収入の計算に使う）、salary は月収（給料日用）
 // gameGain/gameCost は「ゲーム上でお仕事する」の即時収入と体力消費、texts はそのイベント文
 const JOBS = [
-{ name: "事務職", start: 9, end: 17, wage: 1250, salary: 80000, gameGain: 8000, gameCost: 15, route: "normal", starter: true,
+{ name: "事務職", start: 9, end: 17, wage: 1250, salary: 80000, gameGain: 8000, gameCost: 8, route: "normal", starter: true,
 texts: [
 "書類の山を片付けた。地味だけど、確実にお金になる。",
 "会議で意見が通った。小さな達成感と一緒に、今日の稼ぎも確定した。"
 ]},
-{ name: "接客業（アパレル店員）", start: 10, end: 19, wage: 1350, salary: 95000, gameGain: 10000, gameCost: 18, route: "normal", starter: true,
+{ name: "接客業（アパレル店員）", start: 10, end: 19, wage: 1350, salary: 95000, gameGain: 10000, gameCost: 10, route: "normal", starter: true,
 texts: [
 "常連のお客さんにコーデを褒められた。接客は嫌いじゃない。",
 "セールの初日で店内は戦場だった。足が棒だけど、稼ぎもそれなりになった。"
 ]},
-{ name: "夜勤（コールセンター）", start: 22, end: 30, wage: 1600, salary: 115000, gameGain: 13000, gameCost: 22, route: "normal", starter: true,
+{ name: "夜勤（コールセンター）", start: 22, end: 30, wage: 1600, salary: 115000, gameGain: 13000, gameCost: 14, route: "normal", starter: true,
 texts: [
 "深夜の問い合わせ対応をこなした。夜勤手当は、やっぱり大きい。",
 "眠気と戦いながら朝まで働いた。空が白む頃、財布は重くなっていた。"
 ]},
-{ name: "SE（システムエンジニア）", start: 9, end: 18, wage: 1900, salary: 145000, gameGain: 16000, gameCost: 20, route: "pro", studySessions: 10, studyCost: 8000,
+{ name: "SE（システムエンジニア）", start: 9, end: 18, wage: 1900, salary: 145000, gameGain: 16000, gameCost: 12, route: "pro", studySessions: 10, studyCost: 8000,
 desc: "資格と実務で食う高収入職。",
 texts: [
 "障害対応を片付けた。画面の向こうの誰かの日常を、今日も守った。",
 "レビューが一発で通った。技術は、裏切らない。"
 ]},
-{ name: "薬剤師", start: 9, end: 18, wage: 2100, salary: 160000, gameGain: 18000, gameCost: 18, route: "pro", studySessions: 20, studyCost: 25000,
+{ name: "薬剤師", start: 9, end: 18, wage: 2100, salary: 160000, gameGain: 18000, gameCost: 10, route: "pro", studySessions: 20, studyCost: 25000,
 desc: "国家資格の安定職。白衣の清潔感も込み。",
 texts: [
 "調剤と服薬指導をこなした。患者さんの「ありがとう」が、地味に沁みる。",
 "今日もミスなく一日が終わった。正確さが、私の価値だ。"
 ]},
-{ name: "キャバクラ", start: 20, end: 27, wage: 2600, salary: 0, gameGain: 26000, gameCost: 26, mentalCost: 8, route: "night", risk: 8,
+{ name: "キャバクラ", start: 20, end: 27, wage: 2600, salary: 0, gameGain: 26000, gameCost: 20, mentalCost: 8, route: "night", risk: 8,
 desc: "ドレスと笑顔で夜に立つ。彼の店と地続きの世界に、足を踏み入れる。",
 texts: [
 "指名のお客さんと笑い合った。同じ夜の商売でも、立つ側が違えば景色は違った。",
 "ドレスの肩紐を直しながら思った。彼の苦労が、少しだけ分かった気がした。"
 ]},
-{ name: "デリヘル", start: 18, end: 28, wage: 3200, salary: 0, gameGain: 34000, gameCost: 30, mentalCost: 14, route: "night", risk: 10,
+{ name: "デリヘル", start: 18, end: 28, wage: 3200, salary: 0, gameGain: 34000, gameCost: 24, mentalCost: 14, route: "night", risk: 10,
 desc: "稼ぎは跳ね上がる。心と体の消耗も、跳ね上がる。",
 texts: [
 "ホテルの部屋を出た。エレベーターの鏡の中の自分に、小さく「お疲れ」と言った。",
 "今日の稼ぎは大きい。シャワーを長く浴びたくなった。"
 ]},
-{ name: "ソープ", start: 18, end: 28, wage: 3800, salary: 0, gameGain: 42000, gameCost: 34, mentalCost: 20, route: "night", risk: 12,
+{ name: "ソープ", start: 18, end: 28, wage: 3800, salary: 0, gameGain: 42000, gameCost: 28, mentalCost: 20, route: "night", risk: 12,
 desc: "夜の世界の最深部。一番稼げて、一番削れる。",
 texts: [
 "個室の明かりは柔らかかった。稼ぎは過去最高。帰り道、足が少し重かった。",
@@ -485,7 +485,7 @@ texts: [
 "スマホでメールを返し続けた。顔も声も出さずに、今日の稼ぎが積み上がる。",
 "常連さんとのやり取りが弾んだ。文字だけの関係は、軽くて、少し寂しい。"
 ]},
-{ id: "chat", name: "チャットレディ", gain: 15000, cost: 14, risk: 5,
+{ id: "chat", name: "チャットレディ", gain: 15000, cost: 10, risk: 5,
 desc: "カメラの向こうの笑顔で稼ぐ。メルレより消耗するが、稼ぎは段違い。",
 texts: [
 "配信を回し続けた。笑顔の裏で、喉も心も少しずつすり減っていく。",
@@ -602,7 +602,7 @@ if (j.mentalCost) p.mental = clamp(p.mental - j.mentalCost, 0, 100);
 S.stats.workCount++;
 if (j.route === "night" && Math.random() * 100 < (j.risk || 0)) p.stamina = clamp(p.stamina - 10, 0, 100);
 const activeGigs = SIDE_GIGS.filter(g => gigActive(g.id));
-activeGigs.forEach(g => { p.money += g.gain; tot.money += g.gain; p.stamina = clamp(p.stamina - g.cost, 0, 100); });
+activeGigs.forEach(g => { p.money += g.gain; tot.money += g.gain; p.mental = clamp(p.mental - g.cost, 0, 100); });
 for (const g of activeGigs) {
 if (Math.random() * 100 < g.risk) {
 setGig(g.id, false);
@@ -1112,7 +1112,7 @@ line: "「天球儀のボトル、500万……店の誰もが息を呑んでた�
 const CHAMPAGNE_CALL = "「シャンパンコール！　○○のお客様より、愛那へ――！」店内に声が響き、グラスが一斉に掲げられた。";
 
 // ★ここを差し替え：夜の応援アクション（cost は小計として、その夜の注文に算入される）
-const VISIT_STAMINA = 10; // 店に行く時の体力消費（料金はコース制：FIRST_COURSE_PRICE と ROLES を参照）
+const VISIT_STAMINA = 5; // 店に行く時の体力消費（料金はコース制：FIRST_COURSE_PRICE と ROLES を参照）
 const SUPPORT_ACTIONS = [
 { id: "drink", label: "ドリンクを入れる", cost: 3000, sales: 3000, confidence: 3, trust: 1,
 text: "グラスを差し出すと、彼は嬉しそうに目を細めた。"},
@@ -2040,8 +2040,8 @@ let gigMsg = "";
 const activeGigs = SIDE_GIGS.filter(g => gigActive(g.id));
 if (activeGigs.length) {
 let gsum = 0;
-activeGigs.forEach(g => { p.money += g.gain; addIncome(g.gain); gsum += g.gain; p.stamina = clamp(p.stamina - g.cost, 0, 100); });
-gigMsg = "\n（副業分 +" + yen(gsum) + "）";
+activeGigs.forEach(g => { p.money += g.gain; addIncome(g.gain); gsum += g.gain; p.mental = clamp(p.mental - g.cost, 0, 100); });
+gigMsg = "\n（副業分 +" + yen(gsum) + "／副業でメンタル -" + activeGigs.reduce((a, g) => a + g.cost, 0) + "）";
 for (const g of activeGigs) {
 if (Math.random() * 100 < g.risk) {
 setGig(g.id, false);
