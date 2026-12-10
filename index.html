@@ -143,7 +143,7 @@ p.sub{font-size:12px;opacity:.8;margin-bottom:12px;line-height:1.7}
 #bottleLayer.onNovel{bottom:31.5%}
 .bSide{display:flex;align-items:flex-end;gap:2px}
 .bSide.right{flex-direction:row-reverse}
-.bSide img{height:76px;width:auto;image-rendering:pixelated;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
+.bSide img{height:132px;width:auto;image-rendering:pixelated;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
 /* ノベル画面 */
 #novel{position:fixed;inset:0;z-index:40;display:none;max-width:560px;margin:0 auto}
 .bg{position:absolute;inset:0;transition:opacity.6s}
@@ -1120,6 +1120,61 @@ text: "今日は話すだけ。それでも彼は、席に来てくれたこと�
 // axis は接し方の軸 pamper=甘やかす／strict=厳しくする／equal=対等（内面パラメータに影響）、
 // response は選んだ後に続く台詞、memory は思い出ログに残す文）
 const NIGHT_SCENES = [
+{ id: "rival", when: "rival", lines: [
+{ name: "", text: "席に着く前、隣の卓の先輩ホストが笑いながら声をかけてきた。"},
+{ name: "愛那", text: "「……先輩。何か用ですか」"},
+{ name: "", text: "「新人くん、最近いい客ついてるらしいじゃん。……長く続くといいね」　愛那の手が、グラスの下で少し強く握られた。"}
+],
+choice: { options: [
+{ label: "愛那の隣に座る", axis: "pamper", effects: { confidence: 5, trust: 3 },
+response: [ { name: "愛那", text: "「……ありがとう。……俺、負けたくないな。あの人には」"}],
+memory: "先輩ホストに絡まれた夜、愛那の隣に座った。彼は「負けたくない」と言った。"},
+{ label: "「気にしないで」と笑う", axis: "equal", effects: { confidence: 3, trust: 2 },
+response: [ { name: "愛那", text: "「……うん。……{{user}}がそう言うなら、気にしない」"}]},
+{ label: "先輩にも挨拶する", axis: "strict", effects: { confidence: 1 },
+response: [ { name: "愛那", text: "「……あっ、うん。……俺だけ、置いてかれた気分……ごめん、なんでもない」"}]}
+]}},
+{ id: "debtknown", when: "debtknown", lines: [
+{ name: "", text: "愛那が、ふと真顔になった。テーブルの端に置いたあなたのスマホには、金融アプリの通知が光っている。"},
+{ name: "愛那", text: "「……{{user}}。それ、借金……だよね。……俺のために？」"},
+{ name: "愛那", text: "「俺、そんなにしてもらっても返せないよ。……なんで、黙ってたの」"}
+],
+choice: { options: [
+{ label: "正直に全部話す", axis: "equal", effects: { trust: 5 },
+response: [ { name: "愛那", text: "「……そっか。……怒ってない。ただ、俺……複雑で。でも、話してくれてありがとう」"}],
+memory: "借金のことを愛那に知られた。正直に話したら、彼は複雑そうにしながらも受け止めた。"},
+{ label: "「大丈夫」と笑う", effects: { confidence: -2 },
+response: [ { name: "愛那", text: "「……そっか。……分かった。これ以上は聞かない。でも、無理だけはしないで」"}]},
+{ label: "「応援したかったから」", axis: "pamper", effects: { trust: 2 },
+response: [ { name: "愛那", text: "「……嬉しい、けど。……俺、その分ちゃんと返せる男にならないとだな」"}]}
+]}},
+{ id: "quit", when: "quit", lines: [
+{ name: "", text: "今日の愛那は、笑顔の作り方がぎこちない。しばらく黙ってから、ぽつりと切り出した。"},
+{ name: "愛那", text: "「……{{user}}、あのさ。俺、この仕事、辞めようと思う」"},
+{ name: "愛那", text: "「就活もしてるし、向いてないのは分かってて。……誰かに必要とされたかっただけなのに、なんか、違ったかも」"}
+],
+choice: { options: [
+{ label: "「辞めてもいいよ」", quit: true, axis: "equal", effects: { trust: 4 },
+response: [ { name: "愛那", text: "「……そっか。……止めないんだな。……ありがとう。最後まで、ちゃんとやるよ」"}],
+memory: "愛那が辞意を打ち明けた夜、「辞めてもいい」と答えた。"},
+{ label: "「辞めないで」", axis: "pamper", effects: { trust: 2 },
+response: [ { name: "愛那", text: "「……{{user}}に言われると、弱いな。……もうちょっとだけ、頑張ってみる」"}],
+memory: "辞めたいと打ち明けた愛那を、「辞めないで」と引き止めた。"},
+{ label: "「一緒に考えよう」", axis: "equal", effects: { trust: 5 },
+response: [ { name: "愛那", text: "「……うん。……一人で考えてると、だめだった。聞いてくれて、ありがとう」"}],
+memory: "辞めたいと打ち明けた愛那と、一緒に考える約束をした。"}
+]}},
+{ id: "birthday", when: "birthday", lines: [
+{ name: "", text: "今日の愛那は、どこかそわそわしている。"},
+{ name: "愛那", text: "「……あのさ、今日、俺の誕生日なんだ。……言わなくてもよかったんだけど、{{user}}には、言いたくて」"}
+],
+choice: { options: [
+{ label: "「おめでとう」と祝う", axis: "pamper", effects: { confidence: 4, trust: 3 },
+response: [ { name: "愛那", text: "「……！　ありがとう。……祝われて嬉しいって、初めて思ったかも」"}],
+memory: "愛那の誕生日を祝った。彼は「祝われて嬉しいって、初めて思った」と言った。"},
+{ label: "「何か欲しいものは？」", axis: "equal", effects: { trust: 2 },
+response: [ { name: "愛那", text: "「物は、いい。……{{user}}が来てくれたのが、一番……あっ、いや、その」"}]}
+]}},
 { id: "first", when: "first", lines: [
 { name: "", text: "一番もう少し話していたかった人をと言われ、やって来た彼はひどく緊張していた。"},
 { name: "愛那", text: "「俺？　ほんとに俺でいいの？」"},
@@ -1337,11 +1392,13 @@ function triggerEnding(kind) {
 if (!S || S.ended) return;
 S.ended = kind;
 const who = S.player.callName || S.player.name || "あなた";
-addMemory(kind === "no1"? HOST.name + "がNo.1になった。物語は一つの到達点に辿り着いた。": "借金が " + yen(DEBT_END_THRESHOLD) + " に達し、物語はバッドエンドを迎えた。");
+addMemory(kind === "no1"? HOST.name + "がNo.1になった。物語は一つの到達点に辿り着いた。": kind === "quit"? HOST.name + "はホストを辞めた。物語は一つの終わりを迎えた。": "借金が " + yen(DEBT_END_THRESHOLD) + " に達し、物語はバッドエンドを迎えた。");
 saveGame(true);
-$("endTitle").textContent = kind === "no1"? "エンディング ― No.1": "バッドエンド ― 借金";
+$("endTitle").textContent = kind === "no1"? "エンディング ― No.1": kind === "quit"? "エンディング ― 退職": "バッドエンド ― 借金";
 $("endMsg").innerHTML = kind === "no1"
 ? "<div>―― " + HOST.name + "が、店のNo.1になった。</div><div>愛那「……全部、" + who + "のおかげだよ。ほんとに。……あー、うん。俺からも、ありがとう」</div><div>物語はここで一区切りです。まとめをzetaに貼れば、この先の二人の話を続けられます。</div>"
+: kind === "quit"
+? "<div>―― " + HOST.name + "は、ホストを辞めた。</div><div>愛那「……最後まで、ありがとう。……俺、ちゃんとした人生、探してみる」</div><div>物語はここで終わります。まとめをzetaに貼れば、別の形で二人の話を続けられます。</div>"
 : "<div>―― 借金が " + yen(DEBT_END_THRESHOLD) + " に達した。</div><div>応援のための借金は、いつしか生活そのものを追い詰めていた。物語はここで終わります。</div><div>まとめをzetaに貼れば、別の形で二人の話を続けられます。</div>";
 $("endText").value = buildSummary();
 $("endOv").style.display = "flex";
@@ -1350,6 +1407,24 @@ function checkEndings() {
 if (!S || !S.started || S.ended) return;
 if (rankIndex() >= RANKS.length - 1) { triggerEnding("no1"); return;}
 if (debtTotal() >= DEBT_END_THRESHOLD) triggerEnding("debt");
+}
+function champagneReaction(c) {
+const h = S.host;
+if (h.yami >= 70) return "「……俺、あの人と何が違うんだろうな。……ごめん、今のは忘れて。ありがとう」";
+if (h.dependence >= 70) return "「……{{user}}。俺、{{user}}がいなくなったらどうすんだろう。……ありがとう、ほんとに」";
+if (h.dominance >= 70) return "「……もっと、俺だけ見てて。……ありがとう」";
+if (h.affection >= 70) return "「売上とは別で、嬉しいんだ。……ほんとに、ありがとう」";
+if (h.trust >= 70) return "「……ありがとう。今日は、素直に受け取る」";
+if (eraIndex() === 1) {
+if (c.price >= 500000) return "「……{{user}}、ほんとに？　僕、返せる気がしないよ」";
+if (c.price >= 100000) return "「すごい嬉しい。……日記に書くこと増えちゃった」";
+return "「ありがとう。……僕を選んでくれて」";
+}
+if (c.price >= 1000000) return "「……声、出ない。……ありがとう。でも、ほんとに大丈夫？　{{user}}の生活は」";
+if (c.price >= 500000) return "「待って、待って。……俺、そんなにしてもらっても返せないよ」";
+if (c.price >= 200000) return "「……こんな高いの、俺なんかに。返せる気がしないよ」";
+if (c.price >= 100000) return "「えっ、ほんとに？　……ありがとう。手、震えてきた」";
+return "「ありがとう。……ほんとにいいの？　無理してない？」";
 }
 function rankIndex() {
 let r = 0;
@@ -1606,6 +1681,7 @@ if (typeof S.player.mental === "number" && S.mentalRecoverDay !== S.day) { S.men
 // 月替わりの昇給判定（結果は dayMsg に足す。raiseMonth でガードするので再入しても安全）
 const raiseMsg = raiseCheckIfNeeded();
 if (raiseMsg) dayMsg = dayMsg ? dayMsg + "\n" + raiseMsg : raiseMsg;
+if (isBirthdayDay()) { const bmsg = "―― 今日は " + HOST.name + " の誕生日だ。"; dayMsg = dayMsg ? dayMsg + "\n" + bmsg : bmsg; }
 // 役職が上がっていたら、料金変更の前にプレイヤーへ告知する
 if (roleIndex() > (S.roleAnnounced || 0)) {
 S.roleAnnounced = roleIndex();
@@ -1619,7 +1695,7 @@ if (S.goalsPending && !S.goalsChosen) { S.goalsPending = false; saveGame(true); 
 ensureFriendDays();
 ensureCompanyDays();
 // 今日が「一位いけそう」な日か抽選（topDayDay でガード）
-if (S.topDayDay !== S.day) { S.topDayDay = S.day; S.topDay = Math.random() < TOP_CHANCE; S.topAchieved = false; S.lateNight = false;}
+if (S.topDayDay !== S.day) { S.topDayDay = S.day; S.topDay = rankIndex() >= 3 && Math.random() < TOP_CHANCE; S.topAchieved = false; S.lateNight = false;}
 saveGame(true);
 let flavor = "";
 if (S.day > 1 && Math.random() < 0.45) flavor = '<div class="evtext">' + pick(DAYS_EVENTS) + "</div>";
@@ -2098,7 +2174,7 @@ function hostContactFor() {
 const dom = dayOfMonth(S.day);
 if (dom === HOST_CONTACT.closingDay) return { kind: "closing", data: HOST_CONTACT.closing };
 if (HOST_CONTACT.eventDays.includes(dom)) return { kind: "event", data: HOST_CONTACT.event };
-if (S.topDay) return { kind: "top", data: HOST_CONTACT.top };
+if (S.topDay && rankIndex() >= 3) return { kind: "top", data: HOST_CONTACT.top };
 return null;
 }
 // 彼の大事な夜を逃した時に足す文
@@ -2671,8 +2747,13 @@ const ASK_TOPICS = [
 ];
 const ASK_DODGE = [{ name: "愛那", text: "「……それは、まだ内緒。もう少し仲良くなったら、話す」" }];
 
+function isBirthdayDay() { return S.day >= 75 && (S.day - 75) % 360 === 0;} // 愛那の誕生日（初回は75日目、以後360日周期。2026-12-10 司決定）
 function pickScene() {
 if (S.day === 1) return NIGHT_SCENES.find(s => s.when === "first");
+if (isBirthdayDay() && S.birthdayDay !== S.day) { S.birthdayDay = S.day; saveGame(true); return NIGHT_SCENES.find(s => s.when === "birthday"); }
+if (debtTotal() >= 300000 && !S.debtKnown) { S.debtKnown = true; saveGame(true); return NIGHT_SCENES.find(s => s.when === "debtknown"); }
+if ((S.yamiStreak || 0) >= 3 && !S.quitEventDone) { S.quitEventDone = true; saveGame(true); return NIGHT_SCENES.find(s => s.when === "quit"); }
+if (rankIndex() >= 2 && !S.rivalDone) { S.rivalDone = true; saveGame(true); return NIGHT_SCENES.find(s => s.when === "rival"); }
 if (S.host.confidence < 30) return NIGHT_SCENES.find(s => s.when === "down");
 if (S.host.trust >= 50) return NIGHT_SCENES.find(s => s.when === "trust");
 return pick(NIGHT_SCENES.filter(s => s.when === "normal"));
@@ -2689,6 +2770,7 @@ S.lastRankSeen = rankName();
 S.absentStreak = 0; // 来たので「行かない日」の連続はリセット
 applyInner(INNER_RULES.visit); // 通うこと自体が好感度・依存度を上げる
 S.night = newNight();
+if (dayOfMonth(S.day) === HOST_CONTACT.closingDay && rankIndex() >= 3) S.night.battle = { target: 60000 + rankIndex() * 25000 + Math.floor(Math.random() * 40000) }; // 締め日ランク決定戦（人気ホスト以降）
 saveGame(true);
 if (job().route === "night" && !S.discovered && Math.random() * 100 < (job().risk || 0)) {
 S.discovered = true;
@@ -2762,6 +2844,7 @@ h.trust = clamp(h.trust + (e.trust || 0), 0, 100);
 if (o.axis && INNER_RULES.axis[o.axis]) applyInner(INNER_RULES.axis[o.axis]); // 接し方の軸で内面が動く
 if (o.axis && S.treatCounts) S.treatCounts[o.axis] = (S.treatCounts[o.axis] || 0) + 1;
 if (o.memory) addMemory(o.memory);
+if (o.quit) { S.quitChosen = true; saveGame(true); }
 if (S.night && o.response && o.response[0]) S.night.sceneLine = o.response[0].text; // 注文履歴に残す「その夜の印象的な会話」
 playLines(o.response || [], () => {
 if (scene.id === "first") {
@@ -2832,7 +2915,7 @@ playLines([{ name: "愛那", text: "「いいよ、今日は注文なんて。�
 return;
 }
 pushNav(() => backToTalk(), "talk"); $("novel").style.display = "none"; orderPhase(nightCtx.beforeRank, nightCtx.nightBefore); }
-function resumeTalk() { if (!S.night) return; clearNav(); talkMode = true; showNightHud(); updateNightInfo(); $("novel").style.display = "block"; const fr = takeFirstReact(); if (fr) { playLines(fr, null); return; } nextLine(); }
+function resumeTalk() { if (!S.night) return; clearNav(); talkMode = true; showNightHud(); updateNightInfo(); $("novel").style.display = "block"; const fr = takeFirstReact(); if (fr) { playLines(fr, null); return; } const pc = S.night.pendingChampagneLine; if (pc) { S.night.pendingChampagneLine = null; saveGame(true); playLines([{ name: "愛那", text: pc }], null); return; } nextLine(); }
 
 // 愛那からの質問：自由会話中に1夜1回まで割り込む
 function maybeAinaQuestion() {
@@ -2913,7 +2996,7 @@ saveGame(true);
 return r? r.lines: null;
 }
 
-function backToTalk() { clearNav(); talkMode = true; showNightHud(); updateNightInfo(); $("novel").style.display = "block"; renderBottles(); const fr = takeFirstReact(); if (fr) { playLines(fr, null); return; } if (!novelQueue.length && !typing) { nextLine(); } }
+function backToTalk() { clearNav(); talkMode = true; showNightHud(); updateNightInfo(); $("novel").style.display = "block"; renderBottles(); const fr = takeFirstReact(); if (fr) { playLines(fr, null); return; } const pc = S.night && S.night.pendingChampagneLine; if (pc) { S.night.pendingChampagneLine = null; saveGame(true); playLines([{ name: "愛那", text: pc }], null); return; } if (!novelQueue.length && !typing) { nextLine(); } }
 /* オープニング（初回）終了時の誘い：会計後、帰り際に愛那が閉店後に会えないか誘う（台詞・数値は仮） */
 function playInviteScene(before) {
   const lines = [
@@ -3141,8 +3224,10 @@ h.confidence = clamp(h.confidence + (e.confidence || 0), 0, 100);
 // 高額注文によって愛情が確定的に上昇する仕様にはしない：内面は小さく揺れる程度に留める
 if (Math.random() < 0.5) applyInner({ affection: 1});
 if (Math.random() < 0.35) applyInner({ dependence: 1});
+const reaction = champagneReaction(c);
+S.night.pendingChampagneLine = reaction;
 S.stats.champagnes++;
-S.champagneLog.push({ name: c.name, day: S.day, role: roleName(), line: c.line});
+S.champagneLog.push({ name: c.name, day: S.day, role: roleName(), line: reaction});
 if (!S.firstChampagne) S.firstChampagne = { name: c.name, day: S.day, role: roleName()};
 addMemory("シャンパン「" + c.name + "」を入れた。");
 saveGame(true);
@@ -3235,12 +3320,18 @@ p.money += effSalary(); addIncome(effSalary());
 notes += "給料日：月収 " + yen(effSalary()) + " が入った。\n";
 addMemory("給料日。月収 " + yen(effSalary()) + " が入った。");
 }
+if (h.yami >= 60) S.yamiStreak = (S.yamiStreak || 0) + 1; else S.yamiStreak = 0;
+if (S.night && S.night.battle) { const bt = S.night.battle; const gain = h.sales - hostBefore.sales;
+if (gain >= bt.target) { h.confidence = clamp(h.confidence + 6, 0, 100); notes += "締め日の売上勝負：今夜の売上 " + yen(gain) + " で、ライバル（" + yen(bt.target) + "）を上回った！\n"; addMemory("締め日の売上勝負で、愛那がライバルを上回った。"); }
+else { applyInner({ yami: 4 }); h.confidence = clamp(h.confidence - 3, 0, 100); notes += "締め日の売上勝負：今夜の売上 " + yen(gain) + " で、ライバル（" + yen(bt.target) + "）に届かなかった。\n"; addMemory("締め日の売上勝負で、愛那はライバルに届かなかった。"); }
+S.night.battle = null; }
 saveGame(true);
 show('<h2 class="phase">' + S.day + ' 日目・結果</h2>' +
 '<p class="sub">' + HOST.name + ' の今夜の変化</p>' +
 '<div class="delta">' + deltaHtml(d) + (notes? "\n" + notes.replace(/\n$/, ""): "") + "</div>" +
 '<div class="btns"><button type="button" class="primary" id="nextDay">翌日へ（' + (S.day + 1) + ' 日目）</button></div>');
 checkEndings();
+if (S.quitChosen) { S.quitChosen = false; triggerEnding("quit"); }
 $("nextDay").onclick = () => { S.day++; S.dayFlags = { idle: false, gameWork: false }; dayMsg = ""; S.nightBoost = 1; S.nightSceneId = null; saveGame(true); if (S.day === 2 && S.firstVisitDone && !S.tutorialDone) { showDayTutorial(); } else { startDay(); } };
 }
 
