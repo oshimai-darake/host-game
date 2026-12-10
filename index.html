@@ -351,7 +351,7 @@ input[type="time"]{font-size:17px;padding:10px 12px;border-radius:8px;border:1px
 
 <!-- エンド＆zeta引っ越し -->
 <div class="overlay" id="endOv">
-<h2>ここまでのまとめ（zetaへ貼れます）</h2>
+<h2 id="endTitle">ここまでのまとめ（zetaへ貼れます）</h2> <div id="endMsg"></div>
 <textarea id="endText" readonly></textarea>
 <button id="copyBtn" type="button">まとめをコピーする</button>
 <button class="closeBtn" data-close="endOv" type="button">ゲームに戻る</button>
@@ -830,21 +830,50 @@ bookingBoth: { dependence: 2, affection: 2 } // ブッキングで遅れて行�
 };
 // ★ここを差し替え：内面の閾値で差し込まれるトーン別台詞（その夜の会話の最後に1つだけ出る）
 const INNER_TONE_LINES = [
-{ key: "dependence", min: 60, lines: [
-{ name: "愛那", text: "「……ねえ、明日も来る？　約束して。来ないと俺、だめになりそうで」"},
-{ name: "愛那", text: "「{{user}}が来ない日、ずっとスマホ見てる。……重いよな、ごめん」"}
+{ key: "confidence", min: 60, lines: [
+{ name: "愛那", text: "「今日も楽しんでもらえてよかった」"},
+{ name: "愛那", text: "「{{user}}に選んでもらえて、よかった」"}
 ]},
-{ key: "yami", min: 60, lines: [
-{ name: "愛那", text: "「……今日さ、他の客のとこ、行ってなかった？　……ごめん、今のは忘れて」"},
-{ name: "愛那", text: "「俺のこと、見捨てたりしないよな。……なあ、言ってくれよ」"}
+{ key: "confidence", min: 80, lines: [
+{ name: "愛那", text: "「余裕ある？　{{user}}の前だからかな。カッコつけてんの」"}
 ]},
-{ key: "dominance", min: 60, lines: [
-{ name: "愛那", text: "「他の店、行ってないよな。……行くなら、俺に言えよ」"},
-{ name: "愛那", text: "「{{user}}の休みの日、全部俺に使えよ。……冗談、だと思う？」"}
+{ key: "trust", min: 60, lines: [
+{ name: "愛那", text: "「今日、ちょっと疲れてる。ごめんね」"},
+{ name: "愛那", text: "「……別に何かしてほしいわけじゃないんだけど、聞いてくれる？」"}
+]},
+{ key: "trust", min: 80, lines: [
+{ name: "愛那", text: "「……俺、何やってんだろうな」"},
+{ name: "愛那", text: "「今の話、別に何かしてほしくて言ったんじゃないから」"}
 ]},
 { key: "affection", min: 60, lines: [
-{ name: "愛那", text: "「客に言うことじゃないけど……{{user}}に会うのが、一番の楽しみなんだ」"},
-{ name: "愛那", text: "「……今日も来てくれて、ありがとう。ほんとに、ありがとう」"}
+{ name: "愛那", text: "「{{user}}が来てくれると、売上とは別で、嬉しいんだ」"},
+{ name: "愛那", text: "「アフターじゃなくて……その……ごめん、なんでもない」"}
+]},
+{ key: "affection", min: 80, lines: [
+{ name: "愛那", text: "「……俺、{{user}}に何を返せるんだろう」"}
+]},
+{ key: "dependence", min: 60, lines: [
+{ name: "愛那", text: "「……ごめん。なんか落ち着かなくて」"},
+{ name: "愛那", text: "「{{user}}が来るって聞いて、今日頑張れた」"}
+]},
+{ key: "dependence", min: 80, lines: [
+{ name: "愛那", text: "「……俺、{{user}}がいなくなったらどうすんだろう」"},
+{ name: "愛那", text: "「必要なくなったって言われるのが、怖い」"}
+]},
+{ key: "yami", min: 60, lines: [
+{ name: "愛那", text: "「……俺、あの人と何が違うんだろうな」"},
+{ name: "愛那", text: "「仕事だから。そう思わないとやってらんない」"}
+]},
+{ key: "yami", min: 80, lines: [
+{ name: "愛那", text: "「俺って、どういう人間だったっけ」"}
+]},
+{ key: "dominance", min: 60, lines: [
+{ name: "愛那", text: "「……なんか、{{user}}最近変わったね」"},
+{ name: "愛那", text: "「{{user}}のことだから言ってんだよ」"}
+]},
+{ key: "dominance", min: 80, lines: [
+{ name: "愛那", text: "「俺の意見って、そんなにどうでもいい？」"},
+{ name: "愛那", text: "「……俺が想って言ってるんじゃん」"}
 ]}
 ];
 
@@ -880,6 +909,13 @@ effects: { confidence: 2, affection: 2} // 自腹を切った誇らしさ（仮�
 };
 
 // ★仮案：割りものメニュー（個別の商品価格は仮案。すべて小計。初回コースでは無料でセットになる）
+// セットドリンク：コースに含まれる缶ドリンク（無料）。2026-12-10確定
+const SET_DRINKS = [
+{ id: "can_oolong", name: "缶ウーロン茶"},
+{ id: "can_ginger", name: "缶ジンジャーエール"},
+{ id: "can_cola", name: "缶コーラ"},
+{ id: "can_orange", name: "缶オレンジジュース"}
+];
 const WARIMONO = [
 { id: "water", name: "ミネラルウォーター", price: 1000},
 { id: "soda", name: "炭酸水", price: 1000},
@@ -1296,6 +1332,25 @@ S.idlePending.amount = Math.floor(S.idlePending.minutes * shift.wage / 60);
 }
 S.lastAccess = now;
 }
+const DEBT_END_THRESHOLD = 1000000; // 借金総額がこの額に達したらバッドエンド（2026-12-10決定）
+function triggerEnding(kind) {
+if (!S || S.ended) return;
+S.ended = kind;
+const who = S.player.callName || S.player.name || "あなた";
+addMemory(kind === "no1"? HOST.name + "がNo.1になった。物語は一つの到達点に辿り着いた。": "借金が " + yen(DEBT_END_THRESHOLD) + " に達し、物語はバッドエンドを迎えた。");
+saveGame(true);
+$("endTitle").textContent = kind === "no1"? "エンディング ― No.1": "バッドエンド ― 借金";
+$("endMsg").innerHTML = kind === "no1"
+? "<div>―― " + HOST.name + "が、店のNo.1になった。</div><div>愛那「……全部、" + who + "のおかげだよ。ほんとに。……あー、うん。俺からも、ありがとう」</div><div>物語はここで一区切りです。まとめをzetaに貼れば、この先の二人の話を続けられます。</div>"
+: "<div>―― 借金が " + yen(DEBT_END_THRESHOLD) + " に達した。</div><div>応援のための借金は、いつしか生活そのものを追い詰めていた。物語はここで終わります。</div><div>まとめをzetaに貼れば、別の形で二人の話を続けられます。</div>";
+$("endText").value = buildSummary();
+$("endOv").style.display = "flex";
+}
+function checkEndings() {
+if (!S || !S.started || S.ended) return;
+if (rankIndex() >= RANKS.length - 1) { triggerEnding("no1"); return;}
+if (debtTotal() >= DEBT_END_THRESHOLD) triggerEnding("debt");
+}
 function rankIndex() {
 let r = 0;
 RANKS.forEach((rk, i) => { if (S.host.sales >= rk.threshold) r = i;});
@@ -1391,7 +1446,7 @@ function innerToneLine() {
 const h = S.host;
 const cand = INNER_TONE_LINES.filter(t => (h[t.key] || 0) >= t.min);
 if (!cand.length) return null;
-cand.sort((a, b) => (h[b.key] || 0) - (h[a.key] || 0));
+cand.sort((a, b) => ((h[b.key] || 0) - (h[a.key] || 0)) || (b.min - a.min));
 return pick(cand[0].lines);
 }
 // まとめ用：内面の傾向を文章化する
@@ -1545,6 +1600,7 @@ return rows.length? rows.join("\n"): "変動なし";
 /* ---------- 1日の流れ ---------- */
 let dayMsg = "";
 function startDay() { clearNav();
+checkEndings();
 accrueIdle();
 if (typeof S.player.mental === "number" && S.mentalRecoverDay !== S.day) { S.mentalRecoverDay = S.day; S.player.mental = clamp(S.player.mental + 8, 0, 100); } // メンタルの自然回復（朝・1日1回だけ）
 // 月替わりの昇給判定（結果は dayMsg に足す。raiseMonth でガードするので再入しても安全）
@@ -2747,7 +2803,17 @@ return '<div class="delta">' + "\n" + base + "\n追加注文：\n" + items +
 let talkMode = false;
 let nightCtx = null;
 let lastTalkText = "";
-function pickTalkLine() { let line = TALK_LINES[Math.floor(Math.random() * TALK_LINES.length)]; if (TALK_LINES.length > 1) { let guard = 0; while (line.text === lastTalkText && guard++ < 8) line = TALK_LINES[Math.floor(Math.random() * TALK_LINES.length)]; } lastTalkText = line.text; return line; }
+const AFTER_TALK_LINES = [
+{ name: "愛那", text: "「待ってたよ、{{user}}」" },
+{ name: "愛那", text: "「今日会える気がしてた。夢に出たもん」" },
+{ name: "愛那", text: "「{{user}}にちょうど会いたかったんだ。僕のことなんでもわかるね」" },
+{ name: "愛那", text: "「ここまで育てた人誰だと思う？　僕今手鏡持ってるよ」" },
+{ name: "愛那", text: "「あー、いつまでもそう言ってもらえんの、幸せ」" },
+{ name: "愛那", text: "「妬かせるゲーム？　拗ねた。もう知らない」" }
+];
+function eraIndex() { return rankIndex() >= 3? 1: 0;} // 累計売上が人気ホスト（300,000 C）に達したら「売れた後」（営業時の一人称は「僕」）
+function pickTalkLine() { if (eraIndex() === 1 && Math.random() < 0.5) { const aline = AFTER_TALK_LINES[Math.floor(Math.random() * AFTER_TALK_LINES.length)]; if (aline.text !== lastTalkText) { lastTalkText = aline.text; return aline; } }
+let line = TALK_LINES[Math.floor(Math.random() * TALK_LINES.length)]; if (TALK_LINES.length > 1) { let guard = 0; while (line.text === lastTalkText && guard++ < 8) line = TALK_LINES[Math.floor(Math.random() * TALK_LINES.length)]; } lastTalkText = line.text; return line; }
 function beginFreeTalk() { if (!S.night) return; clearNav(); talkMode = true; showNightHud(); if (S.night.courseId === "first" && !S.firstOrderReactDone) $("orderBtn").classList.add("blink"); else $("orderBtn").classList.remove("blink"); updateNightInfo(); $("novel").style.display = "block"; nextLine(); }
 function showNightHud() { $("nightInfo").style.display = "block"; $("novelBtns").style.display = "flex"; }
 function hideNightHud() { $("nightInfo").style.display = "none"; $("novelBtns").style.display = "none"; }
@@ -2890,6 +2956,8 @@ onClick: () => champagnePhase(beforeRank, nightBefore)},
 onClick: () => decorativePhase(beforeRank, nightBefore)},
 { label: "割りものを注文する", note: n.courseId === "first"? "初回セットで無料": "小計 1,000〜3,000 C（TAXは会計の計算で加算）",
 onClick: () => warimonoPhase(beforeRank, nightBefore)},
+{ label: "セットドリンクを頼む", note: "コースに含まれる缶ドリンク（無料）：ウーロン茶・ジンジャーエール・コーラ・オレンジジュース",
+onClick: () => setDrinkPhase(beforeRank, nightBefore)},
 { label: "焼酎を買う（キープボトル）", note: "買った焼酎は店にキープされ、次回来店にも残量が引き継がれる",
 onClick: () => shochuPhase(beforeRank, nightBefore)}
 ];
@@ -2941,6 +3009,17 @@ onClick: () => { addOrder(w.name + (free? "（初回セット）": ""), free? 0:
 items.push({ label: "戻る", note: "", onClick: () => orderPhase(beforeRank, nightBefore)});
 show('<h2 class="phase">' + S.day + ' 日目・夜 — 割りもの</h2>' +
 '<p class="sub">価格は小計とTAX込みの両方を表示しています。現在の会計総額はこの画面と注文画面で確認できます。</p>' +
+billHtml() + btnList(items));
+wireBtns(items);
+}
+
+/* ---------- セットドリンク（コース込み・無料） ---------- */
+function setDrinkPhase(beforeRank, nightBefore) { pushNav(() => orderPhase(beforeRank, nightBefore), "order");
+const items = SET_DRINKS.map(d => ({ label: d.name, note: "コースに含まれます（無料）",
+onClick: () => { addOrder(d.name + "（セット）", 0, d.name); saveGame(true); orderPhase(beforeRank, nightBefore);}}));
+items.push({ label: "戻る", note: "", onClick: () => orderPhase(beforeRank, nightBefore)});
+show('<h2 class="phase">' + S.day + ' 日目・夜 — セットドリンク</h2>' +
+'<p class="sub">コースに含まれる缶ドリンクです。料金はかかりません。</p>' +
 billHtml() + btnList(items));
 wireBtns(items);
 }
@@ -3161,6 +3240,7 @@ show('<h2 class="phase">' + S.day + ' 日目・結果</h2>' +
 '<p class="sub">' + HOST.name + ' の今夜の変化</p>' +
 '<div class="delta">' + deltaHtml(d) + (notes? "\n" + notes.replace(/\n$/, ""): "") + "</div>" +
 '<div class="btns"><button type="button" class="primary" id="nextDay">翌日へ（' + (S.day + 1) + ' 日目）</button></div>');
+checkEndings();
 $("nextDay").onclick = () => { S.day++; S.dayFlags = { idle: false, gameWork: false }; dayMsg = ""; S.nightBoost = 1; S.nightSceneId = null; saveGame(true); if (S.day === 2 && S.firstVisitDone && !S.tutorialDone) { showDayTutorial(); } else { startDay(); } };
 }
 
@@ -3267,6 +3347,7 @@ $("statusBody").innerHTML =
 (S.cheat? "<div><b>チートモード</b>（最初から金持ち）</div>": "") +
 "<div class='statPanel host'><h3>愛那の状態（彼）</h3>" +
 "<div>ランク：" + rankName() + "／売上：" + yen(h.sales) + "／指名：" + h.nominations + " 本</div>" +
+"<div>時代：" + (eraIndex()? "売れた後": "新人時代") + "</div>" +
 barHtml("自信", h.confidence || 0, "#ffd98a") +
 barHtml("信頼", h.trust || 0, "#8ad8ff") +
 "<div>役職（仮案）：" + roleName() + "／クイック " + yen(role().quick) + "（TAX込み）／フリータイム基本料金 " + yen(role().free) + "（TAX別）</div>" +
@@ -3414,7 +3495,7 @@ ROLES.forEach((ro, i) => {
 html += "<tr" + (i === priceRoleIndex()? " class='now'": "") + "><td>" + escP(ro.name) + (i === priceRoleIndex()? "（現在）": "") + "</td><td class='price'>" + yen(ro.quick) + "</td><td class='price'>" + yen(ro.free) + "</td><td class='price'>" + yen(taxIncl(ro.free)) + "</td></tr>";
 });
 html += "</table>";
-html += "<div>※ コース料金はホストの役職で変わります。セット内容（缶もの4本・割りもの等）と同伴料無料の仕様は、役職が上がっても変わりません。</div>";
+html += "<div>※ コース料金はホストの役職で変わります。セット内容（缶ドリンク4種：ウーロン茶・ジンジャーエール・コーラ・オレンジジュース／割りもの等）と同伴料無料の仕様は、役職が上がっても変わりません。</div>";
 return html;
 }
 function pricePageWarimono() {
@@ -3520,6 +3601,8 @@ $("importError").textContent = "読み込めませんでした。セーブデー
 }
 };
 $("endBtn").onclick = () => {
+$("endTitle").textContent = "ここまでのまとめ（zetaへ貼れます）";
+$("endMsg").innerHTML = "";
 $("endText").value = buildSummary();
 $("endOv").style.display = "flex";
 };
