@@ -523,8 +523,8 @@ const RANKS = [
 
 // ★自力売上（2026-12-09 user決定）：{{user}}が来ない夜に愛那が他のお客さんから立てる売上。
 // ランク別の1晩の平均（C）。25%の夜は売上0、残りは平均×0.5〜1.5で抽選するため、期待値は平均×0.75。
-// この期待値で累計2,000,000C（No.1）まで進むと約321日（＝約320日）かかる計算。
-const SELF_SALES_BASE = [2000, 3500, 5000, 7500, 10000, 13000, 13000]; // RANKSのindexに対応
+// この期待値（他の姫の指名分込み）で累計2,000,000C（No.1）まで進むと約590日かかる計算（2026-12-10再調整）。
+const SELF_SALES_BASE = [933, 1333, 2133, 2347, 2960, 4000, 4000]; // 自力+他の姫指名の合計期待値が 最下位700／平1,000／指名1,600／人気3,000／幹部補佐4,500／No.2 7,500 C/晩 になるよう調整（2026-12-10） // RANKSのindexに対応
 const SELF_SALES_ZERO_RATE = 0.25;
 function rollSelfSales() {
 const base = SELF_SALES_BASE[rankIndex()] || 13000;
@@ -535,7 +535,8 @@ function coreSelfSales() {
 const beforeRank = rankIndex();
 let gain = rollSelfSales();
 let otherNom = false;
-if (S.otherNomTonight && rankIndex() >= 1) { otherNom = true; S.host.nominations += 1; gain += Math.round((30000 + Math.random() * 90000) / 100) * 100; }
+let nomGain = 0;
+if (S.otherNomTonight && rankIndex() >= 1) { otherNom = true; S.host.nominations += 1; const r = rankIndex(); const range = r >= 5? [5000, 15000]: r === 4? [3000, 9000]: r === 3? [2000, 6000]: null; if (range) { nomGain = Math.round((range[0] + Math.random() * (range[1] - range[0])) / 100) * 100; gain += nomGain; } }
 S.host.sales += gain;
 S.stats.selfSales = (S.stats.selfSales || 0) + gain;
 const ranked = rankIndex() > beforeRank;
@@ -543,12 +544,14 @@ if (ranked) {
 applyInner(INNER_RULES.rankUp);
 addMemory(HOST.name + "が、あなたがいない夜に「" + rankName() + "」にランクアップした。");
 }
-return { gain: gain, ranked: ranked, rankName: rankName(), otherNom: otherNom };
+return { gain: gain, ranked: ranked, rankName: rankName(), otherNom: otherNom, nomGain: nomGain };
 }
 function applySelfSales() {
 const r = coreSelfSales();
-let line = r.otherNom
+let line = r.otherNom && r.nomGain > 0
 ? "その夜、" + HOST.name + "は他のお客さんに指名され、シャンパンまで入ったらしい（売上 " + yen(r.gain) + "）。彼の機嫌は悪くなさそうだった。"
+: r.otherNom
+? "その夜、" + HOST.name + "は他のお客さんに指名されたらしい（売上 " + yen(r.gain) + "）。彼の機嫌は悪くなさそうだった。"
 : r.gain > 0
 ? "その夜、" + HOST.name + "はあなた以外のお客さんから " + yen(r.gain) + " の売上を立てた。"
 : "その夜、" + HOST.name + "には他のお客さんは付かなかった。";
@@ -605,7 +608,7 @@ if (n > 60) n = 60;
 confirmSkipDays(n, a);
 }}));
 show('<h2 class="phase">次の来店日まで飛ばす</h2>' +
-'<div class="evtext">何日飛ばす？　入力した日数ぶん先の日の昼に着くよ。\nその間、毎日繰り返す昼行動を下から1つ選んでね。\n\n・放置収入は入らない\n・愛那はその間も自力で売上を立てる（約320日でNo.1になるペース）\n・行かない日が続くので、愛那の病み度は上がっていく\n・途中の友人・会社の予定や、愛那からの連絡イベントは飛ばされる\n・給料日が途中にあれば月収は入り、金融の利子は毎日つく</div>' +
+'<div class="evtext">何日飛ばす？　入力した日数ぶん先の日の昼に着くよ。\nその間、毎日繰り返す昼行動を下から1つ選んでね。\n\n・放置収入は入らない\n・愛那はその間も自力で売上を立てる（約590日でNo.1になるペース）\n・行かない日が続くので、愛那の病み度は上がっていく\n・途中の友人・会社の予定や、愛那からの連絡イベントは飛ばされる\n・給料日が途中にあれば月収は入り、金融の利子は毎日つく</div>' +
 '<p class="sub">飛ばす日数（1〜60）</p><div class="btns"><input type="number" id="skipDaysInput" min="1" max="60" value="7" style="width:120px;font-size:18px;padding:8px"></div>' +
 btnList(items) +
 '<div class="btns"><button type="button" id="skipBack">やめる（昼に戻る）</button></div>');
@@ -929,7 +932,7 @@ const ROLES = [
 { name: "No.1", quick: 25000, free: 35000}
 ];
 // RANKS（累計売上ランク）の各段に対応する役職のindex（仮案：既存のランク進行を役職に対応させる）
-const RANK_ROLE = [0, 1, 2, 3, 4, 4, 5];
+const RANK_ROLE = [0, 1, 2, 2, 3, 4, 5]; // 最下位=新人／平=レギュラー／指名=主任／人気=主任／幹部補佐=幹部補佐／No.2=幹部／No.1=No.1（2026-12-10仮置き）
 
 // コース
 // 初回：初回来店時のみ。3,000 C（TAX込み）。焼酎・割りものが無料でセット（実装：割りもの注文が無料）。滞在時間は60分
@@ -1345,7 +1348,7 @@ champagneLog: [], // シャンパンの記録（{name, day, role, line}）
 qaHistory: [], // 愛那からの質問への回答履歴（{id, day, rank, q, a, before, after}）
 limeInbox: [], // 愛那からの受信専用LIME（{id, day, text}）
 afterHistory: [], // アフター履歴（{day, side, success, rank, motive, params}）
-otherNomTonight: false, promiseBroken: false, styleDay: 0,
+otherNomTonight: false, promiseBroken: false, styleDay: 0, mentalCareDay: 0, hardshipStreak: 0,
 afterDoneDay: 0, firstNominationDay: 0,
 limeRead: 0, limeDay: 0, limeFlags: {},
 decorative: [], // 飾りボトルの購入記録（{id, name, day, price, role}）
@@ -1521,7 +1524,8 @@ return calcBill(S.night.courseId, S.night.ordersSubtotal + addSubtotal);
 function addOrder(name, subtotal, countName) {
 S.night.items.push({ name, subtotal});
 S.night.ordersSubtotal += subtotal;
-if (subtotal >= 50000) applyInner({ yami: -3 }); else if (subtotal > 0) applyInner({ yami: -1 }); // 注文で病み度が下がる
+const relief = subtotal >= 50000? 3: subtotal > 0? 1: 0; // 注文で病み度が下がる（1晩の合計-6まで）
+if (relief > 0) { const used = S.night.orderYamiUsed || 0; const allow = Math.min(relief, Math.max(0, 6 - used)); if (allow > 0) { applyInner({ yami: -allow }); S.night.orderYamiUsed = used + allow; } }
 const key = countName || name;
 S.orderCounts[key] = (S.orderCounts[key] || 0) + 1;
 if (S.night.courseId === "first") { const total = S.night.ordersSubtotal; const tier = total > 30000? 4: total > 10000? 3: total > 5000? 2: total > 0? 1: 0; if (tier > (S.night.firstReactTier || 0)) { S.night.firstReactTier = tier; S.night.pendingFirstReact = tier; } }
@@ -1610,6 +1614,8 @@ if (typeof s.firstNominationDay !== "number") s.firstNominationDay = 0;
 if (typeof s.otherNomTonight !== "boolean") s.otherNomTonight = false;
 if (typeof s.promiseBroken !== "boolean") s.promiseBroken = false;
 if (typeof s.styleDay !== "number") s.styleDay = 0;
+if (typeof s.mentalCareDay !== "number") s.mentalCareDay = 0;
+if (typeof s.hardshipStreak !== "number") s.hardshipStreak = 0;
 if (typeof s.limeRead !== "number") s.limeRead = 0;
 if (typeof s.limeDay !== "number") s.limeDay = 0;
 if (!s.limeFlags) s.limeFlags = {};
@@ -1758,7 +1764,9 @@ ensureCompanyDays();
 // 今日が「一位いけそう」な日か抽選（topDayDay でガード）
 if (S.topDayDay !== S.day) { S.topDayDay = S.day; S.topDay = rankIndex() >= 3 && Math.random() < TOP_CHANCE;
 S.otherNomTonight = rankIndex() >= 1 && Math.random() * 100 < (10 + rankIndex() * 7);
-S.topAchieved = false; S.lateNight = false;}
+S.topAchieved = false; S.lateNight = false;
+const hardshipNow = S.player.money < 5000 && (S.player.mental <= 30 || S.player.stamina <= 30);
+S.hardshipStreak = hardshipNow? (S.hardshipStreak || 0) + 1: 0;}
 saveGame(true);
 let flavor = "";
 if (S.day > 1 && Math.random() < 0.45) flavor = '<div class="evtext">' + pick(DAYS_EVENTS) + "</div>";
@@ -1924,6 +1932,8 @@ if (S.day >= 2 && S.firstVisitDone && !gigActive("mail")) ads.push({ kind: "mail
 
 if (S.firstVisitDone && gigActive("mail") && !gigActive("chat")) ads.push({ kind: "chat", name: "【広告】チャットレディ高収入", prev: "メルレの次はチャトレ！　在宅OKで稼ぎは段違い。今なら登録ボーナス付き。すごい勢いでおすすめしてくる。", color: "#c93c78" });
 if (S.day >= 2 && S.firstVisitDone && !S.papaUnlocked) ads.push({ kind: "papa", name: "【広告】マッチングアプリ", prev: "大人の余裕ある出会い、はじめてみない？", color: "#d94a7a" });
+if ((S.hardshipStreak || 0) >= 3 && !S.papaUnlocked && !S.firstVisitDone) ads.push({ kind: "papa", name: "【広告】マッチングアプリ", prev: "大人の余裕ある出会い、はじめてみない？", color: "#d94a7a" });
+if ((S.hardshipStreak || 0) >= 3 && S.papaUnlocked) ads.push({ kind: "care", name: "【広告】心のケア・カウンセリング", prev: "最近、無理をしていませんか。心の治療のご案内です。", color: "#7a9cc6" });
 return ads;
 }
 
@@ -1960,6 +1970,14 @@ $("papaMailBack").onclick = () => openLime();
 /* 副業・パパ活は、通い始めてからLIMEの広告経由でしか始められない（user指定） */
 function openGigStart(kind) {
 pushNav(() => startDay(), "day");
+if (kind === "care") {
+const back2 = '<div class="btns"><button type="button" id="gigBackBtn">やめておく</button></div>';
+show('<h2 class="phase">心のケア・カウンセリング</h2><div class="evtext">無理が続いているあなたへ。心療内科とカウンセリングの案内。\n治療を受けるとメンタルが70まで回復する（費用 20,000 C）。</div>' +
+'<div class="btns"><button type="button" class="primary" id="careBtn">治療を受ける（20,000 C）</button></div>' + back2);
+$("gigBackBtn").onclick = () => startDay();
+$("careBtn").onclick = () => { const p = S.player; if (p.money < 20000) { dayMsg = "治療費が足りない。"; startDay(); return; } p.money -= 20000; p.mental = Math.max(p.mental, 70); S.hardshipStreak = 0; addMemory("広告から心の治療を受けた。"); saveGame(true); dayMsg = "心の治療を受けた。少し、呼吸が楽になった気がする。"; startDay(); };
+return;
+}
 const back = '<div class="btns"><button type="button" id="gigBackBtn">やめておく</button></div>';
 if (kind === "papa") {
 if (S.papaUnlocked) { show('<h2 class="phase">マッチングアプリ</h2><div class="evtext">パパ活はもう始めている。夜の選択肢から「パパ活する」を選べる。</div>' + back); $("gigBackBtn").onclick = () => startDay(); return; }
@@ -2091,7 +2109,7 @@ break;
 }
 }
 }
-dayMsg = pick(j.texts) + "\n（" + (gain? "即時収入 +" + yen(gain) + "（税金なし）": "収入は給料日のみ") + "／体力 -" + j.gameCost + (j.mentalCost? "／メンタル -" + j.mentalCost: "") + "）" + riskMsg + gigMsg;
+dayMsg = pick(j.texts) + "\n（" + (gain? "即時収入 +" + yen(gain) + "（税金なし）": "収入は給料日のみ") + "／体力 -" + j.gameCost + (j.mentalCost? "／メンタル -" + j.mentalCost: "") + "）" + riskMsg + gigMsg + mentalCareIfNeeded();
 saveGame(true);
 startDay();
 }
@@ -2416,7 +2434,30 @@ toNight();
 - パパは最大8人。顔合わせは1晩に最大5人、1人につき5,000C。低確率（12%）で相手がパパになる。
 - デート：通常 10,000〜20,000C／長くデート 50,000〜100,000C／旅行 50,000〜100,000C（旅行はそのまま夜が終わる）。各パパ1晩1回まで。
 - メンタルが削れる（顔合わせ-6／通常デート-10／長いデート-16／旅行-22）。朝に+8、家で過ごす夜に+10回復。 */
-const PAPA_MAX = 8, PAPA_MEET_MAX = 5, PAPA_MEET_PAY = 5000, PAPA_MEET_CHANCE = 0.12;
+const PAPA_MAX = 8, PAPA_NIGHT_HOURS = 5, PAPA_CATCH_CHANCE = 0.40, MENTAL_CARE_FEE = 30000;
+const PAPA_ROSTER = [
+{ id: "takamine", name: "高峰さん", age: 54, job: "会社経営", gen: 1.5, drain: 1.0, profile: "穏やかで羽振りがいい。話すより聞くのが好きなタイプ。" },
+{ id: "dojima", name: "堂島さん", age: 47, job: "開業医", gen: 1.3, drain: 0.9, profile: "礼儀正しく、時間にきっちりしている。疲れにくい相手。" },
+{ id: "ashiya", name: "芦屋さん", age: 61, job: "元銀行役員", gen: 1.4, drain: 1.1, profile: "昔話が長い。頷いて聞けるかが勝負。" },
+{ id: "kirishima", name: "霧島さん", age: 43, job: "IT社長", gen: 1.2, drain: 1.2, profile: "仕事の愚痴が止まらない。気はいいが消耗する。" },
+{ id: "sanada", name: "真田さん", age: 50, job: "弁護士", gen: 1.1, drain: 1.0, profile: "理屈っぽいが、約束は必ず守る。" },
+{ id: "kujo", name: "九条さん", age: 58, job: "不動産オーナー", gen: 1.6, drain: 1.3, profile: "一番の太客。ただし要求が多く、一番疲れる。" },
+{ id: "sakaki", name: "榊さん", age: 39, job: "広告代理店役員", gen: 1.0, drain: 0.9, profile: "若くてノリがいい。長居はしない。" },
+{ id: "mibu", name: "壬生さん", age: 45, job: "飲食チェーン経営", gen: 0.9, drain: 1.1, profile: "食べ歩きが趣味。下町気質で話しやすい。" }
+];
+function papaRosterEntry(id) { return PAPA_ROSTER.find(x => x.id === id) || null; }
+function mentalCareIfNeeded() {
+const p = S.player;
+if (p.mental > 0 || S.mentalCareDay === S.day) return "";
+S.mentalCareDay = S.day;
+const fee = MENTAL_CARE_FEE;
+const fromMoney = Math.min(p.money, fee);
+p.money -= fromMoney;
+if (fee > fromMoney) p.debtFinance += (fee - fromMoney);
+p.mental = 50;
+addMemory("メンタルが底をついて、心の治療を受けた（治療費 " + yen(fee) + "）。");
+return "\n―― メンタルが限界を超えた。紹介された心療内科で治療を受け、治療費 " + yen(fee) + " がかかった（メンタルは50まで回復）。";
+}
 const PAPA_SURNAMES = ["田中","佐藤","鈴木","高橋","伊藤","渡辺","山本","中村","小林","加藤","吉田","山田","佐々木","山口","松本","井上"];
 const PAPA_MEET_TEXTS = [
 "カフェで30分話した。悪くない人だったけど、今日はここまで。お手当だけ受け取った。",
@@ -2424,9 +2465,9 @@ const PAPA_MEET_TEXTS = [
 "顔合わせの相手は、話の長い人だった。頷き続けて、お手当を受け取った。"
 ];
 const PAPA_DATE_TEXTS = {
-normal: ["高級なレストランで食事をした。話を聞いて、笑って、頷いた。帰り際、封筒が静かに渡された。", "カフェで長く話した。相手は嬉しそうだった。封筒は、今日も黙って渡された。"],
+light: ["高級なレストランで食事をした。話を聞いて、笑って、頷いた。帰り際、封筒が静かに渡された。", "カフェで長く話した。相手は嬉しそうだった。封筒は、今日も黙って渡された。"],
 long: ["食事のあと、夜景の見えるバーまで付き合った。時間は長かったけど、そのぶん封筒は厚かった。", "買い物に付き合って、食事をして、最後まで笑顔でいた。足は疲れたけど、稼ぎは大きかった。"],
-travel: ["一泊の温泉旅行に行ってきた。景色はきれいだったけど、気を遣い続ける二日間だった。帰りの電車で、深く眠った。", "旅行に同行した。写真を撮って、笑って、気を遣って。封筒は、ずっしりと重かった。"]
+overnight: ["一泊の温泉旅行に行ってきた。景色はきれいだったけど、気を遣い続ける二日間だった。帰りの電車で、深く眠った。", "旅行に同行した。写真を撮って、笑って、気を遣って。封筒は、ずっしりと重かった。"]
 };
 const PAPA_MAIL_TEXTS = [
 "今週どこかで食事でもどうかな。顔を見せてくれるだけで嬉しいよ。",
@@ -2439,66 +2480,82 @@ let papaNightState = null;
 const randStep = (min, max, step) => min + Math.floor(Math.random() * (Math.floor((max - min) / step) + 1)) * step;
 
 function papaNightStart() {
-papaNightState = { before: JSON.parse(JSON.stringify(S.host)), meets: 0, dated: {}, earned: 0, mentalStart: S.player.mental };
+papaNightState = { before: JSON.parse(JSON.stringify(S.host)), meets: 0, dated: {}, earned: 0, mentalStart: S.player.mental, hours: PAPA_NIGHT_HOURS, lightCount: 0 };
 papaNightScreen("今夜は店には行かず、パパ活に時間を使う。");
 }
 function papaNightScreen(msg) {
 const p = S.player, ns = papaNightState;
-const names = S.papas.length? S.papas.map(x => x.name + "（" + x.age + "）").join("、"): "（まだいない）";
+const names = S.papas.length? S.papas.map(x => { const r = papaRosterEntry(x.id); return x.name + "（" + x.age + (r? "・" + r.job: "") + "）"; }).join("、"): "（まだいない）";
 const items = [];
-const meetLeft = PAPA_MEET_MAX - ns.meets;
-items.push({ label: "顔合わせする（残り " + meetLeft + " 回）", note: "+5,000 C／メンタル-6／低確率で相手がパパになる（現在 " + S.papas.length + "／" + PAPA_MAX + " 人）",
-disabled: meetLeft <= 0 || p.mental < 6, onClick: papaMeet });
+items.push({ label: "顔合わせする（1時間）", note: "お手当 0／1,000／2,000／5,000 Cのどれか／メンタル-8／相手がパパになることも（現在 " + S.papas.length + "／" + PAPA_MAX + " 人）",
+disabled: ns.hours < 1 || p.mental < 8, onClick: papaMeet });
 S.papas.forEach(x => {
-items.push({ label: x.name + "（" + x.age + "）とデートする", note: ns.dated[x.id]? "今夜はもうデートした": "通常 10,000〜20,000 C／長く 50,000〜100,000 C／旅行 50,000〜100,000 C",
-disabled: !!ns.dated[x.id] || p.mental < 10, onClick: () => papaDateMenu(x) });
+items.push({ label: x.name + "（" + x.age + "）とデートする", note: ns.dated[x.id]? "今夜はもうデートした": "軽め（1時間）／長め（3時間）／泊まり（一晩）",
+disabled: !!ns.dated[x.id] || ns.hours < 1 || p.mental < 12, onClick: () => papaDateMenu(x) });
 });
 items.push({ label: "夜を終える", note: "パパ活を終えて、今日を終える", onClick: () => papaNightFinish("") });
 show('<h2 class="phase">' + S.day + ' 日目・夜 — パパ活</h2>' +
 '<div class="evtext">' + msg + '</div>' +
-'<div class="delta">所持金：' + yen(p.money) + "／メンタル：" + p.mental + "／体力：" + p.stamina + "\nパパ：" + names + "\n今夜の稼ぎ：+" + yen(ns.earned) + '</div>' + btnList(items));
+'<div class="delta">所持金：' + yen(p.money) + "／メンタル：" + p.mental + "／体力：" + p.stamina + "\n残り時間：" + ns.hours + "時間（軽めデートは今夜あと " + Math.max(0, 3 - ns.lightCount) + "人まで梯子できる）\nパパ：" + names + "\n今夜の稼ぎ：+" + yen(ns.earned) + '</div>' + btnList(items));
 wireBtns(items);
 }
 function papaMeet() {
 const p = S.player, ns = papaNightState;
-ns.meets++;
-p.money += PAPA_MEET_PAY; ns.earned += PAPA_MEET_PAY;
-p.mental = clamp(p.mental - 6, 0, 100);
+ns.meets++; ns.hours -= 1;
+p.mental = clamp(p.mental - 8, 0, 100);
 p.stamina = clamp(p.stamina - 3, 0, 100);
+const unmet = PAPA_ROSTER.filter(r => !S.papas.some(x => x.id === r.id));
+const cand = unmet.length? pick(unmet): null;
+const roll = Math.random();
+let pay = roll < 0.20? 0: roll < 0.50? 1000: roll < 0.80? 2000: 5000;
+if (cand && cand.gen >= 1.3 && Math.random() < 0.3) pay = 5000;
+p.money += pay; ns.earned += pay; addIncome(pay);
 let text;
-if (S.papas.length < PAPA_MAX && Math.random() < PAPA_MEET_CHANCE) {
-const papa = { id: "p" + Math.random().toString(36).slice(2, 8), name: pick(PAPA_SURNAMES) + "さん", age: 38 + Math.floor(Math.random() * 25) };
-S.papas.push(papa);
-text = "顔合わせの相手が、気に入ってくれたみたいだ。「また会いたい」と言ってくれた。\n―― " + papa.name + "（" + papa.age + "）がパパになった（" + S.papas.length + "人目）。お手当 +" + yen(PAPA_MEET_PAY) + "。";
-addMemory("パパ活で " + papa.name + "（" + papa.age + "）がパパになった（" + S.papas.length + "人目）。");
+if (cand && S.papas.length < PAPA_MAX && Math.random() < PAPA_CATCH_CHANCE) {
+S.papas.push({ id: cand.id, name: cand.name, age: cand.age });
+text = "顔合わせの相手は " + cand.name + "（" + cand.age + "・" + cand.job + "）。" + cand.profile + "\n意気投合して、「また会いたい」と言ってくれた。\n―― " + cand.name + " がパパになった（" + S.papas.length + "人目）。お手当 +" + yen(pay) + "。";
+addMemory("パパ活で " + cand.name + "（" + cand.age + "・" + cand.job + "）がパパになった（" + S.papas.length + "人目）。");
+} else if (cand) {
+text = "顔合わせの相手は " + cand.name + "（" + cand.age + "・" + cand.job + "）。" + cand.profile + "\n今日はここまで。連絡先は交換しなかった。お手当 +" + yen(pay) + "。";
 } else {
-text = pick(PAPA_MEET_TEXTS) + "\nお手当 +" + yen(PAPA_MEET_PAY) + "。";
+text = pick(PAPA_MEET_TEXTS) + "\nお手当 +" + yen(pay) + "。";
 }
+text += mentalCareIfNeeded();
 saveGame(true);
 papaNightScreen(text);
 }
 function papaDateMenu(papa) {
+const r = papaRosterEntry(papa.id);
+const g = r? r.gen: 1, d = r? r.drain: 1;
+const ns = papaNightState;
 const items = [
-{ label: "普通のデート", note: "10,000〜20,000 C／メンタル-10", onClick: () => papaDate(papa, "normal", 10000, 20000, 500, 10) },
-{ label: "長くデートしたい", note: "50,000〜100,000 C／メンタル-16", onClick: () => papaDate(papa, "long", 50000, 100000, 1000, 16) },
-{ label: "旅行に行く", note: "50,000〜100,000 C／メンタル-22／そのまま夜が終わる", onClick: () => papaDate(papa, "travel", 50000, 100000, 1000, 22) },
+{ label: "軽めのデート（1時間）", note: Math.round(15000 * g / 500) * 500 + "〜" + Math.round(30000 * g / 500) * 500 + " C／メンタル-" + Math.round(12 * d), disabled: ns.hours < 1 || ns.lightCount >= 3, onClick: () => papaDate(papa, "light") },
+{ label: "長めのデート（3時間）", note: Math.round(60000 * g / 1000) * 1000 + "〜" + Math.round(120000 * g / 1000) * 1000 + " C／メンタル-" + Math.round(22 * d), disabled: ns.hours < 3, onClick: () => papaDate(papa, "long") },
+{ label: "泊まり（一晩）", note: Math.round(150000 * g / 5000) * 5000 + "〜" + Math.round(300000 * g / 5000) * 5000 + " C／メンタル-" + Math.round(32 * d) + "／そのまま夜が終わる", onClick: () => papaDate(papa, "overnight") },
 { label: "もどる", note: "", onClick: () => papaNightScreen("誰とどう過ごす？") }
 ];
-show('<h2 class="phase">' + S.day + ' 日目・夜 — ' + papa.name + "（" + papa.age + "）とのデート</h2>" + btnList(items));
+show('<h2 class="phase">' + S.day + ' 日目・夜 — ' + papa.name + "（" + papa.age + "）とのデート</h2>" + (r? '<div class="evtext">' + r.job + "。" + r.profile + "</div>": "") + btnList(items));
 wireBtns(items);
 }
-function papaDate(papa, kind, min, max, step, mentalCost) {
+function papaDate(papa, kind) {
 const p = S.player, ns = papaNightState;
-const pay = randStep(min, max, step);
-p.money += pay; ns.earned += pay;
+const r = papaRosterEntry(papa.id);
+const g = r? r.gen: 1, d = r? r.drain: 1;
+let pay, mentalCost, staminaCost;
+if (kind === "light") { pay = Math.round(randStep(15000, 30000, 500) * g / 500) * 500; mentalCost = Math.round(12 * d); staminaCost = 5; ns.hours -= 1; ns.lightCount++; }
+else if (kind === "long") { pay = Math.round(randStep(60000, 120000, 1000) * g / 1000) * 1000; mentalCost = Math.round(22 * d); staminaCost = 8; ns.hours -= 3; }
+else { pay = Math.round(randStep(150000, 300000, 5000) * g / 5000) * 5000; mentalCost = Math.round(32 * d); staminaCost = 12; ns.hours = 0; }
+p.money += pay; ns.earned += pay; addIncome(pay);
 p.mental = clamp(p.mental - mentalCost, 0, 100);
-p.stamina = clamp(p.stamina - (kind === "travel"? 12: kind === "long"? 8: 5), 0, 100);
+p.stamina = clamp(p.stamina - staminaCost, 0, 100);
 ns.dated[papa.id] = true;
-const text = pick(PAPA_DATE_TEXTS[kind]) + "\nお手当 +" + yen(pay) + "。";
+let text = pick(PAPA_DATE_TEXTS[kind]) + "\nお手当 +" + yen(pay) + "。";
+text += mentalCareIfNeeded();
 saveGame(true);
-if (kind === "travel") { papaNightFinish(text); return; }
+if (kind === "overnight") { papaNightFinish(text); return; }
 papaNightScreen(text);
 }
+
 function papaNightFinish(extraText) {
 const ns = papaNightState; const before = ns.before; const p = S.player;
 S.absentStreak = (S.absentStreak || 0) + 1;
@@ -5590,7 +5647,7 @@ freqLine,
 "ランク：" + rankName(),
 "最後に会ったときの役職：" + (S.lastRankSeen || "（まだ会っていない）"),
 "累計売上：" + yen(h.sales) + "／指名数：" + h.nominations + " 本",
-"うち、あなた以外のお客さんからの売上：" + yen(S.stats.selfSales || 0) + "（愛那はあなたなしだとNo.1まで約320日かかる計算）",
+"うち、あなた以外のお客さんからの売上：" + yen(S.stats.selfSales || 0) + "（愛那はあなたなしだとNo.1まで約590日かかる計算）",
 "自信：" + h.confidence + "／信頼：" + h.trust,
 "",
 "■ 二人の関係",
