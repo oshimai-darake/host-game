@@ -5582,7 +5582,7 @@ function openAinaLime() {
 pushNav(() => openLime(), "lime");
 const msgs = S.limeInbox || [];
 let rows = msgs.length? "": '<div class="evtext">まだメッセージはない。</div>';
-msgs.slice(-50).forEach(m => { rows += '<div class="evtext" style="text-align:left">【' + m.day + '日目】' + m.text + '</div>'; });
+msgs.slice(-50).reverse().forEach(m => { rows += '<div class="evtext" style="text-align:left">【' + m.day + '日目】' + m.text + '</div>'; });
 S.limeRead = msgs.length; saveGame(true);
 show('<h2 class="phase">LIME — ' + HOST.name + '（日常）</h2>' + rows + '<div class="btns"><button type="button" id="ainaLimeBack">もどる</button></div>');
 $("ainaLimeBack").onclick = () => openLime();
