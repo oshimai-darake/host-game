@@ -5386,7 +5386,7 @@ ordersSubtotal: n.ordersSubtotal, total: bill, sceneLine: n.sceneLine || ""});
 const topMsg = afterSupportFx(n.ordersSubtotal, salesGain);
 const rankMsg = rankUpMsg(beforeRank);
 const before = nightBefore || JSON.parse(JSON.stringify(h));
-S.night = null;
+// S.night は結果画面（resultPhase）で消す。ここで消すとアフター判定・締め日勝負・来店フラグが働かない
 saveGame(true);
 show('<h2 class="phase">' + S.day + ' 日目・夜 — 会計</h2>' +
 '<div class="evtext">会計は ' + yen(bill) + " だった（ツケ払いはできないので、その場で払った）。\n" + HOST.name + "：「今日もありがとう。……気をつけて帰れよ」" + topMsg + rankMsg + "</div>" +
@@ -5504,6 +5504,7 @@ if (d) list.push(d.image);
 return list.slice(0, BOTTLE_DISPLAY_MAX);
 }
 function renderBottles() {
+refreshStill(); // ボトルが無い夜でもスチルは必ず現在の状態に合わせる（前の画面のスチルが残る事故防止）
 const layer = $("bottleLayer");
 if (!layer) return;
 const list = bottleDisplayList();
@@ -5514,7 +5515,6 @@ $("bottlesL").innerHTML = L.map(f => '<img src="' + imgUrl(f) + '" alt="">').joi
 $("bottlesR").innerHTML = R.map(f => '<img src="' + imgUrl(f) + '" alt="">').join("");
 layer.classList.toggle("onNovel", $("novel").style.display === "block"); // ノベル中はテキストボックスの上に逃がす
 layer.style.display = "flex";
-refreshStill();
 }
 
 /* ---------- アフター（発生・成立確率。仕様書 aina-after-spec.md 準拠） ---------- */
@@ -5644,7 +5644,7 @@ else { record("player", false, null); playLines([{ name: "愛那", text: afterRe
 
 /* ---------- 結果 ---------- */
 function resultPhase(hostBefore) {
-stillForce = null;
+stillForce = null; const _se = $("stillEl"); if (_se) _se.style.display = "none";
 const p = S.player, h = S.host;
 const d = {
 sales: h.sales - hostBefore.sales,
