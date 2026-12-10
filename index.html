@@ -533,7 +533,9 @@ return Math.round(base * (0.5 + Math.random()) / 100) * 100;
 }
 function coreSelfSales() {
 const beforeRank = rankIndex();
-const gain = rollSelfSales();
+let gain = rollSelfSales();
+let otherNom = false;
+if (S.otherNomTonight && rankIndex() >= 1) { otherNom = true; S.host.nominations += 1; gain += Math.round((30000 + Math.random() * 90000) / 100) * 100; }
 S.host.sales += gain;
 S.stats.selfSales = (S.stats.selfSales || 0) + gain;
 const ranked = rankIndex() > beforeRank;
@@ -541,15 +543,43 @@ if (ranked) {
 applyInner(INNER_RULES.rankUp);
 addMemory(HOST.name + "が、あなたがいない夜に「" + rankName() + "」にランクアップした。");
 }
-return { gain: gain, ranked: ranked, rankName: rankName() };
+return { gain: gain, ranked: ranked, rankName: rankName(), otherNom: otherNom };
 }
 function applySelfSales() {
 const r = coreSelfSales();
-let line = r.gain > 0
+let line = r.otherNom
+? "その夜、" + HOST.name + "は他のお客さんに指名され、シャンパンまで入ったらしい（売上 " + yen(r.gain) + "）。彼の機嫌は悪くなさそうだった。"
+: r.gain > 0
 ? "その夜、" + HOST.name + "はあなた以外のお客さんから " + yen(r.gain) + " の売上を立てた。"
 : "その夜、" + HOST.name + "には他のお客さんは付かなかった。";
 if (r.ranked) line += "\n―― ランクアップ！　" + HOST.name + " は「" + r.rankName + "」になった！";
 return line;
+}
+
+/* ---------- 不在の夜の病み度（約束・他の姫の指名で変動） ---------- */
+function promiseIntervalDays() {
+if (!S.visitStyle) return 0;
+if (S.visitStyle.indexOf("毎週") === 0) return 7;
+if (S.visitStyle.indexOf("月に2回") === 0) return 15;
+if (S.visitStyle.indexOf("月1") >= 0) return 30;
+return 0;
+}
+function promiseBrokenTonight() {
+if (!S.visitStyle) return false;
+if (S.visitStyle.indexOf("呼んでくれた時") === 0) return !!hostContactFor();
+const iv = promiseIntervalDays();
+if (!iv) return false;
+const days = (S.visitDays || []).filter(d => d <= S.day);
+const base = days.length? days[days.length - 1]: (S.styleDay || S.day);
+return (S.day - base) > iv;
+}
+function applyAbsentNight() {
+if (!S.otherNomTonight) applyInner({ yami: INNER_RULES.absent.yami + ((S.absentStreak || 0) >= 2 ? INNER_RULES.absentStreakExtra : 0) });
+if (promiseBrokenTonight()) {
+applyInner({ yami: 8 }); // 約束を守れないとガッと病む
+S.host.trust = clamp(S.host.trust - 2, 0, 100);
+if (!S.promiseBroken) { S.promiseBroken = true; addMemory("約束した通い方を守れなかった。愛那の様子がおかしい。"); }
+}
 }
 
 /* ---------- 日数スキップ（次の来店日まで飛ばす、2026-12-09 user要望） ----------
@@ -641,7 +671,7 @@ skipDaytimeAction(actionId, tot);
 if (p.debtFinance > 0) { const it = Math.floor(p.debtFinance * FINANCE_INTEREST); p.debtFinance += it; tot.interest += it; }
 if (S.day % PAYDAY_INTERVAL === 0) { const sal = effSalary(); p.money += sal; tot.payday += sal; }
 S.absentStreak = (S.absentStreak || 0) + 1;
-applyInner({ yami: INNER_RULES.absent.yami + (S.absentStreak >= 2 ? INNER_RULES.absentStreakExtra : 0) });
+applyAbsentNight();
 if (S.topDay) { applyInner({ yami: 2 }); tot.notes.push("売上No.1が見えていた日を逃した（" + S.day + "日目）"); }
 p.stamina = clamp(p.stamina + SKIP_NIGHT_STAMINA, 0, 100);
 const r = coreSelfSales();
@@ -825,11 +855,11 @@ pamper: { affection: 4, dependence: 5 }, // 甘やかす：好感度・依存度
 strict: { confidence: 3, dependence: -4, dominance: -2 }, // 厳しくする：自信が上がり、依存は下がって自立寄りに。支配欲も下がる
 equal: { trust: 2, affection: 2 } // 対等に接する：信頼・好感度が安定して上がる
 },
-visit: { affection: 2, dependence: 2 }, // 店に行った日の変動
+visit: { affection: 2, dependence: 2, yami: -3 }, // 店に行った日の変動（来店で病み度が下がる）
 bigSupport: 30000, // 「高額応援」とみなす金額
 bigSupportInner: { affection: 3, dependence: 4 }, // 高額応援の日の変動
-absent: { yami: 3 }, // 店に行かなかった日の変動
-absentStreakExtra: 2, // 行かない日が続いた時の病み度の追加分
+absent: { yami: 2 }, // 店に行かなかった日の変動
+absentStreakExtra: 1, // 行かない日が続いた時の病み度の追加分（連続時は合計+3）
 rankUp: { dominance: 5 }, // ランクアップ時の支配欲の上昇
 bookingHost: { dependence: 5, affection: 4 }, // ブッキングで彼を優先した時
 bookingPrivate: { trust: -3, yami: 4 }, // ブッキングで私生活を優先した時（彼のチャンスを逃す）
@@ -1315,6 +1345,7 @@ champagneLog: [], // シャンパンの記録（{name, day, role, line}）
 qaHistory: [], // 愛那からの質問への回答履歴（{id, day, rank, q, a, before, after}）
 limeInbox: [], // 愛那からの受信専用LIME（{id, day, text}）
 afterHistory: [], // アフター履歴（{day, side, success, rank, motive, params}）
+otherNomTonight: false, promiseBroken: false, styleDay: 0,
 afterDoneDay: 0, firstNominationDay: 0,
 limeRead: 0, limeDay: 0, limeFlags: {},
 decorative: [], // 飾りボトルの購入記録（{id, name, day, price, role}）
@@ -1490,6 +1521,7 @@ return calcBill(S.night.courseId, S.night.ordersSubtotal + addSubtotal);
 function addOrder(name, subtotal, countName) {
 S.night.items.push({ name, subtotal});
 S.night.ordersSubtotal += subtotal;
+if (subtotal >= 50000) applyInner({ yami: -3 }); else if (subtotal > 0) applyInner({ yami: -1 }); // 注文で病み度が下がる
 const key = countName || name;
 S.orderCounts[key] = (S.orderCounts[key] || 0) + 1;
 if (S.night.courseId === "first") { const total = S.night.ordersSubtotal; const tier = total > 30000? 4: total > 10000? 3: total > 5000? 2: total > 0? 1: 0; if (tier > (S.night.firstReactTier || 0)) { S.night.firstReactTier = tier; S.night.pendingFirstReact = tier; } }
@@ -1575,6 +1607,9 @@ if (!Array.isArray(s.limeInbox)) s.limeInbox = [];
 if (!Array.isArray(s.afterHistory)) s.afterHistory = [];
 if (typeof s.afterDoneDay !== "number") s.afterDoneDay = 0;
 if (typeof s.firstNominationDay !== "number") s.firstNominationDay = 0;
+if (typeof s.otherNomTonight !== "boolean") s.otherNomTonight = false;
+if (typeof s.promiseBroken !== "boolean") s.promiseBroken = false;
+if (typeof s.styleDay !== "number") s.styleDay = 0;
 if (typeof s.limeRead !== "number") s.limeRead = 0;
 if (typeof s.limeDay !== "number") s.limeDay = 0;
 if (!s.limeFlags) s.limeFlags = {};
@@ -1721,7 +1756,9 @@ if (S.goalsPending && !S.goalsChosen) { S.goalsPending = false; saveGame(true); 
 ensureFriendDays();
 ensureCompanyDays();
 // 今日が「一位いけそう」な日か抽選（topDayDay でガード）
-if (S.topDayDay !== S.day) { S.topDayDay = S.day; S.topDay = rankIndex() >= 3 && Math.random() < TOP_CHANCE; S.topAchieved = false; S.lateNight = false;}
+if (S.topDayDay !== S.day) { S.topDayDay = S.day; S.topDay = rankIndex() >= 3 && Math.random() < TOP_CHANCE;
+S.otherNomTonight = rankIndex() >= 1 && Math.random() * 100 < (10 + rankIndex() * 7);
+S.topAchieved = false; S.lateNight = false;}
 saveGame(true);
 let flavor = "";
 if (S.day > 1 && Math.random() < 0.45) flavor = '<div class="evtext">' + pick(DAYS_EVENTS) + "</div>";
@@ -2465,7 +2502,7 @@ papaNightScreen(text);
 function papaNightFinish(extraText) {
 const ns = papaNightState; const before = ns.before; const p = S.player;
 S.absentStreak = (S.absentStreak || 0) + 1;
-applyInner({ yami: INNER_RULES.absent.yami + (S.absentStreak >= 2 ? INNER_RULES.absentStreakExtra : 0) });
+applyAbsentNight();
 let text = extraText || "パパ活の夜が終わった。";
 if (S.topDay) { text += "\n" + HOST_CONTACT.top.missText; applyInner({ yami: 2 }); addMemory("一位が見えていた日だったのに、店に行かなかった。"); }
 if (S.nightSceneId) { text += "\n" + hostMissText(); applyInner({ trust: -2, yami: 3 }); S.nightSceneId = null; S.nightBoost = 1; }
@@ -2506,7 +2543,7 @@ p.stamina = clamp(p.stamina + SKIP_NIGHT_STAMINA, 0, 100); // 所持金は減ら
 if (typeof p.mental === "number") p.mental = clamp(p.mental + 10, 0, 100); // 家で過ごすとメンタルも少し回復
 S.absentStreak = (S.absentStreak || 0) + 1;
 // 行かない日が続くと、彼の病み度が上がっていく
-applyInner({ yami: INNER_RULES.absent.yami + (S.absentStreak >= 2 ? INNER_RULES.absentStreakExtra : 0) });
+applyAbsentNight();
 let text = ev.text;
 if (S.topDay) { text += "\n" + HOST_CONTACT.top.missText; applyInner({ yami: 2 }); addMemory("一位が見えていた日だったのに、店に行かなかった。"); }
 if (S.nightSceneId) { text += "\n" + hostMissText(); applyInner({ trust: -2, yami: 3 }); S.nightSceneId = null; S.nightBoost = 1; }
@@ -2536,7 +2573,7 @@ showNovelChoices([
 { label: "呼んでくれた時は必ず行く", response: [{ name: "愛那", text: "……！　俺が呼んだら、来てくれるの？　……分かった。ここぞって時だけ、呼ぶ" }], effects: { affection: 2, trust: 2 } },
 { label: "特別な日だけ", response: [{ name: "愛那", text: "特別な日、か。……じゃあ俺、その日を増やせるように頑張る" }], effects: { trust: 1 } }
 ], o => {
-S.visitStyle = o.label;
+S.visitStyle = o.label; S.styleDay = S.day; S.promiseBroken = false;
 if (o.effects) applyInner(o.effects);
 addMemory("2回目の来店で、愛那と通い方を決めた：「" + o.label + "」");
 S.goalsPending = true;
@@ -4636,7 +4673,7 @@ const beforeRank = rankIndex();
 const nightBefore = JSON.parse(JSON.stringify(h));
 p.stamina = clamp(p.stamina - VISIT_STAMINA, 0, 100);
 h.nominations += 1; if (h.nominations === 1 && !S.firstNominationDay) S.firstNominationDay = S.day;
-S.stats.visits++; (S.visitDays = S.visitDays || []).push(S.day); if (hostContactFor()) S.callHonored = (S.callHonored || 0) + 1;
+S.stats.visits++; (S.visitDays = S.visitDays || []).push(S.day); S.promiseBroken = false; if (hostContactFor()) S.callHonored = (S.callHonored || 0) + 1;
 S.lastRankSeen = rankName();
 S.absentStreak = 0; // 来たので「行かない日」の連続はリセット
 applyInner(INNER_RULES.visit); // 通うこと自体が好感度・依存度を上げる
