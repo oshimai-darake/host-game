@@ -585,6 +585,10 @@ const days = (S.visitDays || []).filter(d => d <= S.day);
 const base = days.length? days[days.length - 1]: (S.styleDay || S.day);
 return (S.day - base) > iv;
 }
+function rollOtherNomTonight() {
+// 他の姫の指名がある夜か抽選する（平ホスト以上、ランクが上がるほど確率アップ）
+S.otherNomTonight = rankIndex() >= 1 && Math.random() * 100 < (10 + rankIndex() * 7);
+}
 function applyAbsentNight() {
 if (!S.otherNomTonight) applyInner({ yami: INNER_RULES.absent.yami + ((S.absentStreak || 0) >= 2 ? INNER_RULES.absentStreakExtra : 0) });
 if (promiseBrokenTonight()) {
@@ -683,6 +687,7 @@ skipDaytimeAction(actionId, tot);
 if (p.debtFinance > 0) { const it = Math.floor(p.debtFinance * FINANCE_INTEREST); p.debtFinance += it; tot.interest += it; }
 if (S.day % PAYDAY_INTERVAL === 0) { const sal = effSalary(); p.money += sal; tot.payday += sal; }
 S.absentStreak = (S.absentStreak || 0) + 1;
+if (k >= 1) rollOtherNomTonight(); // 初日は昼に抽選済みの結果を使い、2日目以降はその日のランクで毎晩抽選。病み度と売上は同じ結果を見る
 applyAbsentNight();
 if (S.topDay) { applyInner({ yami: 2 }); tot.notes.push("売上No.1が見えていた日を逃した（" + S.day + "日目）"); }
 p.stamina = clamp(p.stamina + SKIP_NIGHT_STAMINA, 0, 100);
@@ -1772,7 +1777,7 @@ ensureFriendDays();
 ensureCompanyDays();
 // 今日が「一位いけそう」な日か抽選（topDayDay でガード）
 if (S.topDayDay !== S.day) { S.topDayDay = S.day; S.topDay = rankIndex() >= 3 && Math.random() < TOP_CHANCE;
-S.otherNomTonight = rankIndex() >= 1 && Math.random() * 100 < (10 + rankIndex() * 7);
+rollOtherNomTonight();
 S.topAchieved = false; S.lateNight = false;
 const hardshipNow = S.player.money < 5000 && (S.player.mental <= 30 || S.player.stamina <= 30);
 S.hardshipStreak = hardshipNow? (S.hardshipStreak || 0) + 1: 0;}
