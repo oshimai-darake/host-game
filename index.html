@@ -1880,7 +1880,7 @@ const j = job();
 if (S.day >= 2 && S.firstVisitDone && !gigActive("mail")) ads.push({ kind: "mail", name: "【広告】メールレディ募集", prev: "在宅・スマホだけ・顔出しなし。昼職の合間の副業に♪", color: "#e08a3c" });
 
 if (S.firstVisitDone && gigActive("mail") && !gigActive("chat")) ads.push({ kind: "chat", name: "【広告】チャットレディ高収入", prev: "メルレの次はチャトレ！　在宅OKで稼ぎは段違い。今なら登録ボーナス付き。すごい勢いでおすすめしてくる。", color: "#c93c78" });
-if (S.day >= 2 && S.firstVisitDone && !S.papaUnlocked) ads.push({ kind: "papa", name: "【広告】マッチングアプリ", prev: "大人の出会い、はじめてみない？　パパ活デビュー応援キャンペーン中。", color: "#d94a7a" });
+if (S.day >= 2 && S.firstVisitDone && !S.papaUnlocked) ads.push({ kind: "papa", name: "【広告】マッチングアプリ", prev: "大人の余裕ある出会い、はじめてみない？", color: "#d94a7a" });
 return ads;
 }
 
