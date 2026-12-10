@@ -4696,7 +4696,7 @@ const el = $("stillEl"); if (!el) return;
 if (stillForce && STILLS[stillForce]) { el.src = STILLS[stillForce]; el.style.display = "block"; return; }
 if (!S || !S.night) { el.style.display = "none"; return; }
 if (S.night.courseId === "first") { el.src = FIRST_STILL; }
-else if (S.night.champagneTonight) { el.src = STILLS.celeb; }
+else if (S.night.towerTonight) { el.src = STILLS.celeb; }
 else if (S.host.trust >= 60) { el.src = STILLS.bare; }
 else if (S.host.affection >= 50) { el.src = STILLS.smile; }
 else { el.src = STILLS.normal; }
@@ -5124,6 +5124,9 @@ note: c.brand + "｜小計 " + yen(c.price) + "／TAX込み " + yen(taxIncl(c.pr
 disabled: over,
 onClick: () => doChampagne(c, beforeRank, nightBefore)};
 });
+const TOWER_PRICE = 1000000;
+const towerOver = projectedBill(TOWER_PRICE) > S.player.money;
+items.unshift({ label: "シャンパンタワーを立てる", note: "店内中央にそびえるタワー｜小計 " + yen(TOWER_PRICE) + "／TAX込み " + yen(taxIncl(TOWER_PRICE)) + (towerOver? "（お金が足りない）": ""), disabled: towerOver, onClick: () => doTower(beforeRank, nightBefore)});
 items.push({ label: "やっぱりやめる", note: "注文画面に戻る", onClick: () => orderPhase(beforeRank, nightBefore)});
 show('<h2 class="phase">' + S.day + ' 日目・夜 — シャンパンを選ぶ</h2>' +
 '<p class="sub">シャンパンはすべてTAX別です。価格は小計とTAX込みの両方を表示しています。ボトルをタップすると注文します。</p>' +
@@ -5143,7 +5146,6 @@ if (Math.random() < 0.5) applyInner({ affection: 1});
 if (Math.random() < 0.35) applyInner({ dependence: 1});
 const reaction = champagneReaction(c);
 S.night.pendingChampagneLine = reaction;
-S.night.champagneTonight = true;
 S.stats.champagnes++;
 S.champagneLog.push({ name: c.name, day: S.day, role: roleName(), line: reaction});
 if (!S.firstChampagne) S.firstChampagne = { name: c.name, day: S.day, role: roleName()};
@@ -5151,6 +5153,27 @@ addMemory("シャンパン「" + c.name + "」を入れた。");
 saveGame(true);
 show('<h2 class="phase">' + S.day + ' 日目・夜 — シャンパンコール</h2>' +
 '<div class="evtext callFx">' + CHAMPAGNE_CALL + "\n" + HOST.name + "：" + c.line + "</div>" + billHtml() +
+'<div class="btns"><button type="button" class="primary" id="backOrder">注文を続ける／会計へ</button></div>');
+$("backOrder").onclick = () => orderPhase(beforeRank, nightBefore);
+}
+
+function doTower(beforeRank, nightBefore) {
+const p = S.player, h = S.host;
+const TOWER_PRICE = 1000000;
+if (projectedBill(TOWER_PRICE) > p.money) { champagnePhase(beforeRank, nightBefore); return; }
+addOrder("シャンパンタワー", TOWER_PRICE);
+h.confidence = clamp(h.confidence + 6, 0, 100);
+if (Math.random() < 0.5) applyInner({ affection: 1 });
+if (Math.random() < 0.35) applyInner({ dependence: 1 });
+const reaction = champagneReaction({ price: TOWER_PRICE });
+S.night.pendingChampagneLine = reaction;
+S.night.towerTonight = true;
+S.stats.champagnes++;
+S.champagneLog.push({ name: "シャンパンタワー", day: S.day, role: roleName(), line: reaction });
+addMemory("シャンパンタワーを立てた。");
+saveGame(true);
+show('<h2 class="phase">' + S.day + ' 日目・夜 — シャンパンタワー</h2>' +
+'<div class="evtext callFx">' + CHAMPAGNE_CALL + "\n" + HOST.name + "：" + reaction + "</div>" + billHtml() +
 '<div class="btns"><button type="button" class="primary" id="backOrder">注文を続ける／会計へ</button></div>');
 $("backOrder").onclick = () => orderPhase(beforeRank, nightBefore);
 }
