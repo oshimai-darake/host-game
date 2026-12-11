@@ -62,6 +62,7 @@ p.sub{font-size:12px;opacity:.8;margin-bottom:12px;line-height:1.7}
 .btns button small{display:block;font-size:11px;opacity:.75;margin-top:2px}
 .btns button:disabled{opacity:.38;cursor:default}
 .btns button.primary{border-color:#ffd98a;background:rgba(80,60,20,.85);text-align:center;font-weight:bold}
+.btns button.keepBtn{border-color:#7de8ff;background:rgba(10,60,80,.9);color:#eafcff;box-shadow:0 0 10px rgba(80,200,255,.35)}
 .delta{font-size:14px;line-height:2;background:rgba(255,255,255,.06);border-radius:10px;padding:12px 14px;margin-bottom:14px;white-space:pre-wrap}
 .delta.up{color:#9fe8b1}.delta.down{color:#ff9db1}
 /* 内面パラメータのバー */
@@ -2139,7 +2140,7 @@ function updateBackBtn() { const b = $("backBtn"); if (b) b.style.display = navS
 function goBack() { const e = navStack.pop(); updateBackBtn(); if (e) e.fn(); }
 function btnList(items, offset) {
 return '<div class="btns">' + items.map((b, i) =>
-'<button type="button" data-i="' + ((offset || 0) + i) + '"' + (b.disabled? " disabled": "") + ">" +
+'<button type="button" data-i="' + ((offset || 0) + i) + '"' + (b.cls? ' class="' + b.cls + '"': "") + (b.disabled? " disabled": "") + ">" +
 (b.img? '<img class="btnImg" src="' + b.img + '" alt="">': "") + '<span class="bTitle">' + b.label + "</span>" + (b.note? "<small>" + b.note + "</small>": "") + "</button>").join("") + "</div>";
 }
 function wireBtns(items) {
@@ -5426,7 +5427,31 @@ intro = { name: "", text: DOUHAN.text};
 addMemory("同伴で店に入った。同伴先の飲食代は彼が自腹を切った（同伴料・飲食代とも支払いなし）。");
 }
 saveGame(true);
+if (courseId === "first" && !S.firstWarimono) { chooseFirstWarimono(beforeRank, nightBefore, intro); return; }
+if (courseId === "free" && !S.freeWarimonoSceneDone) {
+S.freeWarimonoSceneDone = true; saveGame(true);
+const w = S.firstWarimono || "割りもの";
+playLines([
+{ name: "愛那", text: "「これが初回の時に飲んでた一番安い焼酎……で、割り物がこっち。あの日、{{user}}は" + w + "飲んでたよね」" },
+{ name: "愛那", text: "「催促じゃないんだけど、これなら置いておいて割りもの使って何度か飲めるし……その、{{user}}の名札がついた、キープボトルを、……」" },
+{ name: "愛那", text: "「今の忘れて」" }
+], () => startNightScene(beforeRank, nightBefore, intro));
+$("novel").style.display = "block";
+return;
+}
 startNightScene(beforeRank, nightBefore, intro);
+}
+function chooseFirstWarimono(beforeRank, nightBefore, intro) {
+const items = WARIMONO.map(w => ({ label: w.name, note: "初回セットで無料", onClick: () => {
+S.firstWarimono = w.name;
+addOrder(w.name + "（初回セット）", 0, w.name);
+addMemory("初回来店で、割りものに「" + w.name + "」を選んだ。");
+saveGame(true);
+startNightScene(beforeRank, nightBefore, intro);
+}}));
+show('<h2 class="phase">' + S.day + ' 日目・夜 — 割りものを選ぶ</h2>' +
+'<p class="sub">初回コースは焼酎と割りものがセット。割りものは無料です。何で割る？</p>' + btnList(items));
+wireBtns(items);
 }
 
 const STILLS = {
@@ -5888,10 +5913,6 @@ onClick: () => setDrinkPhase(beforeRank, nightBefore)},
 onClick: () => shochuPhase(beforeRank, nightBefore)}
 ];
 const keep = S.keepBottles.find(b => b.remaining > 0);
-if (keep &&!n.keepUsed) {
-items.push({ label: "キープボトル「" + keep.name + "」を使う", note: "残量 " + keep.remaining + "%／1回の来店で" + KEEP_CONSUME_PER_VISIT + "%使う（仮案）／追加料金なし",
-onClick: () => useKeepBottle(keep, beforeRank, nightBefore)});
-}
 SUPPORT_ACTIONS.filter(a => a.id!== "none").forEach(a => {
 const over = projectedBill(a.cost) > p.money;
 items.push({ label: a.label, note: "小計 " + yen(a.cost) + (over? "（お金が足りない）": ""),
@@ -5901,6 +5922,7 @@ onClick: () => orderSupportItem(a, beforeRank, nightBefore)});
 items.push({ label: "会計する", note: "今夜の会計総額 " + yen(currentBill()) + " を払って店を出る（ツケ払いはできません）",
 onClick: () => doCheckout(beforeRank, nightBefore)});
 if (talkMode) items.unshift({ label: "店内に戻る", note: "愛那との会話に戻る（注文したものは今夜の会計に残ります）", onClick: () => backToTalk() });
+if (keep && !n.keepUsed) items.splice(talkMode? 1: 0, 0, { label: "キープボトル「" + keep.name + "」を使う", cls: "keepBtn", note: "残量 " + keep.remaining + "%／1回の来店で" + KEEP_CONSUME_PER_VISIT + "%使う／割りものは別途購入", onClick: () => useKeepBottle(keep, beforeRank, nightBefore) });
 show('<h2 class="phase">' + S.day + ' 日目・夜 — 注文（' + courseLabel(n.courseId) + '）</h2>' +
 '<p class="sub">注文は何度でも追加できます。最後に「会計する」でまとめて払います。TAXは50%です。</p>' +
 (S.nightBoost > 1? '<p class="sub">今夜は特別な夜：彼の売上が ×' + S.nightBoost + " になります。</p>": "") +
@@ -5980,14 +6002,27 @@ $("backOrder").onclick = () => orderPhase(beforeRank, nightBefore);
 }
 function useKeepBottle(b, beforeRank, nightBefore) {
 if (S.night.keepUsed || b.remaining <= 0) { orderPhase(beforeRank, nightBefore); return;}
-b.remaining = Math.max(0, b.remaining - KEEP_CONSUME_PER_VISIT); // 消費量は仮案（KEEP_CONSUME_PER_VISIT）
+// キープボトルを使う時は割りものを購入する（2026-12-11 user指示）
+const free = S.night.courseId === "first";
+const items = WARIMONO.map(w => {
+const over = !free && projectedBill(w.price) > S.player.money;
+return { label: w.name, note: free? "初回セットで無料": "小計 " + yen(w.price) + "／TAX込み " + yen(taxIncl(w.price)) + (over? "（お金が足りない）": ""), disabled: over,
+onClick: () => {
+addOrder(w.name + (free? "（初回セット）": ""), free? 0: w.price, w.name);
+b.remaining = Math.max(0, b.remaining - KEEP_CONSUME_PER_VISIT);
 S.night.keepUsed = true;
-addMemory("キープボトル「" + b.name + "」を使った（残量 " + b.remaining + "%）。");
+addMemory("キープボトル「" + b.name + "」を" + w.name + "で割って飲んだ（残量 " + b.remaining + "%）。");
 saveGame(true);
 show('<h2 class="phase">' + S.day + ' 日目・夜 — キープボトル</h2>' +
-'<div class="evtext">キープしていた「' + b.name + "」が出てきた。名札には「" + b.tag + "」と書かれている。残量は " + b.remaining + "% になった。</div>" + billHtml() +
+'<div class="evtext">キープしていた「' + b.name + "」が出てきた。名札には「" + b.tag + "」と書かれている。" + w.name + "で割って、残量は " + b.remaining + "% になった。</div>" + billHtml() +
 '<div class="btns"><button type="button" class="primary" id="backOrder">注文を続ける／会計へ</button></div>');
 $("backOrder").onclick = () => orderPhase(beforeRank, nightBefore);
+}};
+});
+items.push({ label: "やめる", note: "注文画面に戻る", onClick: () => orderPhase(beforeRank, nightBefore) });
+show('<h2 class="phase">' + S.day + ' 日目・夜 — キープボトル「' + b.name + '」</h2>' +
+'<p class="sub">割りものを選んでください（' + (free? "初回セットで無料": "有料") + '）。</p>' + billHtml() + btnList(items));
+wireBtns(items);
 }
 
 // 応援後の共通処理：高額応援の内面変動、売上の伸びに連動する支配欲、一位達成の判定、ブースト消費
