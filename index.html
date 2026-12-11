@@ -167,8 +167,8 @@ p.sub{font-size:12px;opacity:.8;margin-bottom:12px;line-height:1.7}
 #actionPieNum{background:rgba(5,10,26,.85);width:32px;height:32px;border-radius:50%;color:#ffe9a8;font-size:15px;font-weight:bold;display:flex;align-items:center;justify-content:center}
 #actionPieTxt{color:#ffe9a8;font-size:12px;line-height:1.5}
 #actionPieTxt .note{color:#bcd2ee;font-size:11px}
-#novelBtns{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:6;gap:8px}
-#novelBtns button.blink{animation:btnBlink 1s ease-in-out infinite}@keyframes btnBlink{0%,100%{filter:brightness(1)}50%{filter:brightness(1.7);box-shadow:0 0 14px rgba(255,217,138,.95)}}#novelBtns button{font-family:"KiwiMaru","DotGothic16",sans-serif;font-size:13px;font-weight:bold;color:#fff;background:rgba(20,16,44,.78);border:1px solid rgba(255,150,210,.65);border-radius:999px;padding:7px 16px;cursor:pointer;box-shadow:0 0 10px rgba(255,110,190,.35)}
+#novelBtns{position:absolute;top:50%;right:10px;transform:translateY(-50%);z-index:6;flex-direction:column;gap:12px}
+#novelBtns button.blink{animation:btnBlink 1s ease-in-out infinite}@keyframes btnBlink{0%,100%{filter:brightness(1)}50%{filter:brightness(1.7);box-shadow:0 0 14px rgba(255,217,138,.95)}}#novelBtns button{font-family:"KiwiMaru","DotGothic16",sans-serif;font-size:13px;font-weight:bold;color:#fff;background:rgba(20,16,44,.78);border:1px solid rgba(255,150,210,.65);border-radius:50%;width:56px;height:56px;padding:0;cursor:pointer;box-shadow:0 0 10px rgba(255,110,190,.35);display:flex;align-items:center;justify-content:center}
 #choices button{padding:15px;font-size:15px;border:1px solid #ffd98a;background:rgba(20,14,35,.94);color:#fff;border-radius:10px;cursor:pointer;line-height:1.5}
 /* 料金メニュー（ページ式） */
 .pageNav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
@@ -298,7 +298,7 @@ input[type="time"]{font-size:17px;padding:10px 12px;border-radius:8px;border:1px
 <div id="choices"></div>
 <div id="nightInfo" style="display:none"></div>
 <div id="actionPieWrap"><div id="actionPie"><span id="actionPieNum">5</span></div><div id="actionPieTxt">あと<span id="actionPieRemain">5</span>回行動できる<div class="note">注文は行動に入りません</div></div></div>
-<div id="novelStatBar" style="display:none"></div> <div id="novelBtns" style="display:none"><button type="button" id="orderBtn">注文</button><button type="button" id="askBtn">質問する</button><button type="button" id="billBtn">お会計</button></div>
+<div id="novelStatBar" style="display:none"></div> <div id="novelBtns" style="display:none"><button type="button" id="orderBtn">注文</button><button type="button" id="askBtn">質問</button><button type="button" id="billBtn">会計</button></div>
 <div id="textbox"><div id="name"></div><div id="text"></div><div id="next">▼ タップで進む</div></div>
 </div>
 
