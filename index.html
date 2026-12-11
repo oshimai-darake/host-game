@@ -1307,6 +1307,54 @@ response: [ { name: "愛那", text: "「……ありがとう。何も聞かな�
 { label: "「今日は早く帰って休みな」", axis: "strict", effects: { confidence: 1, trust: 3},
 response: [ { name: "愛那", text: "「客に言われる台詞じゃないよな、それ。……でも、嬉しい」"}]}
 ]}},
+{ id: "normal3", when: "normal", lines: [
+{ name: "", text: "席に着くなり、彼はグラスを両手で持って、少しだけ身を乗り出した。" },
+{ name: "愛那", text: "「今日さ、先輩に『笑顔、良くなった』って言われたんだ。……{{user}}のおかげかも」" }
+],
+choice: { options: [
+{ label: "「私のおかげだね」", axis: "pamper", effects: { confidence: 3, affection: 2},
+response: [ { name: "愛那", text: "「うん。……否定しない。ほんとにそう思う」"}]},
+{ label: "「愛那の努力だよ」", axis: "equal", effects: { confidence: 5, trust: 2},
+response: [ { name: "愛那", text: "「……そう言われると、もっと頑張れる気がする」"}]},
+{ label: "「じゃあ今日も笑って」", axis: "strict", effects: { confidence: 2, trust: 2},
+response: [ { name: "愛那", text: "「はい。……どう？　練習の成果、出てる？」"}]}
+]}},
+{ id: "normal4", when: "normal", lines: [
+{ name: "", text: "店内は少し混んでいて、彼は忙しそうに、それでも丁寧にグラスを置いた。" },
+{ name: "愛那", text: "「ごめん、今日バタバタしてて。……{{user}}の席が一番落ち着く」" }
+],
+choice: { options: [
+{ label: "「ゆっくりでいいよ」", axis: "pamper", effects: { affection: 3, dependence: 2},
+response: [ { name: "愛那", text: "「ありがとう。……ほんと、助かる」"}]},
+{ label: "「忙しいのはいいこと」", axis: "equal", effects: { confidence: 4, trust: 2},
+response: [ { name: "愛那", text: "「そうだよな。暇な日より、ずっといい」"}]},
+{ label: "「落ち着く場所、増やしな」", axis: "strict", effects: { confidence: 3, dependence: -2},
+response: [ { name: "愛那", text: "「……うん。でも、今はここがいい」"}]}
+]}},
+{ id: "normal5", when: "normal", lines: [
+{ name: "", text: "彼は少し眠そうに目を擦って、慌てて姿勢を正した。" },
+{ name: "愛那", text: "「あ、ごめん。昼間、資格の勉強してて。……眠い顔、見せちゃった」" }
+],
+choice: { options: [
+{ label: "「頑張ってるね」", axis: "pamper", effects: { confidence: 4, affection: 2},
+response: [ { name: "愛那", text: "「……うん。学びは、生涯の財産だから」"}]},
+{ label: "「何の勉強？」", axis: "equal", effects: { trust: 4},
+response: [ { name: "愛那", text: "「建築関係。……いつか、ちゃんとした人生に繋げたくて」"}]},
+{ label: "「睡眠も大事だよ」", axis: "strict", effects: { trust: 3, confidence: 1},
+response: [ { name: "愛那", text: "「……はい。今日は早く寝る、たぶん」"}]}
+]}},
+{ id: "normal6", when: "normal", lines: [
+{ name: "", text: "彼はメニューを開いて、少しだけ迷うような顔をした。" },
+{ name: "愛那", text: "「{{user}}って、いつも同じもの頼むよね。……俺、そういうの覚えるの得意なんだ」" }
+],
+choice: { options: [
+{ label: "「覚えててくれて嬉しい」", axis: "pamper", effects: { affection: 3, trust: 2},
+response: [ { name: "愛那", text: "「えへへ。……そういうの、大事にしたい」"}]},
+{ label: "「今日は違うのにしようかな」", axis: "equal", effects: { trust: 3, confidence: 2},
+response: [ { name: "愛那", text: "「お、冒険だね。じゃあ一緒に選ぼう」"}]},
+{ label: "「他の客のも覚えてるの？」", axis: "strict", effects: { dominance: 2, trust: 1},
+response: [ { name: "愛那", text: "「……{{user}}のだけ、ちゃんと覚えてる。ほんとだよ」"}]}
+]}},
 { id: "down", when: "down", lines: [
 { name: "", text: "彼はグラスを両手で包んで、しばらく黙っていた。"},
 { name: "愛那", text: "「……俺さ、辞めようかなって思ったことがある。最近、よく思う」"},
