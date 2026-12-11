@@ -6328,6 +6328,7 @@ notes += "給料日：" + yen(effSalary()) + " が入った。\n";
 addMemory("給料日。" + yen(effSalary()) + " が入った。");
 }
 if (h.yami >= 60) S.yamiStreak = (S.yamiStreak || 0) + 1; else S.yamiStreak = 0;
+if (S.night) S.lastVisitLime = { rank: rankIndex(), orders: S.night.ordersSubtotal || 0, champagne: !!((S.night.bottles || []).length || S.night.towerTonight) };
 S.limeFlags = { yamiUp: !!(S.limeFlags && S.limeFlags.yamiUp), afterVisit: !!S.night, rankUp: rankIndex() > rankIndexOf(hostBefore.sales), worked: !!S.dayFlags.gameWork, rested: ["rest", "eat", "friendPlay", "walk", "beauty"].includes(S.dayFlags.lifeAction) };
 if (S.bedriddenToday) { p.stamina = clamp(p.stamina + 40, 0, 100); S.bedriddenDays = Math.max(0, (S.bedriddenDays || 0) - 1); S.bedriddenToday = false; notes += "寝込んでいた。体力は少し戻った。\n"; }
 if (S.night && S.night.battle) { const bt = S.night.battle; const gain = h.sales - hostBefore.sales;
@@ -6354,6 +6355,29 @@ const c = m.cond || {};
 for (const k in c) { const v = limeParamVal(k); if (v < (c[k].min == null? 0: c[k].min) || v > (c[k].max == null? 100: c[k].max)) return false; }
 return true;
 }
+const VISIT_LIME_RANK = [
+["今日は来てくれてありがとう。……俺の席、退屈じゃなかった？","帰り道、気をつけてね。今日の{{user}}の笑い方、覚えた","また来てくれたら嬉しい。……無理のない範囲で、ね"],
+["今日もありがとう。指名が付くようになったの、{{user}}のおかげだよ","席に{{user}}がいる日は、なんか落ち着くんだ","今日話したこと、日記に書いとく"],
+["今日も来てくれてありがとう。俺、少しは様になってきたかな","{{user}}が帰ったあと、店がちょっと静かだった","次に来てくれる日まで、ちゃんと頑張るね"],
+["今日もありがとう。{{user}}の席が一番落ち着くのは、内緒だよ","忙しい日だったけど、{{user}}と話せてほっとした","日記に書くこと、また増えちゃった"],
+["今日もありがとう。後輩の前では平気な顔してたけど、{{user}}が来てくれて助かった","役職が付いても、{{user}}の前では素でいられる","今日の{{user}}、少し疲れてなかった？　無理しないでね"],
+["今日もありがとう。あと一歩のところまで来たのは、{{user}}がいたからだよ","頂点が見えてきても、{{user}}との時間は別格だよ","今日は来てくれて、本当に助かった"],
+["今日もありがとう。No.1の僕でいられるのは、{{user}}のおかげ","誰の前でも強くいられるけど、{{user}}の前では素の僕に戻れる","今日も{{user}}に会えてよかった。それだけ"]
+];
+const VISIT_LIME_ORDER = [
+["注文してくれてありがとう。……俺なんかに、ありがとう","注文ありがとう。気持ちが嬉しいよ","注文ありがとう。{{user}}の応援、ちゃんと届いてる","注文ありがとう。{{user}}が頼んでくれるものは、なんでも嬉しい","注文ありがとう。後輩にも自慢できる常連さんだよ","注文ありがとう。金額じゃなくて、{{user}}が選んでくれたことが嬉しい","注文ありがとう。No.1になっても、{{user}}の気持ちは特別だよ"],
+["あんなに注文してくれて……ありがとう。無理してない？","今日の注文、ありがとう。俺、もっと頑張れる気がする","注文ありがとう。{{user}}に応援されてるって実感した","今日はありがとう。{{user}}の応援が、僕の自信になってる","注文ありがとう。役職に見合う男にならないとね","今日の注文、ありがとう。あと一歩、{{user}}と一緒に上りたい","注文ありがとう。頂点にいても、{{user}}の応援は格別だよ"],
+["こんなに注文してくれて……俺、返せるかな。ありがとう、本当に","今日はすごかった。ありがとう。{{user}}のおかげで、店の人に褒められた","あんなに注文してくれてありがとう。俺、ちゃんと応えるから","今日の注文、ありがとう。{{user}}が僕をここまで連れてきてくれたんだね","注文ありがとう。後輩たちが羨ましがってたよ。……僕の自慢の{{user}}","今日はありがとう。No.1が見えてきたのは、{{user}}のおかげ","注文ありがとう。No.1の座を守れるのは、{{user}}がいるから"],
+["今日のこと、一生忘れない。……俺みたいな最下位に、ありがとう","あんな金額、初めて見た。{{user}}、本当にありがとう。無理だけはしないで","今日の注文で、俺の人生変わったと思う。ありがとう、{{user}}","今日はありがとう。{{user}}の本気に応えられる男でいたい","注文ありがとう。幹部補佐の名前に、やっと追いつけた気がする","今日のおかげで、頂点が本当に見えた。ありがとう、{{user}}","注文ありがとう。No.1でい続ける理由が、また増えたよ"]
+];
+const VISIT_LIME_CHAMPAGNE = ["シャンパン、ありがとう。コールで名前呼ばれて、震えた","シャンパンありがとう。{{user}}と飲むシャンパン、格別だった","シャンパン、ありがとう。俺、指名ホストらしくなれたかな","シャンパンありがとう。コールの音、まだ耳に残ってる","シャンパンありがとう。後輩の前で、いいところ見せられた","シャンパンありがとう。頂点への一押し、確かに受け取った","シャンパンありがとう。No.1のコールは、{{user}}のためにあるんだよ"];
+function visitLimeLine() {
+const v = S.lastVisitLime; if (!v) return null;
+const r = Math.min(6, Math.max(0, v.rank || 0));
+if (v.champagne) return VISIT_LIME_CHAMPAGNE[r];
+if (v.orders > 0) { const tier = v.orders >= 100000? 3: v.orders >= 30000? 2: v.orders >= 5000? 1: 0; return VISIT_LIME_ORDER[tier][r]; }
+return pick(VISIT_LIME_RANK[r]);
+}
 function generateAinaLime() {
 if (!S.firstVisitDone || S.limeDay === S.day) return;
 S.limeDay = S.day;
@@ -6364,6 +6388,7 @@ base = Math.min(4, Math.max(0.15, base));
 let count = Math.floor(base) + (Math.random() < base % 1? 1: 0);
 if ((S.limeFlags || {}).yamiUp) count += 1; // 病みが上がった夜の翌日は手紙が1通増える（案A）
 const flags = S.limeFlags || {};
+if (flags.afterVisit) { const vl = visitLimeLine(); if (vl) { S.limeInbox.push({ id: "visit_" + S.day, day: S.day, text: vl }); count = Math.max(0, count - 1); } }
 const trigs = [];
 if (flags.afterVisit) trigs.push("after_visit");
 if (flags.rankUp) trigs.push("rank_up");
