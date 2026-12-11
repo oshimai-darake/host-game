@@ -493,7 +493,7 @@ texts: [
 ];
 /* ---------- 副業（昼職と両立できる。職場バレのリスクつき） ---------- */
 const SIDE_GIGS = [
-{ id: "mail", name: "メールレディ", gain: 6000, cost: 5, risk: 2,
+{ id: "mail", name: "メールレディ", gain: 6000, cost: 5, risk: 0.5,
 desc: "在宅・スマホだけ・顔出しなし。昼職の合間にできる、一番やさしい副業。",
 texts: [
 "スマホでメールを返し続けた。顔も声も出さずに、今日の稼ぎが積み上がる。",
@@ -507,6 +507,27 @@ texts: [
 ]},
 ];
 function gigActive(id) { return Array.isArray(S.sideGigs) && S.sideGigs.includes(id); }
+function gigGain(g) {
+const r = Math.random();
+if (g.id === "mail") { // 100〜5,000C、高額は低確率
+if (r < 0.70) return randStep(100, 1000, 100);
+if (r < 0.95) return randStep(1100, 3000, 100);
+return randStep(3100, 5000, 100);
+}
+// チャットレディ：2,000〜20,000C、高額はごく低確率
+if (r < 0.70) return randStep(2000, 6000, 100);
+if (r < 0.95) return randStep(6100, 12000, 100);
+if (r < 0.995) return randStep(12100, 18000, 100);
+return randStep(18100, 20000, 100);
+}
+function gigExposureRoll(activeGigs) {
+// 副業ごとに判定。メルレはほぼバレず、稼ぎすぎの上乗せも受けない
+for (const g of activeGigs) {
+if (g.id === "mail") { if (exposureRoll(g.risk, false)) return true; }
+else if (exposureRoll(g.risk)) return true;
+}
+return false;
+}
 function setGig(id, on) {
 if (!Array.isArray(S.sideGigs)) S.sideGigs = [];
 S.sideGigs = on ? Array.from(new Set(S.sideGigs.concat(id))) : S.sideGigs.filter(x => x !== id);
@@ -654,11 +675,10 @@ S.stats.workCount++;
 if (j.route === "night" && Math.random() * 100 < (j.risk || 0)) p.stamina = clamp(p.stamina - 10, 0, 100);
 const activeGigs = SIDE_GIGS.filter(g => gigActive(g.id));
 let skipGsum = 0;
-activeGigs.forEach(g => { p.money += g.gain; tot.money += g.gain; skipGsum += g.gain; p.mental = clamp(p.mental - g.cost, 0, 100); });
+activeGigs.forEach(g => { const gg = gigGain(g); p.money += gg; tot.money += gg; skipGsum += gg; p.mental = clamp(p.mental - g.cost, 0, 100); });
 if (activeGigs.length) {
 recordBurst(skipGsum);
-const skipBaseRisk = 100 - activeGigs.reduce((a, g) => a * (100 - g.risk) / 100, 100);
-if (exposureRoll(skipBaseRisk)) { triggerExposure(); tot.notes.push("副業とパパ活のことが職場にバレた（" + S.day + "日目）"); }
+if (gigExposureRoll(activeGigs)) { triggerExposure("gig"); tot.notes.push("副業のことが職場にバレた（" + S.day + "日目）"); }
 }
 } else if (id === "rest") {
 p.stamina = clamp(p.stamina + 40, 0, 100);
@@ -1916,19 +1936,23 @@ function burstChance() {
 const over = burstTotal() - BURST_LIMIT;
 return over > 0? Math.min(60, Math.ceil(over / 10000) * 3): 0; // 超過10,000ごとに+3%、上限60%
 }
-function triggerExposure() {
+function triggerExposure(source) {
 const p = S.player;
 SIDE_GIGS.forEach(g => { setGig(g.id, false); if (!S.gigBan) S.gigBan = {}; S.gigBan[g.id] = S.day + 7; });
 p.raisePoints = 0;
-S.papas = [];
 S.burstLog = []; S.burstWarned = false;
 S.exposureSafeUntil = S.day + 14; // バレた後14日は再バレなし
+if (source === "gig") {
+addMemory("副業のことが職場にバレた。昇給の話は白紙に戻った。");
+return "―― 職場に、噂が回っていた。副業のことがバレた。昇給の話は白紙に戻り、副業もしばらくできない。しばらく大人しくするしかない。";
+}
+S.papas = [];
 addMemory("副業とパパ活のことが職場にバレた。昇給の話は白紙に戻り、パパたちとの連絡も途絶えた。");
 return "―― 職場に、噂が回っていた。副業とパパ活のことが、全部バレた。昇給の話は白紙に戻り、パパたちからの連絡も途絶えた。しばらく大人しくするしかない。";
 }
-function exposureRoll(baseChance) {
+function exposureRoll(baseChance, useBurst) {
 if (S.exposureSafeUntil && S.day <= S.exposureSafeUntil) return false;
-return Math.random() * 100 < baseChance + burstChance();
+return Math.random() * 100 < baseChance + (useBurst === false? 0: burstChance());
 }
 const DISCOVERY_STANCES = {
 quit: { label: "やめてほしがっている", delta: { dominance: 4, yami: 3, affection: -1 },
@@ -2142,7 +2166,7 @@ const g = SIDE_GIGS.find(x => x.id === kind);
 if (!g) { startDay(); return; }
 if (gigActive(kind)) { show('<h2 class="phase">' + g.name + '</h2><div class="evtext">この副業はもう始めている。昼のお仕事に収入が上乗せされる。</div>' + back); $("gigBackBtn").onclick = () => startDay(); return; }
 if (gigBanned(g)) { show('<h2 class="phase">' + g.name + '</h2><div class="evtext">前に職場にバレてしまったので、しばらくは始められない。</div>' + back); $("gigBackBtn").onclick = () => startDay(); return; }
-show('<h2 class="phase">' + g.name + '（広告）</h2><div class="evtext">' + g.desc + '\nお仕事1回につき +' + yen(g.gain) + "／体力-" + g.cost + "。昼のお仕事に収入が上乗せされる。\n※職場にバレるリスクがある。</div>" +
+show('<h2 class="phase">' + g.name + '（広告）</h2><div class="evtext">' + g.desc + '\nお仕事1回につき +' + (g.id === "mail"? "100〜5,000 C（高額は低確率）": "2,000〜20,000 C（高額はごく低確率）") + "／メンタル-" + g.cost + "。昼のお仕事に収入が上乗せされる。\n※" + (g.id === "mail"? "職場にバレるリスクはほぼない。": "職場にバレるリスクがある。") + "</div>" +
 '<div class="btns"><button type="button" class="primary" id="gigStartBtn">はじめる</button><button type="button" id="gigBackBtn">やめておく</button></div>');
 $("gigStartBtn").onclick = () => { setGig(kind, true); addMemory("LIMEの広告から、副業「" + g.name + "」をはじめた。"); saveGame(true); dayMsg = "副業「" + g.name + "」をはじめた。昼のお仕事に収入が上乗せされる。……職場にだけは、バレないように。"; startDay(); };
 $("gigBackBtn").onclick = () => startDay();
@@ -2246,11 +2270,10 @@ let gigMsg = "";
 const activeGigs = SIDE_GIGS.filter(g => gigActive(g.id));
 if (activeGigs.length) {
 let gsum = 0;
-activeGigs.forEach(g => { p.money += g.gain; addIncome(g.gain); gsum += g.gain; p.mental = clamp(p.mental - g.cost, 0, 100); });
+activeGigs.forEach(g => { const gg = gigGain(g); p.money += gg; addIncome(gg); gsum += gg; p.mental = clamp(p.mental - g.cost, 0, 100); });
 gigMsg = "\n（副業分 +" + yen(gsum) + "／副業でメンタル -" + activeGigs.reduce((a, g) => a + g.cost, 0) + "）";
 gigMsg += recordBurst(gsum);
-const gigBaseRisk = 100 - activeGigs.reduce((a, g) => a * (100 - g.risk) / 100, 100);
-if (exposureRoll(gigBaseRisk)) gigMsg += "\n" + triggerExposure();
+if (gigExposureRoll(activeGigs)) gigMsg += "\n" + triggerExposure("gig");
 }
 dayMsg = pick(j.texts) + "\n（" + (gain? "即時収入 +" + yen(gain) + "（税金なし）": "収入は給料日のみ") + "／体力 -" + j.gameCost + (j.mentalCost? "／メンタル -" + j.mentalCost: "") + "）" + riskMsg + gigMsg + mentalCareIfNeeded();
 saveGame(true);
