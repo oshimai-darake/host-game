@@ -649,17 +649,12 @@ if (j.mentalCost) p.mental = clamp(p.mental - j.mentalCost, 0, 100);
 S.stats.workCount++;
 if (j.route === "night" && Math.random() * 100 < (j.risk || 0)) p.stamina = clamp(p.stamina - 10, 0, 100);
 const activeGigs = SIDE_GIGS.filter(g => gigActive(g.id));
-activeGigs.forEach(g => { p.money += g.gain; tot.money += g.gain; p.mental = clamp(p.mental - g.cost, 0, 100); });
-for (const g of activeGigs) {
-if (Math.random() * 100 < g.risk) {
-setGig(g.id, false);
-if (!S.gigBan) S.gigBan = {};
-S.gigBan[g.id] = S.day + 7;
-p.raisePoints = 0;
-tot.notes.push("副業の「" + g.name + "」が職場にバレた（" + S.day + "日目）");
-addMemory("副業の「" + g.name + "」が職場にバレた。");
-break;
-}
+let skipGsum = 0;
+activeGigs.forEach(g => { p.money += g.gain; tot.money += g.gain; skipGsum += g.gain; p.mental = clamp(p.mental - g.cost, 0, 100); });
+if (activeGigs.length) {
+recordBurst(skipGsum);
+const skipBaseRisk = 100 - activeGigs.reduce((a, g) => a * (100 - g.risk) / 100, 100);
+if (exposureRoll(skipBaseRisk)) { triggerExposure(); tot.notes.push("副業とパパ活のことが職場にバレた（" + S.day + "日目）"); }
 }
 } else if (id === "rest") {
 p.stamina = clamp(p.stamina + 30, 0, 100);
@@ -1600,6 +1595,7 @@ if (h.dominance >= 60) parts.push("{{user}}を自分だけのものにしたい�
 else if (h.dominance >= 30) parts.push("売れるにつれて、{{user}}への独占欲のようなものが芽生え始めている");
 if (h.affection >= 60) parts.push("{{user}}への好意は、客への営業の域を超えつつある");
 else if (h.affection >= 30) parts.push("{{user}}のことを特別な客として意識している");
+if (S.discovered && S.discoveryStance && DISCOVERY_STANCES[S.discoveryStance]) parts.push("{{user}}が夜の仕事をしていることを知っていて、その態度は「" + DISCOVERY_STANCES[S.discoveryStance].label + "」");
 if (!parts.length) parts.push("まだ内面に大きな変化は見られない");
 return parts.join("。") + "。";
 }
@@ -1680,6 +1676,8 @@ s.jobVer = 2;
 }
 if (!Array.isArray(s.sideGigs)) s.sideGigs = [];
 if (!s.gigBan || typeof s.gigBan !== "object") s.gigBan = {};
+if (!Array.isArray(s.burstLog)) s.burstLog = [];
+if (typeof s.faintCount !== "number") s.faintCount = 0;
 if (typeof s.cheat !== "boolean") s.cheat = false; // 旧セーブ互換：チートモードの有無を補完する
 if (typeof s.roleAnnounced!== "number") s.roleAnnounced = roleIndex(); // 旧セーブでは現在の役職を告知済み扱いにし、誤った料金改定告知を出さない
 return true;}} catch (e) {}
@@ -1755,7 +1753,7 @@ return rows.length? rows.join("\n"): "変動なし";
 let dayMsg = "";
 function startDay() { clearNav();
 checkEndings();
-if (S.player.stamina <= 0 && !(S.bedriddenDays > 0) && !S.bedriddenToday) { S.bedriddenDays = 2; addMemory("体力が尽きて、寝込んでしまった。"); }
+if (S.player.stamina <= 0 && !(S.bedriddenDays > 0) && !S.bedriddenToday) { S.bedriddenDays = 2; S.faintCount = (S.faintCount || 0) + 1; addMemory("体力が尽きて、寝込んでしまった。"); }
 S.bedriddenToday = (S.bedriddenDays || 0) > 0;
 if (S.bedriddenToday) { const bmsg = "―― 体力が尽きて寝込んでいる（あと " + S.bedriddenDays + " 日）。今日は仕事もホストクラブも行けない。"; dayMsg = dayMsg ? dayMsg + "\n" + bmsg : bmsg; }
 generateAinaLime();
@@ -1835,7 +1833,7 @@ let h = '<div class="phone' + slideCls + '"><span class="phBtn bL1"></span><span
 h += appIcon("idle", APP_ICONS.clock, "放置分", "linear-gradient(145deg,#4a90d9,#2b5ea7)", { off: S.dayFlags.idle, dot: !S.dayFlags.idle && pend.amount > 0 });
 h += appIcon("gwork", APP_ICONS.bag, "お仕事", "linear-gradient(145deg,#d9904a,#a75e2b)", { off: S.dayFlags.gameWork, dot: !S.dayFlags.gameWork });
 h += appIcon("lime", APP_ICONS.lime, "LIME", "#06C755", { off: S.day <= 1, dot: limeN > 0 });
-h += appIcon("hunt", APP_ICONS.exit, "転職", "linear-gradient(145deg,#3fbf72,#23824c)", {});
+h += appIcon("hunt", APP_ICONS.exit, "転職", "linear-gradient(145deg,#3fbf72,#23824c)", { dot: checkNightUnlock() && !S.nightJobsRevealed && !S.nightUnlockSeen });
 h += appIcon("study", APP_ICONS.book, "勉強", "linear-gradient(145deg,#e0a83c,#b57f1f)", {});
 h += appIcon("save", APP_ICONS.dishx, "食費を削る", "linear-gradient(145deg,#d94a5e,#a72b3c)", {});
 h += appIcon("bfriend", APP_ICONS.phone, "友達に借りる", "linear-gradient(145deg,#4ab5d9,#2b7ea7)", {});
@@ -1861,12 +1859,99 @@ $("app_rest").onclick = () => doDayAction(byId("rest"));
 
 /* ---------- 転職（一発で決まる） ---------- */
 /* 店で使うお金が収入を上回り始めたら、転職画面の最下層に「もっと稼ぐ」が出る（user指定） */
+/* ---------- 職バレ（メルレ・チャトレ・パパ活。短期間に稼ぎすぎると目立つ） ---------- */
+const BURST_WINDOW = 7, BURST_LIMIT = 180000; // 直近7日間の副業＋パパ活収入がこれを超えると危険ゾーン
+function burstTotal() {
+if (!Array.isArray(S.burstLog)) S.burstLog = [];
+S.burstLog = S.burstLog.filter(e => e.day > S.day - BURST_WINDOW);
+return S.burstLog.reduce((a, e) => a + e.amt, 0);
+}
+function recordBurst(amt) {
+if (!(amt > 0)) return "";
+if (!Array.isArray(S.burstLog)) S.burstLog = [];
+S.burstLog.push({ day: S.day, amt: amt });
+const total = burstTotal();
+if (total > BURST_LIMIT && !S.burstWarned && !(S.exposureSafeUntil && S.day <= S.exposureSafeUntil)) {
+S.burstWarned = true;
+return "\n（最近、羽振りがいいねって職場で言われた。……少し、目立ちすぎているかもしれない）";
+}
+if (total <= BURST_LIMIT) S.burstWarned = false;
+return "";
+}
+function burstChance() {
+const over = burstTotal() - BURST_LIMIT;
+return over > 0? Math.min(60, Math.ceil(over / 10000) * 3): 0; // 超過10,000ごとに+3%、上限60%
+}
+function triggerExposure() {
+const p = S.player;
+SIDE_GIGS.forEach(g => { setGig(g.id, false); if (!S.gigBan) S.gigBan = {}; S.gigBan[g.id] = S.day + 7; });
+p.raisePoints = 0;
+S.papas = [];
+S.burstLog = []; S.burstWarned = false;
+S.exposureSafeUntil = S.day + 14; // バレた後14日は再バレなし
+addMemory("副業とパパ活のことが職場にバレた。昇給の話は白紙に戻り、パパたちとの連絡も途絶えた。");
+return "―― 職場に、噂が回っていた。副業とパパ活のことが、全部バレた。昇給の話は白紙に戻り、パパたちからの連絡も途絶えた。しばらく大人しくするしかない。";
+}
+function exposureRoll(baseChance) {
+if (S.exposureSafeUntil && S.day <= S.exposureSafeUntil) return false;
+return Math.random() * 100 < baseChance + burstChance();
+}
+const DISCOVERY_STANCES = {
+quit: { label: "やめてほしがっている", delta: { dominance: 4, yami: 3, affection: -1 },
+lineNew: "「……やめてほしい。お願いだから、もうしないで。俺、そんなにしてもらっても返せないよ」",
+lineAfter: "「やめて。……今すぐやめて。{{user}}の夜は、僕のものだよ」",
+talk: "「……ねえ、あの仕事、まだ続けてるの？　……そっか」", visit: { yami: 1 } },
+silent: { label: "表立って否定はしない", delta: { trust: -2, yami: 2 },
+lineNew: "「……そっか。……うん、俺が口出すことじゃないよね。……無理だけ、しないで」",
+lineAfter: "「……へえ。そうなんだ。……僕は、何も言わないよ」",
+talk: "「……今日は、疲れてない？」", visit: {} },
+grateful: { label: "ありがたがっている", delta: { affection: 3, dependence: 2, yami: -2 },
+lineNew: "「……俺のために、そこまで……？　ありがとう。……本当に、ありがとう」",
+lineAfter: "「{{user}}がそこまでしてくれてるの、知らなかった。……ありがとう。忘れないよ」",
+talk: "「{{user}}のおかげで、ここまで来れたんだよ。……ありがとう」", visit: { affection: 1 } },
+support: { label: "応援している", delta: { confidence: 3, trust: 3, affection: 2, yami: -3 },
+lineNew: "「……そっか。じゃあ、俺ももっと頑張る。{{user}}に負けてられない」",
+lineAfter: "「応援するよ。{{user}}が決めたことなら。……僕も、負けないように頑張る」",
+talk: "「お互い、頑張ろうね。{{user}}も、無理しすぎないで」", visit: { confidence: 1 } }
+};
+function discoveryStance() {
+// バレ後の態度をパラメータとランクから決める：やめてほしい／否定しない／ありがたがる／応援する
+const h = S.host, r = rankIndex();
+const scores = {
+quit: (h.dominance || 0) + (h.dependence || 0) * 0.6 + (h.yami || 0) * 0.4,
+grateful: (h.affection || 0) * 0.9 + (h.trust || 0) * 0.3 + (r <= 2? 20: 0),
+support: (h.confidence || 0) * 0.7 + (h.trust || 0) * 0.9,
+silent: 30 + (r >= 3? 15: 0) + ((h.affection || 0) < 30? 10: 0) + ((h.trust || 0) < 30? 10: 0)
+};
+let best = "silent";
+for (const k in scores) if (scores[k] > scores[best]) best = k;
+return best;
+}
+function nightDiscoveryEffect() {
+// 夜職バレの愛那への影響：ランク（時代）で基本値が変わり、態度（スタンス）で追加補正と台詞が決まる
+const r = rankIndex();
+const after = r >= 3;
+let d = r <= 2? { affection: 3, dependence: 4, yami: 8, dominance: 2 }
+: r <= 5? { affection: 2, dependence: 6, yami: 6, dominance: 6 }
+: { affection: 1, dependence: 4, yami: 4, dominance: 8 };
+const stance = discoveryStance();
+const st = DISCOVERY_STANCES[stance];
+for (const k in st.delta) d[k] = (d[k] || 0) + st.delta[k];
+return { delta: d, line: after? st.lineAfter: st.lineNew, after: after, stance: stance };
+}
+function checkNightUnlock() {
+// 夜職の解禁条件（追加）：昇給ポイントが一度上がってから0に戻った／倒れた累計2回。一度解禁したら固定
+if (S.player.raisePoints > 0) S.raiseEverUp = true;
+if (!S.nightUnlocked && ((S.raiseEverUp && S.player.raisePoints === 0) || (S.faintCount || 0) >= 2)) S.nightUnlocked = true;
+return !!S.nightUnlocked;
+}
 function earnMoreVisible() {
+checkNightUnlock();
 const spent = (S.stats && S.stats.clubSpent) || 0;
 const inc = (S.stats && typeof S.stats.income === "number") ? S.stats.income : ((S.stats && S.stats.idleEarned) || 0);
-return spent >= 50000 && spent > inc;
+return !!S.nightUnlocked || (spent >= 50000 && spent > inc);
 }
-function openJobList() { pushNav(() => startDay(), "day");
+function openJobList() { S.nightUnlockSeen = true; pushNav(() => startDay(), "day");
 const cur = S.player.jobIndex;
 const mk = (j, i) => {
 const isCur = i === cur;
@@ -2113,17 +2198,9 @@ if (activeGigs.length) {
 let gsum = 0;
 activeGigs.forEach(g => { p.money += g.gain; addIncome(g.gain); gsum += g.gain; p.mental = clamp(p.mental - g.cost, 0, 100); });
 gigMsg = "\n（副業分 +" + yen(gsum) + "／副業でメンタル -" + activeGigs.reduce((a, g) => a + g.cost, 0) + "）";
-for (const g of activeGigs) {
-if (Math.random() * 100 < g.risk) {
-setGig(g.id, false);
-if (!S.gigBan) S.gigBan = {};
-S.gigBan[g.id] = S.day + 7;
-p.raisePoints = 0;
-addMemory("副業の「" + g.name + "」が職場にバレた。");
-gigMsg += "\n―― 大変なことが起きた。副業の「" + g.name + "」が職場にバレた。噂はあっという間に広がり、昇給の話は白紙に戻った。しばらく大人しくするしかない。";
-break;
-}
-}
+gigMsg += recordBurst(gsum);
+const gigBaseRisk = 100 - activeGigs.reduce((a, g) => a * (100 - g.risk) / 100, 100);
+if (exposureRoll(gigBaseRisk)) gigMsg += "\n" + triggerExposure();
 }
 dayMsg = pick(j.texts) + "\n（" + (gain? "即時収入 +" + yen(gain) + "（税金なし）": "収入は給料日のみ") + "／体力 -" + j.gameCost + (j.mentalCost? "／メンタル -" + j.mentalCost: "") + "）" + riskMsg + gigMsg + mentalCareIfNeeded();
 saveGame(true);
@@ -2540,7 +2617,7 @@ const cand = unmet.length? pick(unmet): null;
 const roll = Math.random();
 let pay = roll < 0.20? 0: roll < 0.50? 1000: roll < 0.80? 2000: 5000;
 if (cand && cand.gen >= 1.3 && Math.random() < 0.3) pay = 5000;
-p.money += pay; ns.earned += pay; addIncome(pay);
+p.money += pay; ns.earned += pay; addIncome(pay); ns.burstWarn = (ns.burstWarn || "") + recordBurst(pay);
 let text;
 if (cand && S.papas.length < PAPA_MAX && Math.random() < PAPA_CATCH_CHANCE) {
 S.papas.push({ id: cand.id, name: cand.name, age: cand.age });
@@ -2575,8 +2652,8 @@ const g = r? r.gen: 1, d = r? r.drain: 1;
 let pay, mentalCost, staminaCost;
 if (kind === "light") { pay = Math.round(randStep(15000, 30000, 500) * g / 500) * 500; mentalCost = Math.round(12 * d); staminaCost = 5; ns.hours -= 1; ns.lightCount++; }
 else if (kind === "long") { pay = Math.round(randStep(60000, 120000, 1000) * g / 1000) * 1000; mentalCost = Math.round(22 * d); staminaCost = 8; ns.hours -= 3; }
-else { pay = Math.round(randStep(150000, 300000, 5000) * g / 5000) * 5000; mentalCost = Math.round(32 * d); staminaCost = 12; ns.hours = 0; }
-p.money += pay; ns.earned += pay; addIncome(pay);
+else { pay = Math.round(randStep(150000, 300000, 5000) * g / 5000) * 5000; mentalCost = Math.round(32 * d); staminaCost = 12; ns.hours = 0; ns.overnight = true; }
+p.money += pay; ns.earned += pay; addIncome(pay); ns.burstWarn = (ns.burstWarn || "") + recordBurst(pay);
 p.mental = clamp(p.mental - mentalCost, 0, 100);
 p.stamina = clamp(p.stamina - staminaCost, 0, 100);
 ns.dated[papa.id] = true;
@@ -2595,7 +2672,8 @@ let text = extraText || "パパ活の夜が終わった。";
 if (S.topDay) { text += "\n" + HOST_CONTACT.top.missText; applyInner({ yami: 2 }); addMemory("一位が見えていた日だったのに、店に行かなかった。"); }
 if (S.nightSceneId) { text += "\n" + hostMissText(); applyInner({ trust: -2, yami: 3 }); S.nightSceneId = null; S.nightBoost = 1; }
 text += "\n" + applySelfSales();
-addIncome(ns.earned);
+if (ns.burstWarn) text += ns.burstWarn;
+if (exposureRoll(2 + (ns.overnight? 2: 0))) text += "\n" + triggerExposure(); // パパ活の職バレ基礎リスク：1晩2%、泊まり+2%
 addMemory("店に行かず、パパ活をした（今夜の稼ぎ +" + yen(ns.earned) + "／メンタル " + ns.mentalStart + "→" + p.mental + "）。");
 saveGame(true);
 show('<h2 class="phase">' + S.day + ' 日目・夜 — パパ活の結果</h2>' +
@@ -4765,16 +4843,19 @@ S.stats.visits++; (S.visitDays = S.visitDays || []).push(S.day); S.promiseBroken
 S.lastRankSeen = rankName();
 S.absentStreak = 0; // 来たので「行かない日」の連続はリセット
 applyInner(INNER_RULES.visit); // 通うこと自体が好感度・依存度を上げる
+if (S.discovered && S.discoveryStance && DISCOVERY_STANCES[S.discoveryStance]) applyInner(DISCOVERY_STANCES[S.discoveryStance].visit); // バレ後の態度による来店時の影響
 S.night = newNight();
 if (dayOfMonth(S.day) === HOST_CONTACT.closingDay && rankIndex() >= 3) S.night.battle = { target: 60000 + rankIndex() * 25000 + Math.floor(Math.random() * 40000) }; // 締め日ランク決定戦（人気ホスト以降）
 saveGame(true);
 if (job().route === "night" && !S.discovered && Math.random() * 100 < (job().risk || 0)) {
 S.discovered = true;
-applyInner({ affection: 3, dependence: 6, yami: 8, dominance: 5 });
+const discEff = nightDiscoveryEffect();
+S.discoveryStance = discEff.stance;
+applyInner(discEff.delta);
 addMemory("夜の仕事をしていることが" + HOST.name + "にバレた。");
 saveGame(true);
 show('<h2 class="phase">' + S.day + ' 日目・夜 — バレた</h2>' +
-'<div class="evtext">店に入った瞬間、' + HOST.name + 'の視線がいつもと違った。\n人気のない廊下で、彼は静かに言った。\n「あの、{{user}}……その、聞いていいのか分からないけど。……夜、別の仕事、してる？」\n―― スマホに届いていた「' + job().name + '」の通知を、どこかで見られていたらしい。\n否定する言葉より先に、彼の指がそっと震えていた。\n「……俺のために、そこまで……？　ごめん、勝手に見ちゃって」</div>' +
+'<div class="evtext">店に入った瞬間、' + HOST.name + 'の視線がいつもと違った。\n人気のない廊下で、彼は静かに言った。\n「あの、{{user}}……その、聞いていいのか分からないけど。……夜、別の仕事、してる？」\n―― スマホに届いていた「' + job().name + '」の通知を、どこかで見られていたらしい。\n否定する言葉より先に、彼の指がそっと震えていた。\n' + discEff.line + '</div>' +
 '<div class="btns"><button type="button" class="primary" id="discOk">店に入る</button></div>');
 $("discOk").onclick = () => courseSelectPhase(beforeRank, nightBefore);
 return;
@@ -5067,7 +5148,7 @@ const RANK_TALK_LINES = [
 ]
 ]; // user提供のタップ台詞140本（ランク別20本×7、2026-12-10登録）
 function eraIndex() { return rankIndex() >= 3? 1: 0;} // 累計売上が人気ホスト（300,000 C）に達したら「売れた後」（営業時の一人称は「僕」）
-function pickTalkLine() { const rp = RANK_TALK_LINES[rankIndex()]; if (rp && Math.random() < 0.7) { let rl = rp[Math.floor(Math.random() * rp.length)]; let g2 = 0; while (rp.length > 1 && rl.text === lastTalkText && g2++ < 8) rl = rp[Math.floor(Math.random() * rp.length)]; lastTalkText = rl.text; return rl; } if (eraIndex() === 1 && Math.random() < 0.5) { const aline = AFTER_TALK_LINES[Math.floor(Math.random() * AFTER_TALK_LINES.length)]; if (aline.text !== lastTalkText) { lastTalkText = aline.text; return aline; } }
+function pickTalkLine() { if (S.discovered && S.discoveryStance && DISCOVERY_STANCES[S.discoveryStance] && Math.random() < 0.2) { const stl = { name: "愛那", text: DISCOVERY_STANCES[S.discoveryStance].talk }; if (stl.text !== lastTalkText) { lastTalkText = stl.text; return stl; } } const rp = RANK_TALK_LINES[rankIndex()]; if (rp && Math.random() < 0.7) { let rl = rp[Math.floor(Math.random() * rp.length)]; let g2 = 0; while (rp.length > 1 && rl.text === lastTalkText && g2++ < 8) rl = rp[Math.floor(Math.random() * rp.length)]; lastTalkText = rl.text; return rl; } if (eraIndex() === 1 && Math.random() < 0.5) { const aline = AFTER_TALK_LINES[Math.floor(Math.random() * AFTER_TALK_LINES.length)]; if (aline.text !== lastTalkText) { lastTalkText = aline.text; return aline; } }
 let line = TALK_LINES[Math.floor(Math.random() * TALK_LINES.length)]; if (TALK_LINES.length > 1) { let guard = 0; while (line.text === lastTalkText && guard++ < 8) line = TALK_LINES[Math.floor(Math.random() * TALK_LINES.length)]; } lastTalkText = line.text; return line; }
 function beginFreeTalk() { if (!S.night) return; clearNav(); talkMode = true; showNightHud(); if (S.night.courseId === "first" && !S.firstOrderReactDone) $("orderBtn").classList.add("blink"); else $("orderBtn").classList.remove("blink"); updateNightInfo(); $("novel").style.display = "block"; nextLine(); }
 function showNightHud() { $("nightInfo").style.display = "block"; $("novelBtns").style.display = "flex"; }
@@ -5879,7 +5960,7 @@ $("statusBody").innerHTML =
 (S.cheat? "<div><b>チートモード</b>（最初から金持ち）</div>": "") +
 "<div class='statPanel host'><h3>愛那の状態（彼）</h3>" +
 "<div>ランク：" + rankName() + "／売上：" + yen(h.sales) + "／指名：" + h.nominations + " 本</div>" +
-"<div>時代：" + (eraIndex()? "売れた後": "新人時代") + "</div>" +
+"<div>時代：" + (eraIndex()? "売れた後": "新人時代") + "</div>" + (S.discovered && S.discoveryStance && DISCOVERY_STANCES[S.discoveryStance]? "<div>夜の仕事への態度：" + DISCOVERY_STANCES[S.discoveryStance].label + "</div>": "") +
 barHtml("自信", h.confidence || 0, "#ffd98a") +
 barHtml("信頼", h.trust || 0, "#8ad8ff") +
 "<div>役職（仮案）：" + roleName() + "／クイック " + yen(role().quick) + "（TAX込み）／フリータイム基本料金 " + yen(role().free) + "（TAX別）</div>" +
