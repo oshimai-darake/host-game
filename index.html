@@ -4961,9 +4961,13 @@ if (isBirthdayDay() && S.birthdayDay !== S.day) { S.birthdayDay = S.day; saveGam
 if (debtTotal() >= 300000 && !S.debtKnown) { S.debtKnown = true; saveGame(true); return NIGHT_SCENES.find(s => s.when === "debtknown"); }
 if ((S.yamiStreak || 0) >= 3 && !S.quitEventDone) { S.quitEventDone = true; saveGame(true); return NIGHT_SCENES.find(s => s.when === "quit"); }
 if (rankIndex() >= 2 && !S.rivalDone) { S.rivalDone = true; saveGame(true); return NIGHT_SCENES.find(s => s.when === "rival"); }
-if (S.host.confidence < 30) return NIGHT_SCENES.find(s => s.when === "down");
-if (S.host.trust >= 50) return NIGHT_SCENES.find(s => s.when === "trust");
-return pick(NIGHT_SCENES.filter(s => s.when === "normal"));
+S.seenScenes = S.seenScenes || [];
+if (S.host.confidence < 30 && !S.seenScenes.includes("down")) { S.seenScenes.push("down"); saveGame(true); return NIGHT_SCENES.find(s => s.when === "down"); }
+if (S.host.trust >= 50 && !S.seenScenes.includes("trust")) { S.seenScenes.push("trust"); saveGame(true); return NIGHT_SCENES.find(s => s.when === "trust"); }
+const normals = NIGHT_SCENES.filter(s => s.when === "normal" && s.id !== S.lastSceneId);
+const scene = pick(normals.length? normals: NIGHT_SCENES.filter(s => s.when === "normal"));
+S.lastSceneId = scene.id;
+return scene;
 }
 
 function goClub() {
