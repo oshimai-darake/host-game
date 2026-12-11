@@ -611,7 +611,7 @@ if (!S.promiseBroken) { S.promiseBroken = true; addMemory("約束した通い方
 ・途中の友人・会社の予定、愛那からの連絡イベントは発生しない（飛ばされる）。到着した日の昼から通常通り。 */
 const SKIP_ACTIONS = [
 { id: "work", label: "お仕事する（ゲーム上）", note: "毎日の即時収入と副業分が入る／体力が減る。夜職のリスク・副業バレ判定も毎日ある" },
-{ id: "rest", label: "休む", note: "毎日、体力+30（＋行かない夜の回復+15）" },
+{ id: "rest", label: "昼寝する", note: "毎日、体力+40／メンタル+5（＋行かない夜の回復+15）" },
 { id: "save", label: "食費を削る", note: "毎日 +5,000 C／体力-10（＋行かない夜の回復+15）" },
 { id: "study", label: "勉強する", note: "目指す資格がある時だけ進む。お金が足りない日・対象がない日は何もしない" },
 { id: "none", label: "何もしない", note: "昼行動なし（行かない夜の体力回復+15だけ）" }
@@ -661,7 +661,8 @@ const skipBaseRisk = 100 - activeGigs.reduce((a, g) => a * (100 - g.risk) / 100,
 if (exposureRoll(skipBaseRisk)) { triggerExposure(); tot.notes.push("副業とパパ活のことが職場にバレた（" + S.day + "日目）"); }
 }
 } else if (id === "rest") {
-p.stamina = clamp(p.stamina + 30, 0, 100);
+p.stamina = clamp(p.stamina + 40, 0, 100);
+p.mental = clamp((p.mental == null? 100: p.mental) + 5, 0, 100);
 } else if (id === "save") {
 p.money += 5000; tot.money += 5000;
 p.stamina = clamp(p.stamina - 10, 0, 100);
@@ -739,10 +740,25 @@ texts: [
 "駅前の消費者金融で50,000 Cを借りた。手続きは驚くほど簡単だった。それが少し怖い。",
 "カードローンの審査が通った。スマホに50,000 C。返済のことは、今は考えない。"
 ]},
-{ id: "rest", label: "休む", note: "体力が回復する",
-texts: [
+{ id: "rest", label: "昼寝する", note: "体力+40／メンタル+5", texts: [
 "今日は何もしないと決めて、昼まで寝た。体が軽い。",
-"家でゆっくり過ごした。彼のSNSを眺めながら、夜に備える。"
+"家でゆっくり昼寝した。起きたら、少しだけ頭がすっきりしていた。"
+]},
+{ id: "eat", label: "好きなものを食べる", note: "お金-3,000 C／メンタル+15／体力+5", texts: [
+"ずっと食べたかったものを、思い切って注文した。一口目で、肩の力が抜けた。",
+"好きな店で好きなものを食べた。たまには、自分のためにお金を使ってもいい。"
+]},
+{ id: "friendPlay", label: "友達と遊ぶ", note: "お金-2,000 C／メンタル+12／体力-5／友達との関係+5", texts: [
+"友達と久しぶりに遊んだ。何でもない話で笑って、少し元気が出た。",
+"友達とカフェで長話した。彼の話は、今日はしなかった。"
+]},
+{ id: "walk", label: "散歩する", note: "体力+10／メンタル+10", texts: [
+"近所をゆっくり散歩した。風が気持ちよくて、頭の中が整理された。",
+"目的もなく歩いた。帰る頃には、体も気持ちも少し軽くなっていた。"
+]},
+{ id: "beauty", label: "美容・買い物", note: "お金-5,000 C／メンタル+18", texts: [
+"美容院で髪を整えてもらった。鏡の中の自分が、少しだけ好きになれた。",
+"欲しかったものを買った。袋を提げて歩く帰り道は、なんだか誇らしかった。"
 ]}
 ];
 
@@ -1855,7 +1871,7 @@ h += appIcon("study", APP_ICONS.book, "勉強", "linear-gradient(145deg,#e0a83c,
 h += appIcon("save", APP_ICONS.dishx, "食費を削る", "linear-gradient(145deg,#d94a5e,#a72b3c)", {});
 h += appIcon("bfriend", APP_ICONS.phone, "友達に借りる", "linear-gradient(145deg,#4ab5d9,#2b7ea7)", {});
 h += appIcon("bfin", '<span class="cLetter">C</span>', "金融で借りる", "linear-gradient(145deg,#d9b84a,#a7852b)", {});
-h += appIcon("rest", APP_ICONS.bed, "休む", "linear-gradient(145deg,#7a6fd0,#4c3fa0)", {});
+h += appIcon("rest", APP_ICONS.bed, "休む・回復", "linear-gradient(145deg,#7a6fd0,#4c3fa0)", {});
 return h + '</div><div class="phHome"></div></div></div>';
 }
 function wirePhone() {
@@ -1871,7 +1887,7 @@ $("app_study").onclick = () => doStudy();
 $("app_save").onclick = () => doDayAction(byId("save"));
 $("app_bfriend").onclick = () => { if ((S.player.friends || 0) <= 0) { dayMsg = "お金を借りられる友達が、もういない。"; startDay(); return; } doDayAction(byId("borrowFriend")); };
 $("app_bfin").onclick = () => doDayAction(byId("borrowFinance"));
-$("app_rest").onclick = () => doDayAction(byId("rest"));
+$("app_rest").onclick = () => openRecoveryMenu();
 }
 
 /* ---------- 転職（一発で決まる） ---------- */
@@ -1967,6 +1983,22 @@ checkNightUnlock();
 const spent = (S.stats && S.stats.clubSpent) || 0;
 const inc = (S.stats && typeof S.stats.income === "number") ? S.stats.income : ((S.stats && S.stats.idleEarned) || 0);
 return !!S.nightUnlocked || (spent >= 50000 && spent > inc);
+}
+function openRecoveryMenu() {
+pushNav(() => startDay(), "day");
+const p = S.player;
+const byId = id => DAY_ACTIONS.find(a => a.id === id);
+const mk = (id, disabled, why) => { const a = byId(id); return { label: a.label, note: a.note + (why? "（" + why + "）": ""), disabled: !!disabled, onClick: () => doDayAction(a) }; };
+const items = [
+mk("rest", false),
+mk("eat", p.money < 3000, p.money < 3000? "お金が足りない": ""),
+mk("friendPlay", (p.friends || 0) <= 0 || p.money < 2000, (p.friends || 0) <= 0? "友達がいない": p.money < 2000? "お金が足りない": ""),
+mk("walk", false),
+mk("beauty", p.money < 5000, p.money < 5000? "お金が足りない": "")
+];
+show('<h2 class="phase">休む・回復</h2><p class="sub">昼の生活アクションを1つ使う。体力 ' + p.stamina + '／メンタル ' + (p.mental == null? 100: p.mental) + '</p>' + btnList(items) + '<div class="btns" style="margin-top:14px"><button type="button" id="recBack">やめておく</button></div>');
+wireBtns(items);
+$("recBack").onclick = () => startDay();
 }
 function openJobList() { S.nightUnlockSeen = true; pushNav(() => startDay(), "day");
 const cur = S.player.jobIndex;
@@ -2256,12 +2288,11 @@ addMemory("友達に30,000 Cを借りた。関係は少し冷えた気がする�
 p.money += 50000; p.debtFinance += 50000;
 d.money = 50000; d.debt = 50000; S.stats.borrowCount++;
 addMemory("金融で50,000 Cを借りた。利子は毎日つく。");
-} else if (a.id === "rest") {
-const rec = 30 - Math.max(0, 30 - (100 - p.stamina));
-const before = p.stamina;
-p.stamina = clamp(p.stamina + 30, 0, 100);
-d.stamina = p.stamina - before;
-}
+} else if (a.id === "rest") { const before = p.stamina; p.stamina = clamp(p.stamina + 40, 0, 100); d.stamina = p.stamina - before; p.mental = clamp((p.mental == null? 100: p.mental) + 5, 0, 100); extra += "\n（メンタル+5）"; }
+else if (a.id === "eat") { p.money -= 3000; d.money = -3000; const before = p.stamina; p.stamina = clamp(p.stamina + 5, 0, 100); d.stamina = p.stamina - before; p.mental = clamp((p.mental == null? 100: p.mental) + 15, 0, 100); extra += "\n（メンタル+15）"; }
+else if (a.id === "friendPlay") { p.money -= 2000; d.money = -2000; const before = p.stamina; p.stamina = clamp(p.stamina - 5, 0, 100); d.stamina = p.stamina - before; p.mental = clamp((p.mental == null? 100: p.mental) + 12, 0, 100); const fnote = changeFriendRel(5); extra += "\n（メンタル+12／友達との関係+5）" + (fnote? "\n" + fnote: ""); }
+else if (a.id === "walk") { const before = p.stamina; p.stamina = clamp(p.stamina + 10, 0, 100); d.stamina = p.stamina - before; p.mental = clamp((p.mental == null? 100: p.mental) + 10, 0, 100); extra += "\n（メンタル+10）"; }
+else if (a.id === "beauty") { p.money -= 5000; d.money = -5000; p.mental = clamp((p.mental == null? 100: p.mental) + 18, 0, 100); extra += "\n（メンタル+18）"; }
 saveGame(true);
 show('<h2 class="phase">' + S.day + ' 日目・昼</h2>' +
 '<div class="evtext">' + pick(a.texts) + extra + "</div>" +
@@ -5798,7 +5829,7 @@ notes += "給料日：月収 " + yen(effSalary()) + " が入った。\n";
 addMemory("給料日。月収 " + yen(effSalary()) + " が入った。");
 }
 if (h.yami >= 60) S.yamiStreak = (S.yamiStreak || 0) + 1; else S.yamiStreak = 0;
-S.limeFlags = { afterVisit: !!S.night, rankUp: rankIndex() > rankIndexOf(hostBefore.sales), worked: !!S.dayFlags.gameWork, rested: S.dayFlags.lifeAction === "rest" };
+S.limeFlags = { afterVisit: !!S.night, rankUp: rankIndex() > rankIndexOf(hostBefore.sales), worked: !!S.dayFlags.gameWork, rested: ["rest", "eat", "friendPlay", "walk", "beauty"].includes(S.dayFlags.lifeAction) };
 if (S.bedriddenToday) { p.stamina = clamp(p.stamina + 40, 0, 100); S.bedriddenDays = Math.max(0, (S.bedriddenDays || 0) - 1); S.bedriddenToday = false; notes += "寝込んでいた。体力は少し戻った。\n"; }
 if (S.night && S.night.battle) { const bt = S.night.battle; const gain = h.sales - hostBefore.sales;
 if (gain >= bt.target) { h.confidence = clamp(h.confidence + 6, 0, 100); notes += "締め日の売上勝負：今夜の売上 " + yen(gain) + " で、ライバル（" + yen(bt.target) + "）を上回った！\n"; addMemory("締め日の売上勝負で、愛那がライバルを上回った。"); }
