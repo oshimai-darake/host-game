@@ -654,13 +654,26 @@ btnList(items) +
 wireBtns(items);
 $("skipBack").onclick = () => startDay();
 }
-function confirmSkipDays(n, a) {
+function skipEventsInRange(n) {
+const evs = [];
+for (let d = S.day; d < S.day + n; d++) {
+if (d >= 75 && (d - 75) % 360 === 0) evs.push(d + "日目：愛那の誕生日");
+if (dayOfMonth(d) === HOST_CONTACT.eventDay) evs.push(d + "日目：店のイベント日（愛那から連絡が来る日）");
+if (dayOfMonth(d) === HOST_CONTACT.closingDay) evs.push(d + "日目：締め日（愛那から連絡が来る日）");
+}
+return evs;
+}
+function confirmSkipDays(n, a, showDetail) {
+const evs = skipEventsInRange(n);
 const items = [
-{ label: n + "日飛ばす（昼行動：" + a.label + "）", note: (S.day + n) + "日目の昼に着く", onClick: () => executeSkipDays(n, a.id) },
-{ label: "やめる", note: "設定画面に戻る", onClick: openSkipDays }
+{ label: n + "日飛ばす（昼行動：" + a.label + "）", note: (S.day + n) + "日目の昼に着く", onClick: () => executeSkipDays(n, a.id) }
 ];
-show('<h2 class="phase">確認</h2>' +
-'<div class="evtext">' + S.day + "日目から " + n + "日飛ばして、" + (S.day + n) + '日目の昼まで進める。\n昼行動は毎日「' + a.label + '」。放置収入は入らない。</div>' + btnList(items));
+if (evs.length && !showDetail) items.push({ label: "スキップされるイベントを確認する", note: evs.length + "個のイベントが内包されています", onClick: () => confirmSkipDays(n, a, true) });
+items.push({ label: "やめる", note: "設定画面に戻る", onClick: openSkipDays });
+let msg = S.day + "日目から " + n + "日飛ばして、" + (S.day + n) + "日目の昼まで進める。\n昼行動は毎日「" + a.label + "」。放置収入は入らない。";
+if (evs.length) msg += "\n\n⚠ " + evs.length + "個のイベントがスキップされます。確認しますか？";
+if (showDetail && evs.length) msg += "\n\n" + evs.join("\n") + "\n\nこれらの日は、愛那からの連絡や誕生日のシーンなしで過ぎていく。";
+show('<h2 class="phase">確認</h2>' + '<div class="evtext">' + msg + '</div>' + btnList(items));
 wireBtns(items);
 }
 function skipDaytimeAction(id, tot) {
