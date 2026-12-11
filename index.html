@@ -157,6 +157,10 @@ p.sub{font-size:12px;opacity:.8;margin-bottom:12px;line-height:1.7}
 #next{position:absolute;right:16px;bottom:12px;font-size:12px;opacity:.8;animation:bob 1.2s infinite}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
 #choices{position:absolute;left:0;right:0;bottom:32%;display:none;flex-direction:column;gap:12px;padding:0 24px;z-index:5}
+#statBar{font-size:11px;color:#d8ccff;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#novelStatBar{position:absolute;top:calc(54px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:6;background:rgba(5,10,26,.72);border:1px solid rgba(255,217,138,.4);color:#ffe9c4;border-radius:999px;padding:3px 12px;font-size:11px;white-space:nowrap;max-width:96vw;overflow:hidden;text-overflow:ellipsis}
+.miniBar{display:inline-block;width:32px;height:6px;background:rgba(255,255,255,.18);border-radius:3px;vertical-align:middle;overflow:hidden;margin:0 2px}
+.miniBar i{display:block;height:100%}
 #nightInfo{position:absolute;top:calc(10px + env(safe-area-inset-top));left:12px;z-index:6;background:rgba(5,10,26,.72);border:1px solid rgba(140,190,255,.45);color:#cfe6ff;border-radius:999px;padding:4px 12px;font-size:12.5px}
 #actionPieWrap{position:absolute;top:calc(52px + env(safe-area-inset-top));left:12px;z-index:6;display:none;align-items:center;gap:8px;background:rgba(5,10,26,.72);border:1px solid rgba(255,215,106,.5);border-radius:14px;padding:6px 10px 6px 6px}
 #actionPie{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
@@ -271,7 +275,7 @@ input[type="time"]{font-size:17px;padding:10px 12px;border-radius:8px;border:1px
 <header>
 <button id="backBtn" type="button" style="display:none">← 戻る</button>
 <div id="dayLine">— 日目</div>
-<div id="moneyLine"></div>
+<div id="moneyLine"></div> <div id="statBar"></div>
 <div id="headBtns">
 <button id="statusBtn" type="button" style="display:none">状態</button>
 <button id="memoryBtn" type="button" style="display:none">思い出</button>
@@ -294,7 +298,7 @@ input[type="time"]{font-size:17px;padding:10px 12px;border-radius:8px;border:1px
 <div id="choices"></div>
 <div id="nightInfo" style="display:none"></div>
 <div id="actionPieWrap"><div id="actionPie"><span id="actionPieNum">5</span></div><div id="actionPieTxt">あと<span id="actionPieRemain">5</span>回行動できる<div class="note">注文は行動に入りません</div></div></div>
-<div id="novelBtns" style="display:none"><button type="button" id="orderBtn">注文</button><button type="button" id="askBtn">質問する</button><button type="button" id="billBtn">お会計</button></div>
+<div id="novelStatBar" style="display:none"></div> <div id="novelBtns" style="display:none"><button type="button" id="orderBtn">注文</button><button type="button" id="askBtn">質問する</button><button type="button" id="billBtn">お会計</button></div>
 <div id="textbox"><div id="name"></div><div id="text"></div><div id="next">▼ タップで進む</div></div>
 </div>
 
@@ -1711,9 +1715,22 @@ return loadGame();
 }
 
 /* ---------- 画面の骨組み ---------- */
+function renderStatBar() {
+// 自分と愛那の状態をいつでも見られる簡易バー（昼はヘッダー、夜は画面上部）
+const bar = document.getElementById("statBar"), nbar = document.getElementById("novelStatBar");
+if (!bar && !nbar) return;
+if (!S || !S.started) { if (bar) bar.style.display = "none"; if (nbar) nbar.style.display = "none"; return; }
+const p = S.player, h = S.host;
+const mb = (v, c) => '<span class="miniBar"><i style="width:' + clamp(v || 0, 0, 100) + '%;background:' + c + '"></i></span>';
+const html = "愛那 " + rankName() + " 売上" + yen(h.sales) + " 指名" + h.nominations + " 病み" + mb(h.yami, "#c792ff") + (h.yami || 0) + " ｜ あなた " + yen(p.money) + " 体力" + mb(p.stamina, "#7ee787") + p.stamina + " メンタル" + mb(p.mental == null? 100: p.mental, "#8ab8ff") + (p.mental == null? 100: p.mental);
+if (bar) { bar.style.display = ""; bar.innerHTML = html; }
+if (nbar) { nbar.style.display = ""; nbar.innerHTML = html; }
+}
 function renderHeader() {
 const visitedClub = !!(S && S.stats && S.stats.visits > 0);
-["statusBtn", "memoryBtn", "priceBtn", "catalogBtn"].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = visitedClub? "": "none"; });
+["memoryBtn", "priceBtn", "catalogBtn"].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = visitedClub? "": "none"; });
+const sb = document.getElementById("statusBtn"); if (sb) sb.style.display = (S && S.started)? "": "none";
+renderStatBar();
 if (!S) { $("dayLine").textContent = "駆け出しホスト応援ゲーム（試作）"; $("moneyLine").textContent = ""; return; } const mg = (S.goals || []).filter(g => !goalDone(g)).map(g => ({ g, rem: goalMoneyRemaining(g) })).filter(x => x.rem !== null && x.rem > 0).sort((a, b) => a.rem - b.rem)[0];
 $("moneyLine").textContent = "所持金 " + yen(S.player.money) + (mg ? "（あと " + yen(mg.rem) + "）" : "");
 const p = S.player, h = S.host;
@@ -4909,6 +4926,7 @@ bare: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAkGBwgHBgkIBwgKCg
 let stillForce = null;
 const FIRST_STILL = (() => { const el = document.getElementById("stillEl"); return el ? el.src : ""; })();
 function refreshStill() {
+renderStatBar();
 const el = $("stillEl"); if (!el) return;
 if (stillForce && STILLS[stillForce]) { el.src = STILLS[stillForce]; el.style.display = "block"; return; }
 if (!S || !S.night) { el.style.display = "none"; return; }
