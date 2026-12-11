@@ -2118,8 +2118,10 @@ if (!S || !S.started) { if (bar) bar.style.display = "none"; if (nbar) nbar.styl
 const p = S.player, h = S.host;
 const mb = (v, c) => '<span class="miniBar"><i style="width:' + clamp(v || 0, 0, 100) + '%;background:' + c + '"></i></span>';
 const html = "愛那 " + rankName() + " 売上" + yen(h.sales) + " 指名" + h.nominations + " 病み" + mb(h.yami, "#c792ff") + (h.yami || 0) + " ｜ あなた " + yen(p.money) + " 体力" + mb(p.stamina, "#7ee787") + p.stamina + " メンタル" + mb(p.mental == null? 100: p.mental, "#8ab8ff") + (p.mental == null? 100: p.mental);
-if (bar) { bar.style.display = ""; bar.innerHTML = html; }
-if (nbar) { nbar.style.display = ""; nbar.innerHTML = html; }
+const novelEl = document.getElementById("novel");
+const inStill = novelEl && novelEl.style.display === "block"; // 接客中（スチル表示中）は状態バーを消す（2026-12-11 user指示）
+if (bar) { bar.style.display = inStill? "none": ""; bar.innerHTML = html; }
+if (nbar) { nbar.style.display = "none"; nbar.innerHTML = html; }
 }
 function renderHeader() {
 const visitedClub = !!(S && S.stats && S.stats.visits > 0);
