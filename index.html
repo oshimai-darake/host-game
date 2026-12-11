@@ -1668,6 +1668,7 @@ if (typeof s.player.friendRel !== "number") s.player.friendRel = PLAYER_INIT.fri
 if (typeof s.player.friends !== "number") s.player.friends = PLAYER_INIT.friends;
 if (typeof s.player.mental !== "number") s.player.mental = PLAYER_INIT.mental;
 if (!Array.isArray(s.papas)) s.papas = [];
+s.papas.forEach(x => { if (x.dates == null) { x.dates = 10; x.longUnlocked = true; x.overnightUnlocked = true; } if (x.distrust == null) x.distrust = 0; if (x.stabRisk == null) x.stabRisk = 0; });
 if (s.papaUnlocked == null) s.papaUnlocked = !!(s.papas && s.papas.length);
 if (s.nightJobsRevealed == null) s.nightJobsRevealed = !!(s.player && JOBS[s.player.jobIndex] && JOBS[s.player.jobIndex].route === "night");
 if (!Array.isArray(s.goals)) s.goals = [];
@@ -2592,15 +2593,29 @@ toNight();
 - メンタルが削れる（顔合わせ-6／通常デート-10／長いデート-16／旅行-22）。朝に+8、家で過ごす夜に+10回復。 */
 const PAPA_MAX = 8, PAPA_NIGHT_HOURS = 5, PAPA_CATCH_CHANCE = 0.40, MENTAL_CARE_FEE = 30000;
 const PAPA_ROSTER = [
-{ id: "takamine", name: "高峰さん", age: 54, job: "会社経営", gen: 1.5, drain: 1.0, profile: "穏やかで羽振りがいい。話すより聞くのが好きなタイプ。" },
-{ id: "dojima", name: "堂島さん", age: 47, job: "開業医", gen: 1.3, drain: 0.9, profile: "礼儀正しく、時間にきっちりしている。疲れにくい相手。" },
-{ id: "ashiya", name: "芦屋さん", age: 61, job: "元銀行役員", gen: 1.4, drain: 1.1, profile: "昔話が長い。頷いて聞けるかが勝負。" },
-{ id: "kirishima", name: "霧島さん", age: 43, job: "IT社長", gen: 1.2, drain: 1.2, profile: "仕事の愚痴が止まらない。気はいいが消耗する。" },
-{ id: "sanada", name: "真田さん", age: 50, job: "弁護士", gen: 1.1, drain: 1.0, profile: "理屈っぽいが、約束は必ず守る。" },
-{ id: "kujo", name: "九条さん", age: 58, job: "不動産オーナー", gen: 1.6, drain: 1.3, profile: "一番の太客。ただし要求が多く、一番疲れる。" },
-{ id: "sakaki", name: "榊さん", age: 39, job: "広告代理店役員", gen: 1.0, drain: 0.9, profile: "若くてノリがいい。長居はしない。" },
-{ id: "mibu", name: "壬生さん", age: 45, job: "飲食チェーン経営", gen: 0.9, drain: 1.1, profile: "食べ歩きが趣味。下町気質で話しやすい。" }
+{ id: "takamine", name: "高峰さん", age: 54, job: "会社経営", gen: 1.5, drain: 1.0, tier: "high", profile: "穏やかで羽振りがいい。話すより聞くのが好きなタイプ。" },
+{ id: "dojima", name: "堂島さん", age: 47, job: "開業医", gen: 1.3, drain: 0.9, tier: "mid", profile: "礼儀正しく、時間にきっちりしている。疲れにくい相手。" },
+{ id: "ashiya", name: "芦屋さん", age: 61, job: "元銀行役員", gen: 1.4, drain: 1.1, tier: "mid", profile: "昔話が長い。頷いて聞けるかが勝負。" },
+{ id: "kirishima", name: "霧島さん", age: 43, job: "IT社長", gen: 1.2, drain: 1.2, tier: "mid", profile: "仕事の愚痴が止まらない。気はいいが消耗する。" },
+{ id: "sanada", name: "真田さん", age: 50, job: "弁護士", gen: 1.1, drain: 1.0, tier: "low", profile: "理屈っぽいが、約束は必ず守る。" },
+{ id: "kujo", name: "九条さん", age: 58, job: "不動産オーナー", gen: 1.6, drain: 1.3, tier: "high", profile: "一番の太客。ただし要求が多く、一番疲れる。" },
+{ id: "sakaki", name: "榊さん", age: 39, job: "広告代理店役員", gen: 1.0, drain: 0.9, tier: "low", profile: "若くてノリがいい。長居はしない。" },
+{ id: "mibu", name: "壬生さん", age: 45, job: "飲食チェーン経営", gen: 0.9, drain: 1.1, tier: "low", profile: "食べ歩きが趣味。下町気質で話しやすい。" },
+{ id: "midou", name: "御堂さん", age: 52, job: "表には出ない人", gen: 2.0, drain: 1.2, tier: "rare", profile: "人脈の紹介でしか会えない。愛人のように扱ってくる。札束の渡し方が尋常ではない。" }
 ];
+const PAPA_TIERS = {
+low: { label: "低単価", light: [8000, 15000], long: [30000, 60000], overnight: [60000, 120000] },
+mid: { label: "中単価", light: [15000, 30000], long: [60000, 120000], overnight: [150000, 300000] },
+high: { label: "高単価", light: [40000, 80000], long: [150000, 300000], overnight: [400000, 800000] },
+rare: { label: "超レア", light: [200000, 400000], long: [500000, 800000], overnight: [1000000, 1500000] }
+};
+function papaTier(papa) { const r = papaRosterEntry(papa.id); return PAPA_TIERS[r && r.tier? r.tier: "mid"]; }
+function ensurePapaState(x) {
+if (x.dates == null) x.dates = 0;
+if (x.distrust == null) x.distrust = 0;
+if (x.stabRisk == null) x.stabRisk = 0;
+return x;
+}
 function papaRosterEntry(id) { return PAPA_ROSTER.find(x => x.id === id) || null; }
 function mentalCareIfNeeded() {
 const p = S.player;
@@ -2636,6 +2651,7 @@ let papaNightState = null;
 const randStep = (min, max, step) => min + Math.floor(Math.random() * (Math.floor((max - min) / step) + 1)) * step;
 
 function papaNightStart() {
+if (S.papaBanned) { dayMsg = "パパ活の世界からは、もう締め出されている。"; startDay(); return; }
 papaNightState = { before: JSON.parse(JSON.stringify(S.host)), meets: 0, dated: {}, earned: 0, mentalStart: S.player.mental, hours: PAPA_NIGHT_HOURS, lightCount: 0 };
 papaNightScreen("今夜は店には行かず、パパ活に時間を使う。");
 }
@@ -2660,7 +2676,7 @@ const p = S.player, ns = papaNightState;
 ns.meets++; ns.hours -= 1;
 p.mental = clamp(p.mental - 8, 0, 100);
 p.stamina = clamp(p.stamina - 3, 0, 100);
-const unmet = PAPA_ROSTER.filter(r => !S.papas.some(x => x.id === r.id));
+const unmet = PAPA_ROSTER.filter(r => r.tier !== "rare" && !S.papas.some(x => x.id === r.id));
 const cand = unmet.length? pick(unmet): null;
 const roll = Math.random();
 let pay = roll < 0.20? 0: roll < 0.50? 1000: roll < 0.80? 2000: 5000;
@@ -2668,7 +2684,7 @@ if (cand && cand.gen >= 1.3 && Math.random() < 0.3) pay = 5000;
 p.money += pay; ns.earned += pay; addIncome(pay); ns.burstWarn = (ns.burstWarn || "") + recordBurst(pay);
 let text;
 if (cand && S.papas.length < PAPA_MAX && Math.random() < PAPA_CATCH_CHANCE) {
-S.papas.push({ id: cand.id, name: cand.name, age: cand.age });
+S.papas.push({ id: cand.id, name: cand.name, age: cand.age, dates: 0, distrust: 0, stabRisk: 0 });
 text = "顔合わせの相手は " + cand.name + "（" + cand.age + "・" + cand.job + "）。" + cand.profile + "\n意気投合して、「また会いたい」と言ってくれた。\n―― " + cand.name + " がパパになった（" + S.papas.length + "人目）。お手当 +" + yen(pay) + "。";
 addMemory("パパ活で " + cand.name + "（" + cand.age + "・" + cand.job + "）がパパになった（" + S.papas.length + "人目）。");
 } else if (cand) {
@@ -2681,31 +2697,85 @@ saveGame(true);
 papaNightScreen(text);
 }
 function papaDateMenu(papa) {
+ensurePapaState(papa);
 const r = papaRosterEntry(papa.id);
-const g = r? r.gen: 1, d = r? r.drain: 1;
+const d = r? r.drain: 1;
+const tier = papaTier(papa);
 const ns = papaNightState;
+const rng = k => tier[k][0].toLocaleString() + "〜" + tier[k][1].toLocaleString() + " C";
 const items = [
-{ label: "軽めのデート（1時間）", note: Math.round(15000 * g / 500) * 500 + "〜" + Math.round(30000 * g / 500) * 500 + " C／メンタル-" + Math.round(12 * d), disabled: ns.hours < 1 || ns.lightCount >= 3, onClick: () => papaDate(papa, "light") },
-{ label: "長めのデート（3時間）", note: Math.round(60000 * g / 1000) * 1000 + "〜" + Math.round(120000 * g / 1000) * 1000 + " C／メンタル-" + Math.round(22 * d), disabled: ns.hours < 3, onClick: () => papaDate(papa, "long") },
-{ label: "泊まり（一晩）", note: Math.round(150000 * g / 5000) * 5000 + "〜" + Math.round(300000 * g / 5000) * 5000 + " C／メンタル-" + Math.round(32 * d) + "／そのまま夜が終わる", onClick: () => papaDate(papa, "overnight") },
+{ label: "軽めのデート（1時間）", note: rng("light") + "／メンタル-" + Math.round(12 * d), disabled: ns.hours < 1 || ns.lightCount >= 3, onClick: () => papaDate(papa, "light") },
+{ label: "長めのデート（3時間）", note: papa.longUnlocked? rng("long") + "／メンタル-" + Math.round(28 * d): "まだ誘われていない（仲良くなると誘われるかも）", disabled: !papa.longUnlocked || ns.hours < 3, onClick: () => papaDate(papa, "long") },
+{ label: "泊まり（一晩）", note: papa.hinted? "「お泊まりで仲直りしよう」と誘われている／" + rng("overnight") + "／メンタル-" + Math.round(40 * d): papa.overnightUnlocked? rng("overnight") + "／メンタル-" + Math.round(40 * d) + "／そのまま夜が終わる": "まだ誘われていない（仲良くなると誘われるかも）", disabled: !papa.overnightUnlocked, onClick: () => papaDate(papa, "overnight") },
 { label: "もどる", note: "", onClick: () => papaNightScreen("誰とどう過ごす？") }
 ];
-show('<h2 class="phase">' + S.day + ' 日目・夜 — ' + papa.name + "（" + papa.age + "）とのデート</h2>" + (r? '<div class="evtext">' + r.job + "。" + r.profile + "</div>": "") + btnList(items));
+show('<h2 class="phase">' + S.day + ' 日目・夜 — ' + papa.name + "（" + papa.age + "）とのデート</h2>" + (r? '<div class="evtext">' + r.job + "（" + tier.label + "）。" + r.profile + "</div>": "") + btnList(items));
 wireBtns(items);
 }
 function papaDate(papa, kind) {
+ensurePapaState(papa);
 const p = S.player, ns = papaNightState;
 const r = papaRosterEntry(papa.id);
-const g = r? r.gen: 1, d = r? r.drain: 1;
+const d = r? r.drain: 1;
+const tier = papaTier(papa);
+const tierId = r && r.tier? r.tier: "mid";
+// 高単価は見る目が厳しい：弱っていると見切って縁を切る
+if (tierId === "high" && (p.mental < 25 || p.stamina < 25) && Math.random() < 0.5) {
+ns.hours -= 1; ns.dated[papa.id] = true;
+S.papas = S.papas.filter(x => x.id !== papa.id);
+addMemory(papa.name + " に弱っているところを見切られ、縁を切られた。");
+saveGame(true);
+papaNightScreen(papa.name + " は、疲れ切った顔をじっと見て言った。「今日は帰りなさい。……もう、会うのはやめよう」。\n―― " + papa.name + " との縁が切れた。");
+return;
+}
 let pay, mentalCost, staminaCost;
-if (kind === "light") { pay = Math.round(randStep(15000, 30000, 500) * g / 500) * 500; mentalCost = Math.round(12 * d); staminaCost = 5; ns.hours -= 1; ns.lightCount++; }
-else if (kind === "long") { pay = Math.round(randStep(60000, 120000, 1000) * g / 1000) * 1000; mentalCost = Math.round(22 * d); staminaCost = 8; ns.hours -= 3; }
-else { pay = Math.round(randStep(150000, 300000, 5000) * g / 5000) * 5000; mentalCost = Math.round(32 * d); staminaCost = 12; ns.hours = 0; ns.overnight = true; }
+if (kind === "light") { pay = randStep(tier.light[0], tier.light[1], 500); mentalCost = Math.round(12 * d); staminaCost = 5; ns.hours -= 1; ns.lightCount++; }
+else if (kind === "long") { pay = randStep(tier.long[0], tier.long[1], 1000); mentalCost = Math.round(28 * d); staminaCost = 8; ns.hours -= 3; }
+else { pay = randStep(tier.overnight[0], tier.overnight[1], 5000); mentalCost = Math.round(40 * d); staminaCost = 12; ns.hours = 0; ns.overnight = true; }
 p.money += pay; ns.earned += pay; addIncome(pay); ns.burstWarn = (ns.burstWarn || "") + recordBurst(pay);
 p.mental = clamp(p.mental - mentalCost, 0, 100);
 p.stamina = clamp(p.stamina - staminaCost, 0, 100);
 ns.dated[papa.id] = true;
+papa.dates++;
 let text = pick(PAPA_DATE_TEXTS[kind]) + "\nお手当 +" + yen(pay) + "。";
+// 仲直りのお泊まりに応じた／断った
+if (papa.hinted && kind === "overnight") {
+papa.hinted = false; papa.distrust = 0; papa.stabRisk = 0;
+text += "\n「……来てくれて、嬉しいよ」。不信感は、ひとまず収まったようだ。";
+} else if (papa.hinted && kind !== "overnight") {
+papa.stabRisk = Math.min(0.5, papa.stabRisk + 0.15);
+text += "\n" + papa.name + " の目が、少しだけ冷たくなった気がした。";
+}
+// 弱った状態で会い続けると不信が溜まる
+if (p.mental < 30 || p.stamina < 30) papa.distrust += (tierId === "low"? 0.5: 1);
+if (papa.distrust >= 3 && !papa.hinted) {
+if (tierId === "rare") {
+S.papaBanned = true; S.papas = [];
+addMemory("御堂さん の不信を買い、パパ活の世界から締め出された。");
+text += "\n帰り際、御堂さん が静かに言った。「君とは、もう終わりにしよう」。\n―― その一言で、パパ全員との連絡が途絶えた。もうパパ活はできない。";
+} else {
+papa.hinted = true; papa.overnightUnlocked = true;
+text += "\n" + papa.name + " が、ぽつりと言った。「最近、無理してないかい。……このままじゃ、終わりにした方がいいのかもしれない」。\n「今度、お泊まりで仲直りしよう。それで、決めよう」―― お泊まりに誘われた。";
+addMemory(papa.name + " に別れを仄めかされ、お泊まりで仲直りしようと誘われた。");
+}
+}
+// 仲良くなると長め・お泊まりに誘われる
+if (!papa.longUnlocked && papa.dates >= 5) {
+papa.longUnlocked = true;
+text += "\n「今度は、もっと長く一緒にいよう」。―― " + papa.name + " との長めのデートが解禁された。";
+}
+if (!papa.overnightUnlocked && papa.dates >= 10) {
+papa.overnightUnlocked = true;
+text += "\n「今度、泊まりで出かけないか」。―― " + papa.name + " とのお泊まりが解禁された。";
+}
+// 高単価の人脈で超レア紹介
+if (tierId === "high" && papa.dates >= 8 && !S.rareIntroduced && Math.random() < 0.3) {
+S.rareIntroduced = true;
+const rare = papaRosterEntry("midou");
+S.papas.push({ id: rare.id, name: rare.name, age: rare.age, dates: 0, distrust: 0, stabRisk: 0 });
+text += "\n「君に、紹介したい人がいるんだ」。―― 人脈を通じて、御堂さん（" + rare.age + "）がパパになった。顔合わせでは出会えない相手だ。";
+addMemory("高単価パパの紹介で、超レアな 御堂さん がパパになった。");
+}
 text += mentalCareIfNeeded();
 saveGame(true);
 if (kind === "overnight") { papaNightFinish(text); return; }
@@ -2721,6 +2791,22 @@ if (S.topDay) { text += "\n" + HOST_CONTACT.top.missText; applyInner({ yami: 2 }
 if (S.nightSceneId) { text += "\n" + hostMissText(); applyInner({ trust: -2, yami: 3 }); S.nightSceneId = null; S.nightBoost = 1; }
 text += "\n" + applySelfSales();
 if (ns.burstWarn) text += ns.burstWarn;
+// 別れ仄めかしを放置すると、ガチ恋化したパパが刺しに来ることがある
+for (const x of [...S.papas]) {
+ensurePapaState(x);
+if (!x.hinted) continue;
+let chance = 0.10 + x.stabRisk;
+if (x.dates >= 10) chance *= 1.5; // ガチ恋化
+if (Math.random() < Math.min(0.6, chance)) {
+S.papas = S.papas.filter(y => y.id !== x.id);
+S.bedriddenDays = Math.max(S.bedriddenDays || 0, 3);
+p.stamina = Math.min(p.stamina, 10);
+p.mental = clamp(p.mental - 30, 0, 100);
+addMemory(x.name + " に刺され、3日間寝込むことになった。");
+text += "\n―― 帰り道、" + x.name + " が待っていた。「なんで、俺じゃダメなんだ」。\n気づいたら病院のベッドだった。傷は浅かったが、3日は寝込むことになった（メンタル-30）。" + x.name + " とは、それきりだ。";
+break;
+}
+}
 if (exposureRoll(2 + (ns.overnight? 2: 0))) text += "\n" + triggerExposure(); // パパ活の職バレ基礎リスク：1晩2%、泊まり+2%
 addMemory("店に行かず、パパ活をした（今夜の稼ぎ +" + yen(ns.earned) + "／メンタル " + ns.mentalStart + "→" + p.mental + "）。");
 saveGame(true);
