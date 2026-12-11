@@ -1007,7 +1007,7 @@ const RANK_ROLE = [0, 1, 2, 2, 3, 4, 5]; // 最下位=新人／平=レギュラ�
 
 // コース
 // 初回：初回来店時のみ。3,000 C（TAX込み）。焼酎・割りものが無料でセット（実装：割りもの注文が無料）。滞在時間は60分
-// クイック：10,000 C〜（TAX込み・指名料込み、役職で変動）。滞在60分。缶もの4本が無料でセット（缶ものの種類・価格は未決のため表現のみ）。追加注文分にのみTAX50%を加算
+// クイック：10,000 C〜（TAX込み・指名料込み、役職で変動）。滞在60分。缶チューハイ4本が無料でセット（缶ものの種類・価格は未決のため表現のみ）。追加注文分にのみTAX50%を加算
 // フリータイム：基本料金（TAX別・指名料込み、役職で変動）。滞在時間制限なし。会計は（基本料金＋追加注文小計）×1.5 で、注文なしでも最低30,000 C（新人の場合）
 // 同伴：同伴料は無料。同伴先の飲食代もホストの自腹（プレイヤーは払わない）
 // フード：フードメニューはなし
@@ -1022,10 +1022,10 @@ effects: { confidence: 2, affection: 2} // 自腹を切った誇らしさ（仮�
 // ★仮案：割りものメニュー（個別の商品価格は仮案。すべて小計。初回コースでは無料でセットになる）
 // セットドリンク：コースに含まれる缶ドリンク（無料）。2026-12-10確定
 const SET_DRINKS = [
-{ id: "can_oolong", name: "缶ウーロン茶"},
-{ id: "can_ginger", name: "缶ジンジャーエール"},
-{ id: "can_cola", name: "缶コーラ"},
-{ id: "can_orange", name: "缶オレンジジュース"}
+{ id: "can_chuhai_lemon", name: "缶チューハイ（レモン）"},
+{ id: "can_chuhai_grapefruit", name: "缶チューハイ（グレープフルーツ）"},
+{ id: "can_chuhai_peach", name: "缶チューハイ（桃）"},
+{ id: "can_chuhai_ume", name: "缶チューハイ（梅）"}
 ];
 const WARIMONO = [
 { id: "water", name: "ミネラルウォーター", price: 1000},
@@ -5403,7 +5403,7 @@ if (!S.firstVisitDone) {
 items.push({ label: "初回（15分）", note: yen(FIRST_COURSE_PRICE) + "（TAX込み）／愛那と過ごせる時間は15分／焼酎・割りものが無料でセット（割りもの注文が無料）",
 onClick: () => chooseCourse("first", beforeRank, nightBefore)});
 }
-if (S.firstVisitDone) { items.push({ label: "クイック（60分）", note: yen(r.quick) + "（TAX込み・指名料込み）／缶もの4本が無料でセット／追加注文分にのみTAX50%が加算される",
+if (S.firstVisitDone) { items.push({ label: "クイック（60分）", note: yen(r.quick) + "（TAX込み・指名料込み）／缶チューハイ4本が無料でセット／追加注文分にのみTAX50%が加算される",
 disabled: p.money < r.quick, onClick: () => chooseCourse("quick", beforeRank, nightBefore)});
 items.push({ label: "フリータイム（時間制限なし）", note: "基本料金 " + yen(r.free) + "（TAX別・指名料込み）／会計は（基本料金＋追加注文小計）×1.5 で、注文なしでも " + yen(taxIncl(r.free)),
 disabled: p.money < taxIncl(r.free), onClick: () => chooseCourse("free", beforeRank, nightBefore)});
@@ -5882,7 +5882,7 @@ onClick: () => champagnePhase(beforeRank, nightBefore)},
 onClick: () => decorativePhase(beforeRank, nightBefore)},
 { label: "割りものを注文する", note: n.courseId === "first"? "初回セットで無料": "小計 1,000〜3,000 C（TAXは会計の計算で加算）",
 onClick: () => warimonoPhase(beforeRank, nightBefore)},
-{ label: "セットドリンクを頼む", note: "コースに含まれる缶ドリンク（無料）：ウーロン茶・ジンジャーエール・コーラ・オレンジジュース",
+{ label: "セットドリンクを頼む", note: "コースに含まれる缶チューハイ4本（無料）：レモン・グレープフルーツ・桃・梅",
 onClick: () => setDrinkPhase(beforeRank, nightBefore)},
 { label: "焼酎を買う（キープボトル）", note: "買った焼酎は店にキープされ、次回来店にも残量が引き継がれる",
 onClick: () => shochuPhase(beforeRank, nightBefore)}
@@ -6645,7 +6645,7 @@ html += "<table class='pTable'>";
 html += priceRow("初回（60分）", yen(FIRST_COURSE_PRICE) + "（TAX込み）",
 "初回来店時のみ。焼酎・割りものが無料でセットになります（割りもの注文が無料）。");
 html += priceRow("クイック（60分）", yen(r.quick) + "（TAX込み・指名料込み）",
-"缶もの4本が無料でセット。追加注文した分にのみTAXが加算されます（会計 ＝ 基本料金 ＋ 追加注文小計 × " + (1 + TAX_RATE) + "）。");
+"缶チューハイ4本が無料でセット。追加注文した分にのみTAXが加算されます（会計 ＝ 基本料金 ＋ 追加注文小計 × " + (1 + TAX_RATE) + "）。");
 html += priceRow("フリータイム（時間制限なし）", "基本料金 " + yen(r.free) + "（TAX別・指名料込み）",
 "会計 ＝（基本料金 ＋ 追加注文小計）× " + (1 + TAX_RATE) + "。注文がなくても " + yen(taxIncl(r.free)) + "（現在の役職の場合）です。");
 html += priceRow("同伴", "同伴料は無料",
