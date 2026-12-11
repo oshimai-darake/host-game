@@ -425,6 +425,7 @@ workStartMin: null, // 勤務開始（0〜1439分。ユーザーが設定。null
 workEndMin: null, // 勤務終了（0〜1439分。開始より小さい場合は翌日扱い＝日付またぎ）
 jobHunt: 0, // 転職活動の進捗
 friendRel: 80, // 友達との関係 0-100（借りると冷える）
+friends: 5, // 友達の人数（開始時5人、行動で増減する）
 raisePoints: 0, // 昇給ポイント（会社の付き合いで貯まる。月替わりの昇給判定に使う）
 raiseCount: 0, // 昇給した回数（時給・月収に倍率がかかる）
 name: "", // プレイヤーの名前（導入のポップアップで入力）
@@ -1648,6 +1649,7 @@ if (typeof s.host[k] !== "number") s.host[k] = HOST.init[k];
 });
 // 旧セーブ互換：友達との関係が保存されていなければ初期値で補完する
 if (typeof s.player.friendRel !== "number") s.player.friendRel = PLAYER_INIT.friendRel;
+if (typeof s.player.friends !== "number") s.player.friends = PLAYER_INIT.friends;
 if (typeof s.player.mental !== "number") s.player.mental = PLAYER_INIT.mental;
 if (!Array.isArray(s.papas)) s.papas = [];
 if (s.papaUnlocked == null) s.papaUnlocked = !!(s.papas && s.papas.length);
@@ -1852,7 +1854,7 @@ openLime();
 $("app_hunt").onclick = () => openJobList();
 $("app_study").onclick = () => doStudy();
 $("app_save").onclick = () => doDayAction(byId("save"));
-$("app_bfriend").onclick = () => doDayAction(byId("borrowFriend"));
+$("app_bfriend").onclick = () => { if ((S.player.friends || 0) <= 0) { dayMsg = "お金を借りられる友達が、もういない。"; startDay(); return; } doDayAction(byId("borrowFriend")); };
 $("app_bfin").onclick = () => doDayAction(byId("borrowFinance"));
 $("app_rest").onclick = () => doDayAction(byId("rest"));
 }
@@ -2150,7 +2152,10 @@ p.stamina = clamp(p.stamina - 5, 0, 100); d.stamina = -5;
 p.money += 5000; p.stamina = clamp(p.stamina - 10, 0, 100);
 d.money = 5000; d.stamina = -10;
 } else if (a.id === "borrowFriend") {
-p.money += 30000; p.debtFriend += 30000; p.friendRel = clamp(p.friendRel - 10, 0, 100);
+p.money += 30000; p.debtFriend += 30000;
+const borrowNote = changeFriendRel(-10);
+if ((p.friends || 0) > 0 && Math.random() < 0.25) { p.friends--; extra += "\n貸してくれた友達と、少し気まずくなってしまった（友達は" + p.friends + "人になった）。"; addMemory("お金を借りた友達と気まずくなり、疎遠になった（友達は" + p.friends + "人）。"); }
+if (borrowNote) extra += "\n" + borrowNote;
 d.money = 30000; d.debt = 30000; S.stats.borrowCount++;
 addMemory("友達に30,000 Cを借りた。関係は少し冷えた気がする。");
 } else if (a.id === "borrowFinance") {
@@ -2175,10 +2180,22 @@ wireBtns([{ onClick: toNight}]);
 
 /* ---------- 友人からのLINEイベント（夕方） ---------- */
 // 今月の発生日（月に3〜5回）を抽選して state に保持する（初日・連日を避ける）
+const FRIENDS_MAX = 12;
+// 友達との関係ゲージを動かす。100に届くと新しい友達が増えてゲージは60に戻り、0に落ちると友達が1人離れてゲージは40に戻る
+function changeFriendRel(delta) {
+const p = S.player;
+p.friends = typeof p.friends === "number"? p.friends: 5;
+p.friendRel = clamp((p.friendRel || 0) + delta, 0, 100);
+let note = "";
+if (p.friendRel >= 100 && p.friends < FRIENDS_MAX) { p.friends++; p.friendRel = 60; note = "新しい友達ができた（友達は" + p.friends + "人になった）。"; addMemory("新しい友達ができた（友達は" + p.friends + "人）。"); }
+else if (p.friendRel <= 0 && p.friends > 0) { p.friends--; p.friendRel = 40; note = "友達が1人、離れていった（友達は" + p.friends + "人になった）。"; addMemory("友達が1人離れていった（友達は" + p.friends + "人）。"); }
+return note;
+}
 function ensureFriendDays() {
 const m = monthOf(S.day);
 if (S.friendMonth === m && Array.isArray(S.friendDays)) return;
-const count = FRIEND_MONTH_MIN + Math.floor(Math.random() * (FRIEND_MONTH_MAX - FRIEND_MONTH_MIN + 1));
+const fc = typeof S.player.friends === "number"? S.player.friends: 5;
+const count = fc <= 0? 0: Math.min(9, 2 + Math.floor(fc / 2) + Math.floor(Math.random() * 2)); // 友達が多いほど誘いも多い（5人で月4〜5回）
 const days = [];
 let guard = 0;
 while (days.length < count && guard++ < 300) {
@@ -2241,7 +2258,7 @@ function doCompanyGo(ev, isNight) {
 const p = S.player;
 const before = JSON.parse(JSON.stringify(S.host));
 p.money -= ev.cost;
-p.raisePoints = clamp((p.raisePoints || 0) + ev.raiseGain, 0, RAISE_POINT_MAX);
+p.raisePoints = clamp((p.raisePoints || 0) + ev.raiseGain, 0, RAISE_POINT_MAX); changeFriendRel(3);
 S.companyDoneDay = S.day;
 addMemory("会社の" + ev.label + "に行った（昇給ポイント+" + ev.raiseGain + "）。");
 saveGame(true);
@@ -2351,7 +2368,7 @@ p.raisePoints = clamp((p.raisePoints || 0) - priv.ev.declineLoss, 0, RAISE_POINT
 S.companyDoneDay = S.day;
 addMemory("ブッキング：会社の飲み会を断って、彼の店を優先した。");
 } else {
-p.friendRel = clamp(p.friendRel - priv.ev.declineRel, 0, 100);
+changeFriendRel(-priv.ev.declineRel);
 S.lastFriendEventDay = S.day;
 addMemory("ブッキング：" + priv.ev.friend + "の誘いを断って、彼の店を優先した。");
 }
@@ -2381,7 +2398,7 @@ addMemory("ブッキング：会社の飲み会に少しだけ顔を出してか
 const spend = Math.min(p.money, Math.floor(-priv.ev.playMoney / 2));
 p.money -= spend;
 p.stamina = clamp(p.stamina + Math.floor(priv.ev.playStamina / 2), 0, 100);
-p.friendRel = clamp(p.friendRel + Math.floor(priv.ev.playRel / 2), 0, 100);
+changeFriendRel(Math.floor(priv.ev.playRel / 2));
 S.lastFriendEventDay = S.day;
 addMemory("ブッキング：" + priv.ev.friend + "と少しだけ会ってから、遅れて店へ向かった。");
 }
@@ -2425,7 +2442,7 @@ const spend = Math.min(p.money, -ev.playMoney);
 const beforeStamina = p.stamina;
 p.money -= spend;
 p.stamina = clamp(p.stamina + ev.playStamina, 0, 100);
-p.friendRel = clamp(p.friendRel + ev.playRel, 0, 100);
+changeFriendRel(ev.playRel);
 const d = { money: -spend, stamina: p.stamina - beforeStamina, friendRel: ev.playRel };
 addMemory(ev.friend + "と遊びに行った。その夜は店に行かなかった。");
 saveGame(true);
@@ -2437,7 +2454,7 @@ $("toResult").onclick = () => resultPhase(before);
 }
 function doFriendDecline(ev) {
 const p = S.player;
-p.friendRel = clamp(p.friendRel - ev.declineRel, 0, 100);
+changeFriendRel(-ev.declineRel);
 addMemory(ev.friend + "の誘いを断った。少しだけ胸が痛んだ。");
 saveGame(true);
 if (S.limeReturn) { S.limeReturn = false; startDay(); return;}
@@ -5842,7 +5859,7 @@ mem,
 "放置で稼いだ額（累計）：" + yen(S.stats.idleEarned || 0),
 "所持金：" + yen(p.money) + "／借金：" + yen(debtTotal()) +
 "（友達から " + yen(p.debtFriend) + "、金融から " + yen(p.debtFinance) + "）",
-"体力：" + p.stamina + "／友達との関係：" + p.friendRel,
+"体力：" + p.stamina + "／友達：" + (p.friends == null? 5: p.friends) + "人（関係：" + p.friendRel + "）",
 "",
 "※ この続きを、この状況のまま会話で続けたい。"
 ].join("\n");
@@ -5875,7 +5892,7 @@ barHtml("支配欲", h.dominance || 0) +
 "<div class='statPanel you'><h3>" + (p.name || "あなた") + "の状態（あなた）</h3>" +
 barHtml("体力", p.stamina, "#7ee787") +
 barHtml("メンタル", (p.mental == null? 100: p.mental), "#8ab8ff") +
-barHtml("友達との関係", p.friendRel || 0, "#ffb86b") +
+barHtml("友達との関係", p.friendRel || 0, "#ffb86b") + "<div>友達：" + (p.friends == null? 5: p.friends) + " 人</div>" +
 (S.papas && S.papas.length? "<div>交流：パパ " + S.papas.length + " 人（" + S.papas.map(x => x.name + "（" + x.age + "）").join("、") + "）</div>": "") +
 "<div>仕事：" + job().name + "（月収 " + yen(effSalary()) + "）／所持金：" + yen(p.money) + "</div>" +
 "<div>副業：" + (SIDE_GIGS.filter(g => gigActive(g.id)).map(g => g.name).join("、") || "なし") + (S.papaUnlocked ? "／パパ活：はじめている" : "") + "</div>" +
