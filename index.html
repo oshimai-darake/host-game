@@ -1280,7 +1280,7 @@ response: [ { name: "愛那", text: "「よ、様子見かあ……そうだよ�
 response: [ { name: "愛那", text: "「笑顔とかそんな気にしてなかったけど……{{user}}がいうなら自信持とうかな」"}],
 memory: "初日に「笑顔がよかった」と伝えたら、彼は少し自信を持ったようだった。"}
 ]}},
-{ id: "normal1", when: "normal", lines: [
+{ id: "normal1", when: "normal", rank: 0, lines: [
 { name: "", text: "彼は少し遅れて席に着いた。ネクタイがほんの少し曲がっている。"},
 { name: "愛那", text: "「さっき、別のテーブルで先輩のヘルプに入ってた。……俺、まだ全然役に立てなくて」"},
 { name: "愛那", text: "「指名の客ゼロの日が続くと、店にいる意味あるのかなって思うんだ」"}
@@ -1294,7 +1294,7 @@ response: [ { name: "愛那", text: "「焦るなって言われると、逆に�
 { label: "「ネクタイ、曲がってるよ」", axis: "strict", effects: { confidence: 1, trust: 4},
 response: [ { name: "愛那", text: "「え、あ……ほんとだ。……そういうの、言ってくれるの、{{user}}だけだよ」"}]}
 ]}},
-{ id: "normal2", when: "normal", lines: [
+{ id: "normal2", when: "normal", rank: 0, lines: [
 { name: "", text: "今日の彼は、少し疲れた顔をしている。笑顔の作り方が、いつもよりぎこちない。"},
 { name: "愛那", text: "「昼間、就活の面接で落ちてさ。ホストも就活も中途半端で……俺、何やってんだろ」"}
 ],
@@ -1307,7 +1307,7 @@ response: [ { name: "愛那", text: "「……ありがとう。何も聞かな�
 { label: "「今日は早く帰って休みな」", axis: "strict", effects: { confidence: 1, trust: 3},
 response: [ { name: "愛那", text: "「客に言われる台詞じゃないよな、それ。……でも、嬉しい」"}]}
 ]}},
-{ id: "normal3", when: "normal", lines: [
+{ id: "normal3", when: "normal", rank: 0, lines: [
 { name: "", text: "席に着くなり、彼はグラスを両手で持って、少しだけ身を乗り出した。" },
 { name: "愛那", text: "「今日さ、先輩に『笑顔、良くなった』って言われたんだ。……{{user}}のおかげかも」" }
 ],
@@ -1319,7 +1319,7 @@ response: [ { name: "愛那", text: "「……そう言われると、もっと�
 { label: "「じゃあ今日も笑って」", axis: "strict", effects: { confidence: 2, trust: 2},
 response: [ { name: "愛那", text: "「はい。……どう？　練習の成果、出てる？」"}]}
 ]}},
-{ id: "normal4", when: "normal", lines: [
+{ id: "normal4", when: "normal", rank: 0, lines: [
 { name: "", text: "店内は少し混んでいて、彼は忙しそうに、それでも丁寧にグラスを置いた。" },
 { name: "愛那", text: "「ごめん、今日バタバタしてて。……{{user}}の席が一番落ち着く」" }
 ],
@@ -1331,7 +1331,7 @@ response: [ { name: "愛那", text: "「そうだよな。暇な日より、ず�
 { label: "「落ち着く場所、増やしな」", axis: "strict", effects: { confidence: 3, dependence: -2},
 response: [ { name: "愛那", text: "「……うん。でも、今はここがいい」"}]}
 ]}},
-{ id: "normal5", when: "normal", lines: [
+{ id: "normal5", when: "normal", rank: 0, lines: [
 { name: "", text: "彼は少し眠そうに目を擦って、慌てて姿勢を正した。" },
 { name: "愛那", text: "「あ、ごめん。昼間、資格の勉強してて。……眠い顔、見せちゃった」" }
 ],
@@ -1343,7 +1343,7 @@ response: [ { name: "愛那", text: "「建築関係。……いつか、ちゃ�
 { label: "「睡眠も大事だよ」", axis: "strict", effects: { trust: 3, confidence: 1},
 response: [ { name: "愛那", text: "「……はい。今日は早く寝る、たぶん」"}]}
 ]}},
-{ id: "normal6", when: "normal", lines: [
+{ id: "normal6", when: "normal", rank: 0, lines: [
 { name: "", text: "彼はメニューを開いて、少しだけ迷うような顔をした。" },
 { name: "愛那", text: "「{{user}}って、いつも同じもの頼むよね。……俺、そういうの覚えるの得意なんだ」" }
 ],
@@ -1354,6 +1354,294 @@ response: [ { name: "愛那", text: "「えへへ。……そういうの、大�
 response: [ { name: "愛那", text: "「お、冒険だね。じゃあ一緒に選ぼう」"}]},
 { label: "「他の客のも覚えてるの？」", axis: "strict", effects: { dominance: 2, trust: 1},
 response: [ { name: "愛那", text: "「……{{user}}のだけ、ちゃんと覚えてる。ほんとだよ」"}]}
+]}},
+{ id: "normal_r1_1", when: "normal", rank: 1, lines: [
+{ name: "", text: "彼は少し慣れた手つきでグラスを置いて、ほっとした顔をした。" },
+{ name: "愛那", text: "「平ホストって呼ばれると、まだ慣れなくて。……でも、悪くない響きだよね」" }
+], choice: { options: [
+{ label: "「似合ってるよ」", axis: "pamper", effects: { confidence: 4, affection: 2}, response: [ { name: "愛那", text: "「……ほんと？　じゃあ、もっと似合うようになる」"}]},
+{ label: "「次は指名ホストだね」", axis: "equal", effects: { confidence: 5, trust: 2}, response: [ { name: "愛那", text: "「うん。……{{user}}と一緒に、そこまで行きたい」"}]},
+{ label: "「浮かれてない？」", axis: "strict", effects: { confidence: 2, trust: 2}, response: [ { name: "愛那", text: "「浮かれてるかも。……でも、足元は見てるつもり」"}]}
+]}},
+{ id: "normal_r1_2", when: "normal", rank: 1, lines: [
+{ name: "", text: "店内が少し賑やかで、彼は他のテーブルにも目を配りながら座った。" },
+{ name: "愛那", text: "「最近、ヘルプで呼ばれることが増えて。……役に立てるの、嬉しいんだ」" }
+], choice: { options: [
+{ label: "「頼られてるね」", axis: "pamper", effects: { confidence: 4, affection: 2}, response: [ { name: "愛那", text: "「……うん。必要とされるって、こういうことかも」"}]},
+{ label: "「無理はしないで」", axis: "equal", effects: { trust: 3, confidence: 2}, response: [ { name: "愛那", text: "「大丈夫。{{user}}の前では、ちゃんと休む」"}]},
+{ label: "「私の席、忘れないで」", axis: "strict", effects: { dependence: 3, affection: 2}, response: [ { name: "愛那", text: "「忘れるわけない。……一番大事な席だよ」"}]}
+]}},
+{ id: "normal_r1_3", when: "normal", rank: 1, lines: [
+{ name: "", text: "彼はメニューを開いて、少しだけ得意げに指さした。" },
+{ name: "愛那", text: "「この割りもの、新しく入ったんだ。……{{user}}、試してみる？」" }
+], choice: { options: [
+{ label: "「愛那のおすすめなら」", axis: "pamper", effects: { affection: 3, trust: 2}, response: [ { name: "愛那", text: "「じゃあ、俺が作る。……うまくできたら褒めて」"}]},
+{ label: "「いつものがいい」", axis: "equal", effects: { trust: 3}, response: [ { name: "愛那", text: "「了解。……いつもの、覚えてるよ」"}]},
+{ label: "「営業トーク？」", axis: "strict", effects: { confidence: 2, trust: 2}, response: [ { name: "愛那", text: "「違うよ。……たぶん、半分くらいは本音」"}]}
+]}},
+{ id: "normal_r1_4", when: "normal", rank: 1, lines: [
+{ name: "", text: "彼は少し疲れた顔で、それでも笑って席に着いた。" },
+{ name: "愛那", text: "「今日、昼間に就活の書類書いてて。……両立って、難しいね」" }
+], choice: { options: [
+{ label: "「応援してる」", axis: "pamper", effects: { confidence: 4, affection: 2}, response: [ { name: "愛那", text: "「……ありがとう。その言葉で、もう少し頑張れる」"}]},
+{ label: "「どっちも大事にしな」", axis: "equal", effects: { trust: 4}, response: [ { name: "愛那", text: "「うん。……中途半端にだけは、ならないようにする」"}]},
+{ label: "「ホストに専念したら？」", axis: "strict", effects: { confidence: 2, dependence: 2}, response: [ { name: "愛那", text: "「……まだ、決められない。ごめん」"}]}
+]}},
+{ id: "normal_r1_5", when: "normal", rank: 1, lines: [
+{ name: "", text: "彼はグラスを拭きながら、ふと思い出したように言った。" },
+{ name: "愛那", text: "「{{user}}が初めて来た日、覚えてる？　俺、あの日すごく緊張してて」" }
+], choice: { options: [
+{ label: "「覚えてるよ」", axis: "pamper", effects: { affection: 3, trust: 3}, response: [ { name: "愛那", text: "「……よかった。俺だけの思い出じゃなくて」"}]},
+{ label: "「あれから変わったね」", axis: "equal", effects: { confidence: 4, trust: 2}, response: [ { name: "愛那", text: "「変わったかな。……{{user}}のおかげだと思う」"}]},
+{ label: "「今も緊張してる？」", axis: "strict", effects: { trust: 3}, response: [ { name: "愛那", text: "「するよ。……でも、嬉しい緊張に変わった」"}]}
+]}},
+{ id: "normal_r1_6", when: "normal", rank: 1, lines: [
+{ name: "", text: "店のBGMが変わって、彼は少しだけリズムに乗るように頷いた。" },
+{ name: "愛那", text: "「この曲、好きなんだ。シティポップ。……{{user}}は音楽、聴く？」" }
+], choice: { options: [
+{ label: "「愛那のおすすめ教えて」", axis: "pamper", effects: { affection: 3, trust: 2}, response: [ { name: "愛那", text: "「じゃあ今度、リスト作ってくる。……楽しみにしてて」"}]},
+{ label: "「私も好き」", axis: "equal", effects: { trust: 4}, response: [ { name: "愛那", text: "「ほんと？　……なんか、嬉しいな」"}]},
+{ label: "「仕事中にノリすぎ」", axis: "strict", effects: { confidence: 2, trust: 2}, response: [ { name: "愛那", text: "「ごめんごめん。……でも、いい曲なんだよ」"}]}
+]}},
+{ id: "normal_r2_1", when: "normal", rank: 2, lines: [
+{ name: "", text: "彼は少し余裕のある笑顔で席に着いた。ネクタイは、もう曲がっていない。" },
+{ name: "愛那", text: "「指名ホスト、だって。……{{user}}、僕をここまで連れてきてくれてありがとう」" }
+], choice: { options: [
+{ label: "「まだ通過点だよ」", axis: "equal", effects: { confidence: 5, trust: 2}, response: [ { name: "愛那", text: "「うん。……もっと上、見せたい」"}]},
+{ label: "「誇らしいよ」", axis: "pamper", effects: { confidence: 4, affection: 3}, response: [ { name: "愛那", text: "「……その言葉、日記に書くこと増えちゃった」"}]},
+{ label: "「一人称、変わったね」", axis: "strict", effects: { trust: 3}, response: [ { name: "愛那", text: "「あ、気づいた？　……営業用。素は、まだ俺だよ」"}]}
+]}},
+{ id: "normal_r2_2", when: "normal", rank: 2, lines: [
+{ name: "", text: "他のテーブルから声がかかって、彼は軽く会釈してから座った。" },
+{ name: "愛那", text: "「最近、他のお客さんにも名前覚えてもらえて。……でも、一番は{{user}}だよ」" }
+], choice: { options: [
+{ label: "「嬉しい」", axis: "pamper", effects: { affection: 4, dependence: 2}, response: [ { name: "愛那", text: "「ほんとだよ。……疑わないで」"}]},
+{ label: "「人気者だね」", axis: "equal", effects: { confidence: 4, trust: 2}, response: [ { name: "愛那", text: "「まだまだ。……{{user}}に恥じないくらいには、なりたい」"}]},
+{ label: "「他の子にも言ってる？」", axis: "strict", effects: { trust: 2, dominance: 2}, response: [ { name: "愛那", text: "「言ってない。……言えるのは、{{user}}だけ」"}]}
+]}},
+{ id: "normal_r2_3", when: "normal", rank: 2, lines: [
+{ name: "", text: "彼はグラスを差し出して、少しだけ悪戯っぽく笑った。" },
+{ name: "愛那", text: "「今日は僕が作るね。……味の感想、聞かせて」" }
+], choice: { options: [
+{ label: "「美味しい」", axis: "pamper", effects: { confidence: 3, affection: 3}, response: [ { name: "愛那", text: "「よかった。……練習した甲斐があった」"}]},
+{ label: "「上手くなったね」", axis: "equal", effects: { confidence: 5, trust: 2}, response: [ { name: "愛那", text: "「{{user}}に褒められると、一番伸びる気がする」"}]},
+{ label: "「普通」", axis: "strict", effects: { confidence: 1, trust: 3}, response: [ { name: "愛那", text: "「普通かあ。……次は、普通以上にしてみせる」"}]}
+]}},
+{ id: "normal_r2_4", when: "normal", rank: 2, lines: [
+{ name: "", text: "店内が落ち着いて、彼は少しだけ声を落とした。" },
+{ name: "愛那", text: "「締め日のこと考えると、眠れなくて。……{{user}}の顔見ると、落ち着く」" }
+], choice: { options: [
+{ label: "「大丈夫、ついてる」", axis: "pamper", effects: { dependence: 4, affection: 3}, response: [ { name: "愛那", text: "「……うん。{{user}}がいるから、頑張れる」"}]},
+{ label: "「数字より大事なものあるよ」", axis: "equal", effects: { trust: 4, confidence: 2}, response: [ { name: "愛那", text: "「……そうだね。忘れそうになるけど」"}]},
+{ label: "「眠れないのは良くない」", axis: "strict", effects: { trust: 3}, response: [ { name: "愛那", text: "「はい。……今日はちゃんと寝る、約束」"}]}
+]}},
+{ id: "normal_r2_5", when: "normal", rank: 2, lines: [
+{ name: "", text: "彼は新しい名刺を、少し照れくさそうに差し出した。" },
+{ name: "愛那", text: "「名刺、作り直したんだ。……一番最初に渡すのは、{{user}}って決めてた」" }
+], choice: { options: [
+{ label: "「大切にする」", axis: "pamper", effects: { affection: 4, trust: 3}, response: [ { name: "愛那", text: "「……ありがとう。捨てないでね」"}]},
+{ label: "「立派になったね」", axis: "equal", effects: { confidence: 5, trust: 2}, response: [ { name: "愛那", text: "「まだまだだよ。……でも、嬉しい」"}]},
+{ label: "「何枚配るつもり？」", axis: "strict", effects: { dominance: 2, trust: 2}, response: [ { name: "愛那", text: "「{{user}}の分は、特別。……それだけ」"}]}
+]}},
+{ id: "normal_r2_6", when: "normal", rank: 2, lines: [
+{ name: "", text: "彼はふと、店の入口の方を見てから笑った。" },
+{ name: "愛那", text: "「昔は客引きが怖くて。……今は、{{user}}が来る日は入口が楽しみなんだ」" }
+], choice: { options: [
+{ label: "「迎えに来てくれるの？」", axis: "pamper", effects: { affection: 3, dependence: 3}, response: [ { name: "愛那", text: "「うん。……待ってたよ、って言いたくて」"}]},
+{ label: "「成長したね」", axis: "equal", effects: { confidence: 4, trust: 3}, response: [ { name: "愛那", text: "「{{user}}が見ててくれたからだよ」"}]},
+{ label: "「他の客も迎えてる？」", axis: "strict", effects: { trust: 2, dominance: 2}, response: [ { name: "愛那", text: "「迎えてるけど。……気持ちは、別」"}]}
+]}},
+{ id: "normal_r3_1", when: "normal", rank: 3, lines: [
+{ name: "", text: "彼は人気ホストらしく、堂々と席に着いた。それでも目線は柔らかい。" },
+{ name: "愛那", text: "「人気ホスト、だって。……{{user}}、僕の夢、覚えてる？　名前が載ること」" }
+], choice: { options: [
+{ label: "「叶ったね」", axis: "equal", effects: { confidence: 5, trust: 3}, response: [ { name: "愛那", text: "「うん。……次は、もっと大きい夢にする」"}]},
+{ label: "「自慢の推しだよ」", axis: "pamper", effects: { confidence: 4, affection: 4}, response: [ { name: "愛那", text: "「……その言葉で、今日も頑張れる」"}]},
+{ label: "「浮かれるなよ」", axis: "strict", effects: { confidence: 3, trust: 2}, response: [ { name: "愛那", text: "「浮かれてない。……たぶん、少しだけ」"}]}
+]}},
+{ id: "normal_r3_2", when: "normal", rank: 3, lines: [
+{ name: "", text: "他のホストが挨拶に来て、彼は慣れた様子で応じてから座った。" },
+{ name: "愛那", text: "「後輩に相談されることが増えて。……僕でいいのかなって、まだ思う」" }
+], choice: { options: [
+{ label: "「頼れる先輩だね」", axis: "pamper", effects: { confidence: 5, affection: 2}, response: [ { name: "愛那", text: "「……{{user}}にそう言われると、自信になる」"}]},
+{ label: "「教えるのも勉強だよ」", axis: "equal", effects: { confidence: 4, trust: 3}, response: [ { name: "愛那", text: "「学びは生涯の財産、だね」"}]},
+{ label: "「自分の客を大事にしな」", axis: "strict", effects: { dependence: 3, trust: 2}, response: [ { name: "愛那", text: "「もちろん。……{{user}}が一番だよ」"}]}
+]}},
+{ id: "normal_r3_3", when: "normal", rank: 3, lines: [
+{ name: "", text: "彼はシャンパングラスを磨きながら、少し笑った。" },
+{ name: "愛那", text: "「最近、シャンパンの音が怖くなくなって。……慣れって、すごいね」" }
+], choice: { options: [
+{ label: "「貫禄出てきた」", axis: "pamper", effects: { confidence: 4, affection: 3}, response: [ { name: "愛那", text: "「貫禄かあ。……中身は、まだ{{user}}に甘えたいけど」"}]},
+{ label: "「昔は怯えてたね」", axis: "equal", effects: { trust: 4}, response: [ { name: "愛那", text: "「覚えててくれたんだ。……嬉しい」"}]},
+{ label: "「調子に乗るな」", axis: "strict", effects: { confidence: 2, trust: 3}, response: [ { name: "愛那", text: "「はい。……{{user}}の前では、素でいる」"}]}
+]}},
+{ id: "normal_r3_4", when: "normal", rank: 3, lines: [
+{ name: "", text: "店内が賑やかで、彼は少しだけ声を近づけた。" },
+{ name: "愛那", text: "「今日も来てくれて、ありがとう。……{{user}}が来る日は、店が明るく見える」" }
+], choice: { options: [
+{ label: "「私も楽しみだった」", axis: "pamper", effects: { affection: 4, dependence: 3}, response: [ { name: "愛那", text: "「ほんと？　……じゃあ、両思いだね、楽しみが」"}]},
+{ label: "「営業トーク上手くなった」", axis: "equal", effects: { trust: 3, confidence: 2}, response: [ { name: "愛那", text: "「営業じゃないよ。……半分は」"}]},
+{ label: "「他の客にも言う？」", axis: "strict", effects: { dominance: 3, trust: 2}, response: [ { name: "愛那", text: "「言わない。……{{user}}だけ」"}]}
+]}},
+{ id: "normal_r3_5", when: "normal", rank: 3, lines: [
+{ name: "", text: "彼は少し疲れた顔を隠すように笑った。" },
+{ name: "愛那", text: "「売れてくると、休むのが怖くて。……でも、{{user}}の前では休める」" }
+], choice: { options: [
+{ label: "「休んでいいんだよ」", axis: "pamper", effects: { dependence: 4, affection: 3}, response: [ { name: "愛那", text: "「……うん。ここが、僕の休憩所」"}]},
+{ label: "「体が資本だよ」", axis: "equal", effects: { trust: 4}, response: [ { name: "愛那", text: "「はい。……{{user}}に言われると、守りたくなる」"}]},
+{ label: "「無理して倒れたら怒る」", axis: "strict", effects: { trust: 3, confidence: 2}, response: [ { name: "愛那", text: "「怒られたくないから、無理しない。約束」"}]}
+]}},
+{ id: "normal_r3_6", when: "normal", rank: 3, lines: [
+{ name: "", text: "彼はふと、真面目な顔で言った。" },
+{ name: "愛那", text: "「{{user}}、僕のこと、最初に見つけてくれた人だよね。……忘れない」" }
+], choice: { options: [
+{ label: "「私も忘れない」", axis: "pamper", effects: { affection: 5, trust: 3}, response: [ { name: "愛那", text: "「……うん。二人の、約束だね」"}]},
+{ label: "「これからも見てるよ」", axis: "equal", effects: { confidence: 5, trust: 3}, response: [ { name: "愛那", text: "「見てて。……もっと上に行くから」"}]},
+{ label: "「大げさだよ」", axis: "strict", effects: { trust: 3}, response: [ { name: "愛那", text: "「大げさじゃない。……ほんとのこと」"}]}
+]}},
+{ id: "normal_r4_1", when: "normal", rank: 4, lines: [
+{ name: "", text: "彼は幹部補佐として、店全体を見渡してから席に着いた。" },
+{ name: "愛那", text: "「幹部補佐、だって。……後輩の面倒も見るようになったよ、{{user}}」" }
+], choice: { options: [
+{ label: "「立派になったね」", axis: "equal", effects: { confidence: 5, trust: 3}, response: [ { name: "愛那", text: "「{{user}}が見ててくれたからだよ」"}]},
+{ label: "「忙しそう」", axis: "pamper", effects: { affection: 3, dependence: 2}, response: [ { name: "愛那", text: "「忙しいけど。……{{user}}との時間は、別腹」"}]},
+{ label: "「自分の売上も大事に」", axis: "strict", effects: { confidence: 3, trust: 2}, response: [ { name: "愛那", text: "「もちろん。……数字も、気持ちも」"}]}
+]}},
+{ id: "normal_r4_2", when: "normal", rank: 4, lines: [
+{ name: "", text: "後輩ホストが挨拶に来て、彼は優しく頷いてから座った。" },
+{ name: "愛那", text: "「あの子、昔の僕みたいで。……つい、気になっちゃう」" }
+], choice: { options: [
+{ label: "「いい先輩だね」", axis: "pamper", effects: { confidence: 4, affection: 3}, response: [ { name: "愛那", text: "「……{{user}}に育てられた分、返したいんだ」"}]},
+{ label: "「教えすぎないように」", axis: "equal", effects: { trust: 3, confidence: 2}, response: [ { name: "愛那", text: "「うん。……自分の足で立てるように、ね」"}]},
+{ label: "「私より後輩？」", axis: "strict", effects: { dominance: 3, affection: 2}, response: [ { name: "愛那", text: "「違うよ。……一番は、変わらない」"}]}
+]}},
+{ id: "normal_r4_3", when: "normal", rank: 4, lines: [
+{ name: "", text: "彼は店の売上表をちらりと見て、少し笑った。" },
+{ name: "愛那", text: "「締め日の数字、読めるようになってきて。……成長したかな」" }
+], choice: { options: [
+{ label: "「成長したよ」", axis: "pamper", effects: { confidence: 5, affection: 2}, response: [ { name: "愛那", text: "「{{user}}に言われると、ほんとにそう思える」"}]},
+{ label: "「次は幹部だね」", axis: "equal", effects: { confidence: 5, trust: 2}, response: [ { name: "愛那", text: "「うん。……{{user}}と一緒に、登りたい」"}]},
+{ label: "「数字に囚われるな」", axis: "strict", effects: { trust: 4}, response: [ { name: "愛那", text: "「……うん。大事なのは、そこじゃない」"}]}
+]}},
+{ id: "normal_r4_4", when: "normal", rank: 4, lines: [
+{ name: "", text: "彼は少しだけ肩を回して、ほっと息をついた。" },
+{ name: "愛那", text: "「今日は店のトラブル対応でバタバタして。……{{user}}の顔見て、やっと落ち着いた」" }
+], choice: { options: [
+{ label: "「お疲れさま」", axis: "pamper", effects: { dependence: 4, affection: 3}, response: [ { name: "愛那", text: "「ありがとう。……この一言で、全部報われる」"}]},
+{ label: "「頼られてるね」", axis: "equal", effects: { confidence: 4, trust: 3}, response: [ { name: "愛那", text: "「頼られるのは、嬉しいことだね」"}]},
+{ label: "「無理は禁物」", axis: "strict", effects: { trust: 3}, response: [ { name: "愛那", text: "「はい。……{{user}}の前では、無理しない」"}]}
+]}},
+{ id: "normal_r4_5", when: "normal", rank: 4, lines: [
+{ name: "", text: "彼はグラスを差し出して、少し得意げに言った。" },
+{ name: "愛那", text: "「後輩に『愛那さんみたいになりたい』って言われて。……照れくさかった」" }
+], choice: { options: [
+{ label: "「自慢だね」", axis: "pamper", effects: { confidence: 5, affection: 3}, response: [ { name: "愛那", text: "「自慢は、{{user}}の方だよ」"}]},
+{ label: "「目標にされるってすごい」", axis: "equal", effects: { confidence: 5, trust: 2}, response: [ { name: "愛那", text: "「……責任、感じるね」"}]},
+{ label: "「調子に乗らないで」", axis: "strict", effects: { confidence: 2, trust: 3}, response: [ { name: "愛那", text: "「乗らない。……{{user}}がブレーキかけてくれるから」"}]}
+]}},
+{ id: "normal_r4_6", when: "normal", rank: 4, lines: [
+{ name: "", text: "彼はふと、静かな声で言った。" },
+{ name: "愛那", text: "「{{user}}、僕がここまで来れたの、偶然じゃないと思ってる。……ありがとう」" }
+], choice: { options: [
+{ label: "「私も嬉しい」", axis: "pamper", effects: { affection: 5, trust: 3}, response: [ { name: "愛那", text: "「……うん。まだ、途中だよ」"}]},
+{ label: "「これからも応援する」", axis: "equal", effects: { confidence: 5, trust: 4}, response: [ { name: "愛那", text: "「約束守ってくれたんだね。……僕も、守る」"}]},
+{ label: "「礼は結果で」", axis: "strict", effects: { confidence: 4, trust: 2}, response: [ { name: "愛那", text: "「はい。……見てて」"}]}
+]}},
+{ id: "normal_r5_1", when: "normal", rank: 5, lines: [
+{ name: "", text: "彼はNo.2として、店の空気を背負って席に着いた。" },
+{ name: "愛那", text: "「No.2、だって。……あと一歩、{{user}}。一番の景色、一緒に見よう」" }
+], choice: { options: [
+{ label: "「楽しみにしてる」", axis: "equal", effects: { confidence: 5, trust: 3}, response: [ { name: "愛那", text: "「うん。……必ず、連れて行く」"}]},
+{ label: "「もう十分すごいよ」", axis: "pamper", effects: { confidence: 4, affection: 4}, response: [ { name: "愛那", text: "「十分じゃない。……{{user}}には、一番を見せたい」"}]},
+{ label: "「油断するな」", axis: "strict", effects: { confidence: 3, trust: 3}, response: [ { name: "愛那", text: "「しない。……最後まで、走る」"}]}
+]}},
+{ id: "normal_r5_2", when: "normal", rank: 5, lines: [
+{ name: "", text: "他のホストたちが一目置く様子で、彼は自然に座った。" },
+{ name: "愛那", text: "「後輩たちが、僕の接客を見に来るんだ。……変な緊張する」" }
+], choice: { options: [
+{ label: "「お手本だね」", axis: "pamper", effects: { confidence: 5, affection: 2}, response: [ { name: "愛那", text: "「お手本は、{{user}}の前でだけ素直でいること、かな」"}]},
+{ label: "「見られるのも仕事」", axis: "equal", effects: { confidence: 4, trust: 3}, response: [ { name: "愛那", text: "「そうだね。……背筋、伸ばす」"}]},
+{ label: "「私の前では素でいて」", axis: "strict", effects: { dependence: 4, trust: 3}, response: [ { name: "愛那", text: "「うん。……ここでは、俺でいられる」"}]}
+]}},
+{ id: "normal_r5_3", when: "normal", rank: 5, lines: [
+{ name: "", text: "彼は少し疲れた顔で、それでも笑った。" },
+{ name: "愛那", text: "「No.1との差、数字で見えると悔しくて。……{{user}}、僕、負けたくない」" }
+], choice: { options: [
+{ label: "「応援してる」", axis: "pamper", effects: { dependence: 4, affection: 3}, response: [ { name: "愛那", text: "「……その言葉が、一番の力になる」"}]},
+{ label: "「焦らずいこう」", axis: "equal", effects: { trust: 4, confidence: 2}, response: [ { name: "愛那", text: "「うん。……{{user}}のペースで、登る」"}]},
+{ label: "「悔しさを力にしな」", axis: "strict", effects: { confidence: 5, trust: 2}, response: [ { name: "愛那", text: "「はい。……見てて」"}]}
+]}},
+{ id: "normal_r5_4", when: "normal", rank: 5, lines: [
+{ name: "", text: "店内が静かになって、彼は声を落とした。" },
+{ name: "愛那", text: "「売れるほど、孤独になるって言うけど。……{{user}}がいるから、大丈夫」" }
+], choice: { options: [
+{ label: "「ずっと側にいる」", axis: "pamper", effects: { affection: 5, dependence: 4}, response: [ { name: "愛那", text: "「……約束だよ。忘れない」"}]},
+{ label: "「孤独じゃないよ」", axis: "equal", effects: { trust: 5}, response: [ { name: "愛那", text: "「うん。……二人は、特別だもんね」"}]},
+{ label: "「甘えすぎ」", axis: "strict", effects: { dominance: 3, trust: 2}, response: [ { name: "愛那", text: "「甘えさせて。……{{user}}にだけ」"}]}
+]}},
+{ id: "normal_r5_5", when: "normal", rank: 5, lines: [
+{ name: "", text: "彼は新しいスーツの袖を、少し照れて直した。" },
+{ name: "愛那", text: "「スーツ、新調したんだ。……{{user}}、どう？　似合ってる？」" }
+], choice: { options: [
+{ label: "「かっこいい」", axis: "pamper", effects: { confidence: 5, affection: 3}, response: [ { name: "愛那", text: "「よかった。……明日もそう思ってね」"}]},
+{ label: "「貫禄ある」", axis: "equal", effects: { confidence: 5, trust: 2}, response: [ { name: "愛那", text: "「貫禄かあ。……中身は、まだ甘えん坊だけど」"}]},
+{ label: "「着こなせてる？」", axis: "strict", effects: { confidence: 3, trust: 3}, response: [ { name: "愛那", text: "「着こなしてみせる。……{{user}}のために」"}]}
+]}},
+{ id: "normal_r5_6", when: "normal", rank: 5, lines: [
+{ name: "", text: "彼はふと、真剣な顔で言った。" },
+{ name: "愛那", text: "「{{user}}、No.1になったら、最初に報告するのは{{user}}って決めてる」" }
+], choice: { options: [
+{ label: "「待ってる」", axis: "pamper", effects: { affection: 5, trust: 4}, response: [ { name: "愛那", text: "「うん。……もうすぐだよ」"}]},
+{ label: "「一緒に祝おう」", axis: "equal", effects: { confidence: 5, trust: 3}, response: [ { name: "愛那", text: "「約束。……シャンパン、開けようね」"}]},
+{ label: "「口だけにならないで」", axis: "strict", effects: { confidence: 4, trust: 2}, response: [ { name: "愛那", text: "「ならない。……結果で、見せる」"}]}
+]}},
+{ id: "normal_r6_1", when: "normal", rank: 6, lines: [
+{ name: "", text: "彼はNo.1として、店の中心に座った。それでも笑顔は、あの頃のままだった。" },
+{ name: "愛那", text: "「No.1、だよ、{{user}}。……ここまで、連れてきてくれてありがとう」" }
+], choice: { options: [
+{ label: "「おめでとう」", axis: "equal", effects: { confidence: 5, trust: 4}, response: [ { name: "愛那", text: "「ありがとう。……二人の、優勝だね」"}]},
+{ label: "「自慢のNo.1だよ」", axis: "pamper", effects: { confidence: 5, affection: 5}, response: [ { name: "愛那", text: "「……その言葉、日記の一番最初に書く」"}]},
+{ label: "「守る方が大変だよ」", axis: "strict", effects: { confidence: 4, trust: 3}, response: [ { name: "愛那", text: "「守るよ。……{{user}}と一緒に」"}]}
+]}},
+{ id: "normal_r6_2", when: "normal", rank: 6, lines: [
+{ name: "", text: "後輩たちが憧れの目で見る中、彼は自然に席に着いた。" },
+{ name: "愛那", text: "「後輩に『どうすればNo.1になれますか』って聞かれて。……答えは、{{user}}みたいな人に出会うこと、かな」" }
+], choice: { options: [
+{ label: "「嬉しいこと言うね」", axis: "pamper", effects: { affection: 5, dependence: 3}, response: [ { name: "愛那", text: "「本音だよ。……ずっと、そう思ってる」"}]},
+{ label: "「努力も大事だよ」", axis: "equal", effects: { confidence: 4, trust: 4}, response: [ { name: "愛那", text: "「うん。……努力と、出会いと」"}]},
+{ label: "「後輩に真似できないよ」", axis: "strict", effects: { dominance: 3, trust: 2}, response: [ { name: "愛那", text: "「真似できない関係だもんね、僕ら」"}]}
+]}},
+{ id: "normal_r6_3", when: "normal", rank: 6, lines: [
+{ name: "", text: "彼は少し疲れた顔で、それでも穏やかに笑った。" },
+{ name: "愛那", text: "「No.1の重圧、あるけど。……{{user}}の前では、ただの俺に戻れる」" }
+], choice: { options: [
+{ label: "「休んでいいよ」", axis: "pamper", effects: { dependence: 5, affection: 4}, response: [ { name: "愛那", text: "「……うん。ここが、僕の帰る場所」"}]},
+{ label: "「背負いすぎないで」", axis: "equal", effects: { trust: 5}, response: [ { name: "愛那", text: "「はい。……{{user}}に言われると、軽くなる」"}]},
+{ label: "「No.1らしくしな」", axis: "strict", effects: { confidence: 4, trust: 3}, response: [ { name: "愛那", text: "「No.1らしく、{{user}}に甘える。……だめ？」"}]}
+]}},
+{ id: "normal_r6_4", when: "normal", rank: 6, lines: [
+{ name: "", text: "店内が賑やかで、彼は少しだけ身を乗り出した。" },
+{ name: "愛那", text: "「今日も来てくれて、ありがとう。……No.1になっても、一番嬉しいのは{{user}}の来店だよ」" }
+], choice: { options: [
+{ label: "「私も一番楽しみ」", axis: "pamper", effects: { affection: 5, dependence: 4}, response: [ { name: "愛那", text: "「両思いだね。……ずっと、そうでいたい」"}]},
+{ label: "「営業トーク？」", axis: "equal", effects: { trust: 4}, response: [ { name: "愛那", text: "「営業じゃない。……本音の、全部」"}]},
+{ label: "「他の客に悪いよ」", axis: "strict", effects: { dominance: 3, trust: 3}, response: [ { name: "愛那", text: "「悪いけど。……譲れないところ」"}]}
+]}},
+{ id: "normal_r6_5", when: "normal", rank: 6, lines: [
+{ name: "", text: "彼はふと、懐かしそうに店を見渡した。" },
+{ name: "愛那", text: "「最初は指名ゼロで、客引きが怖くて。……{{user}}、覚えてる？」" }
+], choice: { options: [
+{ label: "「全部覚えてる」", axis: "pamper", effects: { affection: 5, trust: 5}, response: [ { name: "愛那", text: "「……よかった。二人の、歴史だね」"}]},
+{ label: "「遠くまで来たね」", axis: "equal", effects: { confidence: 5, trust: 4}, response: [ { name: "愛那", text: "「うん。……まだ、続くよ」"}]},
+{ label: "「感傷に浸るな」", axis: "strict", effects: { confidence: 3, trust: 4}, response: [ { name: "愛那", text: "「浸らせて。……今日だけ」"}]}
+]}},
+{ id: "normal_r6_6", when: "normal", rank: 6, lines: [
+{ name: "", text: "彼は真っ直ぐに目を見て言った。" },
+{ name: "愛那", text: "「{{user}}、僕の夢は叶った。……次の夢は、{{user}}と一緒に決めたい」" }
+], choice: { options: [
+{ label: "「一緒に決めよう」", axis: "pamper", effects: { affection: 5, dependence: 4}, response: [ { name: "愛那", text: "「うん。……約束だよ」"}]},
+{ label: "「楽しみにしてる」", axis: "equal", effects: { confidence: 5, trust: 4}, response: [ { name: "愛那", text: "「見てて。……もっと、幸せにする」"}]},
+{ label: "「まずは休みな」", axis: "strict", effects: { trust: 4}, response: [ { name: "愛那", text: "「はい。……{{user}}の言うことは、聞く」"}]}
 ]}},
 { id: "down", when: "down", lines: [
 { name: "", text: "彼はグラスを両手で包んで、しばらく黙っていた。"},
@@ -5035,8 +5323,8 @@ if (rankIndex() >= 2 && !S.rivalDone) { S.rivalDone = true; saveGame(true); retu
 S.seenScenes = S.seenScenes || [];
 if (S.host.confidence < 30 && !S.seenScenes.includes("down")) { S.seenScenes.push("down"); saveGame(true); return NIGHT_SCENES.find(s => s.when === "down"); }
 if (S.host.trust >= 50 && !S.seenScenes.includes("trust")) { S.seenScenes.push("trust"); saveGame(true); return NIGHT_SCENES.find(s => s.when === "trust"); }
-const normals = NIGHT_SCENES.filter(s => s.when === "normal" && s.id !== S.lastSceneId);
-const scene = pick(normals.length? normals: NIGHT_SCENES.filter(s => s.when === "normal"));
+const normals = NIGHT_SCENES.filter(s => s.when === "normal" && (s.rank == null || s.rank === rankIndex()) && s.id !== S.lastSceneId);
+const scene = pick(normals.length? normals: NIGHT_SCENES.filter(s => s.when === "normal" && (s.rank == null || s.rank === rankIndex())));
 S.lastSceneId = scene.id;
 return scene;
 }
