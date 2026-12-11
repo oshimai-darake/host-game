@@ -616,8 +616,16 @@ function rollOtherNomTonight() {
 S.otherNomTonight = rankIndex() >= 1 && Math.random() * 100 < (10 + rankIndex() * 7);
 }
 function applyAbsentNight() {
-if (!S.otherNomTonight) applyInner({ yami: INNER_RULES.absent.yami + ((S.absentStreak || 0) >= 2 ? INNER_RULES.absentStreakExtra : 0) });
-if (promiseBrokenTonight()) {
+const broken = promiseBrokenTonight();
+const kept = !!S.visitStyle && !broken; // 約束の範囲内の不在は軽く、病みは60で頭打ち（2026-12-11 user承認・案A）
+if (!S.otherNomTonight) {
+const up = kept? 1: INNER_RULES.absent.yami + ((S.absentStreak || 0) >= 2 ? INNER_RULES.absentStreakExtra : 0);
+const before = S.host.yami;
+applyInner({ yami: up });
+if (kept && before <= 60 && S.host.yami > 60) S.host.yami = 60;
+if (S.host.yami > before) { S.limeFlags = S.limeFlags || {}; S.limeFlags.yamiUp = true; }
+}
+if (broken) {
 applyInner({ yami: 8 }); // 約束を守れないとガッと病む
 S.host.trust = clamp(S.host.trust - 2, 0, 100);
 if (!S.promiseBroken) { S.promiseBroken = true; addMemory("約束した通い方を守れなかった。愛那の様子がおかしい。"); }
@@ -2190,7 +2198,7 @@ if (S.day > 1 && Math.random() < 0.45) flavor = '<div class="evtext">' + pick(DA
 if (studyTarget() >= 0 && JOBS[studyTarget()]) flavor += '<div class="evtext">勉強中：「' + JOBS[studyTarget()].name + '」の資格まで、あと' + (JOBS[studyTarget()].studySessions - studyProg(studyTarget())) + '回。</div>';
 if (S.firstVisitDone && gigActive("mail") && !gigActive("chat")) flavor += '<div class="evtext" id="chatAdBanner" style="cursor:pointer;border:1px solid #ff8ac2">【広告】チャットレディ大募集！　メルレ経験者、優遇。在宅OKで月収35万円クラス → タップで見る</div>';
 if (S.day % PAYDAY_INTERVAL === 0) {
-flavor += '<div class="evtext">今日は給料日。夜の結果で ' + yen(effSalary()) + ' が入る予定。</div>';
+flavor += '<div class="evtext">' + (S.day % PAYDAY_INTERVAL === 0? "今日は給料日。夜の結果で " + yen(effSalary()) + " が入る予定。": "次の給料日まであと " + (PAYDAY_INTERVAL - (S.day % PAYDAY_INTERVAL)) + " 日（" + yen(effSalary()) + " 入る予定）。") + '</div>';
 }
 const j = job();
 show('<h2 class="phase">' + S.day + ' 日目・昼</h2>' +
@@ -2378,7 +2386,7 @@ function openJobList() { S.nightUnlockSeen = true; pushNav(() => startDay(), "da
 const cur = S.player.jobIndex;
 const mk = (j, i) => {
 const isCur = i === cur;
-let note = (j.route === "night"? "即時収入 " + yen(j.gameGain) + "（税金なし・その場で入る）": "月収 " + yen(j.salary) + "（手取り・生活費を引いた額。収入は給料日のみ）") + "／体力-" + j.gameCost + (j.mentalCost? "／メンタル-" + j.mentalCost: "") + (j.desc ? "　" + j.desc : "");
+let note = (j.route === "night"? "即時収入 " + yen(j.gameGain) + "（税金なし・その場で入る）": "7日ごとに " + yen(j.salary) + "（月換算 " + yen(j.salary * 4) + "・手取り。収入は給料日のみ）") + "／体力-" + j.gameCost + (j.mentalCost? "／メンタル-" + j.mentalCost: "") + (j.desc ? "　" + j.desc : "");
 let label = j.name + (isCur ? "（今の仕事）" : "");
 let onClick = () => changeJob(i);
 let disabled = isCur;
@@ -3250,7 +3258,17 @@ if (o.effects) applyInner(o.effects);
 addMemory("2回目の来店で、愛那と通い方を決めた：「" + o.label + "」");
 S.goalsPending = true;
 saveGame(true);
-playLines(o.response || [], () => courseSelectPhase(beforeRank, nightBefore));
+playLines((o.response || []).concat([
+{ name: "愛那", text: "「来店の形には二つあるんだ」" },
+{ name: "愛那", text: "「一つはクイック。1時間こっきり、缶ものつき」" },
+{ name: "愛那", text: "「4個缶チューハイが付いてくるよ」" },
+{ name: "愛那", text: "「勿論好きに注文をプラスでしてOK。」" },
+{ name: "愛那", text: "「10000円に指名料がかかるよ。俺は今新人だから0円」" },
+{ name: "愛那", text: "「もう一つはフリータイム。時間制限なしね。」" },
+{ name: "愛那", text: "「こっちにはドリンクが付いてないから気をつけて。」" },
+{ name: "愛那", text: "「フリータイムは20000円なんだけど、TAXっていうのと指名料が別にかかってきて……」" },
+{ name: "愛那", text: "「いいや、今はフリータイムは30000円なんだなって覚えといて」" }
+]), () => courseSelectPhase(beforeRank, nightBefore));
 });
 $("novel").style.display = "block";
 });
@@ -5351,8 +5369,10 @@ p.stamina = clamp(p.stamina - VISIT_STAMINA, 0, 100);
 h.nominations += 1; if (h.nominations === 1 && !S.firstNominationDay) S.firstNominationDay = S.day;
 S.stats.visits++; (S.visitDays = S.visitDays || []).push(S.day); S.promiseBroken = false; if (hostContactFor()) S.callHonored = (S.callHonored || 0) + 1;
 S.lastRankSeen = rankName();
+const absentDays = S.absentStreak || 0;
 S.absentStreak = 0; // 来たので「行かない日」の連続はリセット
-applyInner(INNER_RULES.visit); // 通うこと自体が好感度・依存度を上げる
+applyInner(INNER_RULES.visit);
+if (absentDays > 0) applyInner({ yami: -Math.floor(absentDays / 2) }); // 久しぶりに来た日ほど病みが下がる（案A） // 通うこと自体が好感度・依存度を上げる
 if (S.discovered && S.discoveryStance && DISCOVERY_STANCES[S.discoveryStance]) applyInner(DISCOVERY_STANCES[S.discoveryStance].visit); // バレ後の態度による来店時の影響
 S.night = newNight();
 if (dayOfMonth(S.day) === HOST_CONTACT.closingDay && rankIndex() >= 3) S.night.battle = { target: 60000 + rankIndex() * 25000 + Math.floor(Math.random() * 40000) }; // 締め日ランク決定戦（人気ホスト以降）
@@ -5485,9 +5505,13 @@ else base = "基本料金（フリータイム・TAX別・指名料込み）："
 const items = n.items.length? n.items.map(it => "・" + it.name + "　" + yen(it.subtotal)).join("\n"): "・（まだ注文なし）";
 let keep = "";
 if (S.keepBottles.length) keep = "\nキープボトル：" + S.keepBottles.map(b => b.name + "（残量" + b.remaining + "%）").join("、");
+const tonightSales = Math.round((courseSubtotal(n.courseId) + n.ordersSubtotal) * (S.nightBoost || 1));
+const projSales = S.host.sales + tonightSales;
+const nextRank = RANKS[rankIndexOf(projSales) + 1];
+const salesLine = "\n愛那の売上：今夜分 " + yen(tonightSales) + " を足すと累計 " + yen(projSales) + (nextRank? "（「" + nextRank.name + "」まであと " + yen(nextRank.threshold - projSales) + "）": "（最高ランク）");
 return '<div class="delta">' + "\n" + base + "\n追加注文：\n" + items +
 "\n追加注文の小計：" + yen(n.ordersSubtotal) +
-"\n会計総額：" + yen(currentBill()) + "（所持金 " + yen(S.player.money) + "）" + keep + "</div>";
+"\n会計総額：" + yen(currentBill()) + "（所持金 " + yen(S.player.money) + "）" + salesLine + keep + "</div>";
 }
 
 /* ---------- スチル画面での自由会話（タッチ1回＝5分。注文は右上のボタンから） ---------- */
@@ -6225,6 +6249,17 @@ if (h.affection >= 60) return "「あー……今日誘ってくれたの、タ�
 if (rankIndex() >= 3) return "「誘ってくれたの嬉しい。今日はどうしても外せない予定があるんだ。」";
 return "「あっ……ごめん。明日ちょっと早くて。また今度でもいい？」";
 }
+function afterSuccessEffects(side) {
+const h = S.host;
+applyInner({ yami: -5 }); // アフター成功で病みが下がる（2026-12-11 user指示）
+if (h.confidence < 40) h.confidence = clamp(h.confidence + 3, 0, 100);
+else if (h.confidence >= 60) applyInner({ dominance: 2 });
+if (h.trust >= 60) { h.trust = clamp(h.trust + 2, 0, 100); applyInner({ affection: 2 }); }
+else if (h.trust >= 30) h.trust = clamp(h.trust + 1, 0, 100);
+if (h.affection >= 40) applyInner({ dependence: 2 });
+S.afterHint = h.yami >= 60? "今日の愛那は、少し余裕がなさそうだった。" : h.dependence >= 60? "今日の愛那は、帰り際まで名残惜しそうだった。" : h.trust >= 60? "今日の愛那は、素の顔を少し見せてくれた気がする。" : h.confidence >= 60? "今日の愛那は、どこか誇らしげだった。" : "今日の愛那の気持ちは、まだよく分からない。";
+saveGame(true);
+}
 function playAfterScene(motive, before) {
 const personal = motive === "個人的な好意" || motive === "甘えたい" || motive === "離れがたい" || S.host.affection >= 60;
 if (personal) { stillForce = "casual"; refreshStill(); }
@@ -6245,10 +6280,11 @@ const ch = afterChances();
 const snap = () => ({ confidence: S.host.confidence, trust: S.host.trust, affection: S.host.affection, dependence: S.host.dependence, yami: S.host.yami, dominance: S.host.dominance });
 const record = (side, success, motive) => { (S.afterHistory = S.afterHistory || []).push({ day: S.day, side, success, rank: rankName(), motive, params: snap() }); saveGame(true); };
 if (Math.random() * 100 < ch.invite) {
+S.player.mental = clamp((S.player.mental == null? 100: S.player.mental) + 12, 0, 100); // 誘われたらメンタル回復（user指示）
 const motive = afterMotive();
 playLines([{ name: "愛那", text: afterInviteLine() }], () => {
 showNovelChoices([{ label: "行く", _go: true }, { label: "今日は帰る", _go: false }], o => {
-if (o._go) { record("host", true, motive); playAfterScene(motive, before); }
+if (o._go) { record("host", true, motive); afterSuccessEffects("host"); playAfterScene(motive, before); }
 else { record("host", false, motive); resultPhase(before); }
 });
 $("novel").style.display = "block";
@@ -6260,7 +6296,7 @@ show('<h2 class="phase">' + S.day + ' 日目・夜 — 店の外で</h2>' +
 '<div class="btns"><button type="button" class="primary" id="askAfter">アフターに誘う</button><button type="button" id="noAfter">今日は帰る</button></div>');
 $("noAfter").onclick = () => resultPhase(before);
 $("askAfter").onclick = () => {
-if (Math.random() * 100 < ch.accept) { const motive = afterMotive(); record("player", true, motive); playAfterScene(motive, before); }
+if (Math.random() * 100 < ch.accept) { const motive = afterMotive(); record("player", true, motive); afterSuccessEffects("player"); playAfterScene(motive, before); }
 else { record("player", false, null); playLines([{ name: "愛那", text: afterRefuseLine() }], () => resultPhase(before)); }
 };
 }
@@ -6276,6 +6312,7 @@ confidence: h.confidence - hostBefore.confidence,
 trust: h.trust - hostBefore.trust
 };
 let notes = "";
+if (S.afterHint) { notes += S.afterHint + "\n"; S.afterHint = null; }
 // 利子
 if (p.debtFinance > 0) {
 const interest = Math.floor(p.debtFinance * FINANCE_INTEREST);
@@ -6287,11 +6324,11 @@ if (S.topAchieved) notes += "今日の売上No.1は " + HOST.name + " だった�
 // 給料日
 if (S.day % PAYDAY_INTERVAL === 0) {
 p.money += effSalary(); addIncome(effSalary());
-notes += "給料日：月収 " + yen(effSalary()) + " が入った。\n";
-addMemory("給料日。月収 " + yen(effSalary()) + " が入った。");
+notes += "給料日：" + yen(effSalary()) + " が入った。\n";
+addMemory("給料日。" + yen(effSalary()) + " が入った。");
 }
 if (h.yami >= 60) S.yamiStreak = (S.yamiStreak || 0) + 1; else S.yamiStreak = 0;
-S.limeFlags = { afterVisit: !!S.night, rankUp: rankIndex() > rankIndexOf(hostBefore.sales), worked: !!S.dayFlags.gameWork, rested: ["rest", "eat", "friendPlay", "walk", "beauty"].includes(S.dayFlags.lifeAction) };
+S.limeFlags = { yamiUp: !!(S.limeFlags && S.limeFlags.yamiUp), afterVisit: !!S.night, rankUp: rankIndex() > rankIndexOf(hostBefore.sales), worked: !!S.dayFlags.gameWork, rested: ["rest", "eat", "friendPlay", "walk", "beauty"].includes(S.dayFlags.lifeAction) };
 if (S.bedriddenToday) { p.stamina = clamp(p.stamina + 40, 0, 100); S.bedriddenDays = Math.max(0, (S.bedriddenDays || 0) - 1); S.bedriddenToday = false; notes += "寝込んでいた。体力は少し戻った。\n"; }
 if (S.night && S.night.battle) { const bt = S.night.battle; const gain = h.sales - hostBefore.sales;
 if (gain >= bt.target) { h.confidence = clamp(h.confidence + 6, 0, 100); notes += "締め日の売上勝負：今夜の売上 " + yen(gain) + " で、ライバル（" + yen(bt.target) + "）を上回った！\n"; addMemory("締め日の売上勝負で、愛那がライバルを上回った。"); }
@@ -6324,7 +6361,8 @@ if (!S.limeInbox) S.limeInbox = [];
 const h = S.host;
 let base = [0.4, 0.7, 1, 1.3, 1.4, 1.2, 0.8][rankIndex()] + h.affection * 0.008 + h.dependence * 0.018 + h.dominance * 0.006 - (h.yami >= 60? (h.yami - 50) * 0.012: 0);
 base = Math.min(4, Math.max(0.15, base));
-const count = Math.floor(base) + (Math.random() < base % 1? 1: 0);
+let count = Math.floor(base) + (Math.random() < base % 1? 1: 0);
+if ((S.limeFlags || {}).yamiUp) count += 1; // 病みが上がった夜の翌日は手紙が1通増える（案A）
 const flags = S.limeFlags || {};
 const trigs = [];
 if (flags.afterVisit) trigs.push("after_visit");
@@ -6342,7 +6380,7 @@ if (m.cat === "affection") w *= 1 + h.affection / 100;
 if (m.cat === "trust") w *= 1 + h.trust / 100;
 if (m.cat === "dependency") w *= 1 + h.dependence / 60;
 if (m.cat === "control") w *= 1 + h.dominance / 60;
-if (m.cat === "mental_distress") w *= 1 + h.yami / 50;
+if (m.cat === "mental_distress") w *= (1 + h.yami / 50) * ((S.limeFlags || {}).yamiUp? 6: 1);
 return w;
 };
 const sentIds = new Set();
