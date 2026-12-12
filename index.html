@@ -704,7 +704,7 @@ if (gigExposureRoll(activeGigs)) { triggerExposure("gig"); tot.notes.push("副�
 }
 } else if (id === "rest") {
 p.stamina = clamp(p.stamina + 40, 0, 100);
-p.mental = clamp((p.mental == null? 100: p.mental) + 5, 0, 100);
+p.mental = clamp((p.mental == null? 100: p.mental) + 12, 0, 100);
 } else if (id === "save") {
 p.money += 5000; tot.money += 5000;
 p.stamina = clamp(p.stamina - 10, 0, 100);
@@ -2600,7 +2600,7 @@ function openGigStart(kind) {
 pushNav(() => startDay(), "day");
 if (kind === "care") {
 const back2 = '<div class="btns"><button type="button" id="gigBackBtn">やめておく</button></div>';
-show('<h2 class="phase">心のケア・カウンセリング</h2><div class="evtext">無理が続いているあなたへ。心療内科とカウンセリングの案内。\n治療を受けるとメンタルが70まで回復する（費用 20,000 C）。</div>' +
+show('<h2 class="phase">心のケア・カウンセリング</h2><div class="evtext">無理が続いているあなたへ。心療内科とカウンセリングの案内。\n治療を受けるとメンタルが85まで回復する（費用 20,000 C）。</div>' +
 '<div class="btns"><button type="button" class="primary" id="careBtn">治療を受ける（20,000 C）</button></div>' + back2);
 $("gigBackBtn").onclick = () => startDay();
 $("careBtn").onclick = () => { const p = S.player; if (p.money < 20000) { dayMsg = "治療費が足りない。"; startDay(); return; } p.money -= 20000; p.mental = Math.max(p.mental, 85); S.hardshipStreak = 0; addMemory("広告から心の治療を受けた。"); saveGame(true); dayMsg = "心の治療を受けた。少し、呼吸が楽になった気がする。"; startDay(); };
