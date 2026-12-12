@@ -157,7 +157,7 @@ p.sub{font-size:12px;opacity:.8;margin-bottom:12px;line-height:1.7}
 #text{font-size:16px;line-height:1.9;white-space:pre-wrap;min-height:3.8em}
 #next{position:absolute;right:16px;bottom:12px;font-size:12px;opacity:.8;animation:bob 1.2s infinite}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
-#choices{position:absolute;left:0;right:0;bottom:32%;display:none;flex-direction:column;gap:12px;padding:0 24px;z-index:5}
+#choices{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));display:none;flex-direction:column;gap:12px;padding:0 24px;z-index:5}
 #statBar{font-size:11px;color:#d8ccff;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #novelStatBar{position:absolute;top:calc(54px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:6;background:rgba(5,10,26,.72);border:1px solid rgba(255,217,138,.4);color:#ffe9c4;border-radius:999px;padding:3px 12px;font-size:11px;white-space:nowrap;max-width:96vw;overflow:hidden;text-overflow:ellipsis}
 .miniBar{display:inline-block;width:32px;height:6px;background:rgba(255,255,255,.18);border-radius:3px;vertical-align:middle;overflow:hidden;margin:0 2px}
@@ -5806,7 +5806,7 @@ function eraIndex() { return rankIndex() >= 3? 1: 0;} // 累計売上が人気�
 function pickTalkLine() { if (S.discovered && S.discoveryStance && DISCOVERY_STANCES[S.discoveryStance] && Math.random() < 0.2) { const stl = { name: "愛那", text: DISCOVERY_STANCES[S.discoveryStance].talk }; if (stl.text !== lastTalkText) { lastTalkText = stl.text; return stl; } } const rp = RANK_TALK_LINES[rankIndex()]; if (rp && Math.random() < 0.7) { let rl = rp[Math.floor(Math.random() * rp.length)]; let g2 = 0; while (rp.length > 1 && rl.text === lastTalkText && g2++ < 8) rl = rp[Math.floor(Math.random() * rp.length)]; lastTalkText = rl.text; return rl; } if (eraIndex() === 1 && Math.random() < 0.5) { const aline = AFTER_TALK_LINES[Math.floor(Math.random() * AFTER_TALK_LINES.length)]; if (aline.text !== lastTalkText) { lastTalkText = aline.text; return aline; } }
 let line = TALK_LINES[Math.floor(Math.random() * TALK_LINES.length)]; if (TALK_LINES.length > 1) { let guard = 0; while (line.text === lastTalkText && guard++ < 8) line = TALK_LINES[Math.floor(Math.random() * TALK_LINES.length)]; } lastTalkText = line.text; return line; }
 function beginFreeTalk() { if (!S.night) return; clearNav(); talkMode = true; showNightHud(); if (S.night.courseId === "first" && !S.firstOrderReactDone) $("orderBtn").classList.add("blink"); else $("orderBtn").classList.remove("blink"); updateNightInfo(); $("novel").style.display = "block"; nextLine(); }
-function showNightHud() { $("nightInfo").style.display = "block"; $("novelBtns").style.display = "flex"; }
+function showNightHud() { $("nightInfo").style.display = "block"; $("novelBtns").style.display = "flex"; const nb = $("novelStatBar"); if (nb) nb.style.display = "none"; renderStatBar(); }
 function hideNightHud() { $("nightInfo").style.display = "none"; $("novelBtns").style.display = "none"; $("actionPieWrap").style.display = "none"; }
 const TALK_LIMIT = 5; // 2日目以降、クイックでもフリータイムでも自由会話は5回まで（user指定）
 function talkLimitActive() { return !!(S.night && S.firstVisitDone && (S.night.courseId === "quick" || S.night.courseId === "free")); }
