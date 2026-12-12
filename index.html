@@ -641,7 +641,7 @@ if (!S.promiseBroken) { S.promiseBroken = true; addMemory("約束した通い方
 ・途中の友人・会社の予定、愛那からの連絡イベントは発生しない（飛ばされる）。到着した日の昼から通常通り。 */
 const SKIP_ACTIONS = [
 { id: "work", label: "お仕事する（ゲーム上）", note: "毎日の即時収入と副業分が入る／体力が減る。夜職のリスク・副業バレ判定も毎日ある" },
-{ id: "rest", label: "昼寝する", note: "毎日、体力+40／メンタル+5（＋行かない夜の回復+15）" },
+{ id: "rest", label: "昼寝する", note: "毎日、体力+40／メンタル+12" },
 { id: "save", label: "食費を削る", note: "毎日 +5,000 C／体力-10（＋行かない夜の回復+15）" },
 { id: "study", label: "勉強する", note: "目指す資格がある時だけ進む。お金が足りない日・対象がない日は何もしない" },
 { id: "none", label: "何もしない", note: "昼行動なし（行かない夜の体力回復+15だけ）" }
@@ -782,23 +782,23 @@ texts: [
 "駅前の消費者金融で50,000 Cを借りた。手続きは驚くほど簡単だった。それが少し怖い。",
 "カードローンの審査が通った。スマホに50,000 C。返済のことは、今は考えない。"
 ]},
-{ id: "rest", label: "昼寝する", note: "体力+40／メンタル+5", texts: [
+{ id: "rest", label: "昼寝する", note: "体力+40／メンタル+12", texts: [
 "今日は何もしないと決めて、昼まで寝た。体が軽い。",
 "家でゆっくり昼寝した。起きたら、少しだけ頭がすっきりしていた。"
 ]},
-{ id: "eat", label: "好きなものを食べる", note: "お金-3,000 C／メンタル+15／体力+5", texts: [
+{ id: "eat", label: "好きなものを食べる", note: "お金-3,000 C／メンタル+25／体力+5", texts: [
 "ずっと食べたかったものを、思い切って注文した。一口目で、肩の力が抜けた。",
 "好きな店で好きなものを食べた。たまには、自分のためにお金を使ってもいい。"
 ]},
-{ id: "friendPlay", label: "友達と遊ぶ", note: "お金-2,000 C／メンタル+12／体力-5／友達との関係+5", texts: [
+{ id: "friendPlay", label: "友達と遊ぶ", note: "お金-2,000 C／メンタル+22／体力-5／友達との関係+5", texts: [
 "友達と久しぶりに遊んだ。何でもない話で笑って、少し元気が出た。",
 "友達とカフェで長話した。彼の話は、今日はしなかった。"
 ]},
-{ id: "walk", label: "散歩する", note: "体力+10／メンタル+10", texts: [
+{ id: "walk", label: "散歩する", note: "体力+10／メンタル+18", texts: [
 "近所をゆっくり散歩した。風が気持ちよくて、頭の中が整理された。",
 "目的もなく歩いた。帰る頃には、体も気持ちも少し軽くなっていた。"
 ]},
-{ id: "beauty", label: "美容・買い物", note: "お金-5,000 C／メンタル+18", texts: [
+{ id: "beauty", label: "美容・買い物", note: "お金-5,000 C／メンタル+30", texts: [
 "美容院で髪を整えてもらった。鏡の中の自分が、少しだけ好きになれた。",
 "欲しかったものを買った。袋を提げて歩く帰り道は、なんだか誇らしかった。"
 ]}
@@ -2265,7 +2265,7 @@ S.bedriddenToday = (S.bedriddenDays || 0) > 0;
 if (S.bedriddenToday) { const bmsg = "―― 体力が尽きて寝込んでいる（あと " + S.bedriddenDays + " 日）。今日は仕事もホストクラブも行けない。"; dayMsg = dayMsg ? dayMsg + "\n" + bmsg : bmsg; }
 generateAinaLime();
 accrueIdle();
-if (typeof S.player.mental === "number" && S.mentalRecoverDay !== S.day) { S.mentalRecoverDay = S.day; S.player.mental = clamp(S.player.mental + 8, 0, 100); } // メンタルの自然回復（朝・1日1回だけ）
+if (typeof S.player.mental === "number" && S.mentalRecoverDay !== S.day) { S.mentalRecoverDay = S.day; S.player.mental = clamp(S.player.mental + 10, 0, 100); } // メンタルの自然回復（2026-12-12 バランス見直し）（朝・1日1回だけ）
 // 月替わりの昇給判定（結果は dayMsg に足す。raiseMonth でガードするので再入しても安全）
 const raiseMsg = raiseCheckIfNeeded();
 if (raiseMsg) dayMsg = dayMsg ? dayMsg + "\n" + raiseMsg : raiseMsg;
@@ -2603,7 +2603,7 @@ const back2 = '<div class="btns"><button type="button" id="gigBackBtn">やめて
 show('<h2 class="phase">心のケア・カウンセリング</h2><div class="evtext">無理が続いているあなたへ。心療内科とカウンセリングの案内。\n治療を受けるとメンタルが70まで回復する（費用 20,000 C）。</div>' +
 '<div class="btns"><button type="button" class="primary" id="careBtn">治療を受ける（20,000 C）</button></div>' + back2);
 $("gigBackBtn").onclick = () => startDay();
-$("careBtn").onclick = () => { const p = S.player; if (p.money < 20000) { dayMsg = "治療費が足りない。"; startDay(); return; } p.money -= 20000; p.mental = Math.max(p.mental, 70); S.hardshipStreak = 0; addMemory("広告から心の治療を受けた。"); saveGame(true); dayMsg = "心の治療を受けた。少し、呼吸が楽になった気がする。"; startDay(); };
+$("careBtn").onclick = () => { const p = S.player; if (p.money < 20000) { dayMsg = "治療費が足りない。"; startDay(); return; } p.money -= 20000; p.mental = Math.max(p.mental, 85); S.hardshipStreak = 0; addMemory("広告から心の治療を受けた。"); saveGame(true); dayMsg = "心の治療を受けた。少し、呼吸が楽になった気がする。"; startDay(); };
 return;
 }
 const back = '<div class="btns"><button type="button" id="gigBackBtn">やめておく</button></div>';
@@ -2765,11 +2765,11 @@ addMemory("友達に30,000 Cを借りた。関係は少し冷えた気がする�
 p.money += 50000; p.debtFinance += 50000;
 d.money = 50000; d.debt = 50000; S.stats.borrowCount++;
 addMemory("金融で50,000 Cを借りた。利子は毎日つく。");
-} else if (a.id === "rest") { const before = p.stamina; p.stamina = clamp(p.stamina + 40, 0, 100); d.stamina = p.stamina - before; p.mental = clamp((p.mental == null? 100: p.mental) + 5, 0, 100); extra += "\n（メンタル+5）"; }
-else if (a.id === "eat") { p.money -= 3000; d.money = -3000; const before = p.stamina; p.stamina = clamp(p.stamina + 5, 0, 100); d.stamina = p.stamina - before; p.mental = clamp((p.mental == null? 100: p.mental) + 15, 0, 100); extra += "\n（メンタル+15）"; }
-else if (a.id === "friendPlay") { p.money -= 2000; d.money = -2000; const before = p.stamina; p.stamina = clamp(p.stamina - 5, 0, 100); d.stamina = p.stamina - before; p.mental = clamp((p.mental == null? 100: p.mental) + 12, 0, 100); const fnote = changeFriendRel(5); extra += "\n（メンタル+12／友達との関係+5）" + (fnote? "\n" + fnote: ""); }
-else if (a.id === "walk") { const before = p.stamina; p.stamina = clamp(p.stamina + 10, 0, 100); d.stamina = p.stamina - before; p.mental = clamp((p.mental == null? 100: p.mental) + 10, 0, 100); extra += "\n（メンタル+10）"; }
-else if (a.id === "beauty") { p.money -= 5000; d.money = -5000; p.mental = clamp((p.mental == null? 100: p.mental) + 18, 0, 100); extra += "\n（メンタル+18）"; }
+} else if (a.id === "rest") { const before = p.stamina; p.stamina = clamp(p.stamina + 40, 0, 100); d.stamina = p.stamina - before; p.mental = clamp((p.mental == null? 100: p.mental) + 12, 0, 100); extra += "\n（メンタル+12）"; }
+else if (a.id === "eat") { p.money -= 3000; d.money = -3000; const before = p.stamina; p.stamina = clamp(p.stamina + 5, 0, 100); d.stamina = p.stamina - before; p.mental = clamp((p.mental == null? 100: p.mental) + 25, 0, 100); extra += "\n（メンタル+25）"; }
+else if (a.id === "friendPlay") { p.money -= 2000; d.money = -2000; const before = p.stamina; p.stamina = clamp(p.stamina - 5, 0, 100); d.stamina = p.stamina - before; p.mental = clamp((p.mental == null? 100: p.mental) + 22, 0, 100); const fnote = changeFriendRel(5); extra += "\n（メンタル+22／友達との関係+5）" + (fnote? "\n" + fnote: ""); }
+else if (a.id === "walk") { const before = p.stamina; p.stamina = clamp(p.stamina + 10, 0, 100); d.stamina = p.stamina - before; p.mental = clamp((p.mental == null? 100: p.mental) + 18, 0, 100); extra += "\n（メンタル+18）"; }
+else if (a.id === "beauty") { p.money -= 5000; d.money = -5000; p.mental = clamp((p.mental == null? 100: p.mental) + 30, 0, 100); extra += "\n（メンタル+30）"; }
 saveGame(true);
 show('<h2 class="phase">' + S.day + ' 日目・昼</h2>' +
 '<div class="evtext">' + pick(a.texts) + extra + "</div>" +
@@ -3101,7 +3101,7 @@ const fee = MENTAL_CARE_FEE;
 const fromMoney = Math.min(p.money, fee);
 p.money -= fromMoney;
 if (fee > fromMoney) p.debtFinance += (fee - fromMoney);
-p.mental = 50;
+p.mental = 65;
 addMemory("メンタルが底をついて、心の治療を受けた（治療費 " + yen(fee) + "）。");
 return "\n―― メンタルが限界を超えた。紹介された心療内科で治療を受け、治療費 " + yen(fee) + " がかかった（メンタルは50まで回復）。";
 }
@@ -3316,7 +3316,7 @@ const p = S.player;
 const ev = pick(SKIP_NIGHT_EVENTS);
 const beforeStamina = p.stamina;
 p.stamina = clamp(p.stamina + SKIP_NIGHT_STAMINA, 0, 100); // 所持金は減らず、体力は少し回復
-if (typeof p.mental === "number") p.mental = clamp(p.mental + 10, 0, 100); // 家で過ごすとメンタルも少し回復
+if (typeof p.mental === "number") p.mental = clamp(p.mental + 12, 0, 100); // 家で過ごすとメンタル回復（2026-12-12 バランス見直し）
 S.absentStreak = (S.absentStreak || 0) + 1;
 // 行かない日が続くと、彼の病み度が上がっていく
 applyAbsentNight();
@@ -6479,7 +6479,7 @@ const ch = afterChances();
 const snap = () => ({ confidence: S.host.confidence, trust: S.host.trust, affection: S.host.affection, dependence: S.host.dependence, yami: S.host.yami, dominance: S.host.dominance });
 const record = (side, success, motive) => { (S.afterHistory = S.afterHistory || []).push({ day: S.day, side, success, rank: rankName(), motive, params: snap() }); saveGame(true); };
 if (Math.random() * 100 < ch.invite) {
-S.player.mental = clamp((S.player.mental == null? 100: S.player.mental) + 12, 0, 100); // 誘われたらメンタル回復（user指示）
+S.player.mental = clamp((S.player.mental == null? 100: S.player.mental) + 20, 0, 100); // 誘われたらメンタル回復（user指示）
 const motive = afterMotive();
 playLines([{ name: "愛那", text: afterInviteLine() }], () => {
 showNovelChoices([{ label: "行く", _go: true }, { label: "今日は帰る", _go: false }], o => {
