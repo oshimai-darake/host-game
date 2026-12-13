@@ -5446,10 +5446,10 @@ function pickScene() {
 if (S.day === 1) return NIGHT_SCENES.find(s => s.when === "first");
 if (isBirthdayDay() && S.birthdayDay !== S.day) { S.birthdayDay = S.day; saveGame(true); return NIGHT_SCENES.find(s => s.when === "birthday"); }
 if (debtTotal() >= 300000 && !S.debtKnown) { S.debtKnown = true; saveGame(true); return NIGHT_SCENES.find(s => s.when === "debtknown"); }
-if ((S.yamiStreak || 0) >= 3 && !S.quitEventDone) { S.quitEventDone = true; saveGame(true); return NIGHT_SCENES.find(s => s.when === "quit"); }
+if ((S.yamiStreak || 0) >= 3 && S.day >= 30 && !S.quitEventDone) // 辞意イベントは30日目以降（新人時代に即出さない） { S.quitEventDone = true; saveGame(true); return NIGHT_SCENES.find(s => s.when === "quit"); }
 if (rankIndex() >= 2 && !S.rivalDone) { S.rivalDone = true; saveGame(true); return NIGHT_SCENES.find(s => s.when === "rival"); }
 S.seenScenes = S.seenScenes || [];
-if (S.host.confidence < 30 && !S.seenScenes.includes("down")) { S.seenScenes.push("down"); saveGame(true); return NIGHT_SCENES.find(s => s.when === "down"); }
+if (S.host.confidence < 30 && S.day >= 14 && (S.stats.visits || 0) >= 4 && !S.seenScenes.includes("down")) // 自信初期値20のため、序盤は出さない { S.seenScenes.push("down"); saveGame(true); return NIGHT_SCENES.find(s => s.when === "down"); }
 if (S.host.trust >= 50 && !S.seenScenes.includes("trust")) { S.seenScenes.push("trust"); saveGame(true); return NIGHT_SCENES.find(s => s.when === "trust"); }
 const normals = NIGHT_SCENES.filter(s => s.when === "normal" && (s.rank == null || s.rank === rankIndex()) && s.id !== S.lastSceneId);
 const scene = pick(normals.length? normals: NIGHT_SCENES.filter(s => s.when === "normal" && (s.rank == null || s.rank === rankIndex())));
