@@ -415,8 +415,67 @@ name: "愛那", // 表示名
 reading: "いとな",
 age: 22,
 init: { sales: 0, nominations: 0, confidence: 20, trust: 0, // 売上(累計)・指名数・自信・信頼
-affection: 0, dependence: 0, yami: 10, dominance: 0} // 内面パラメータ（好感度・依存度・病み度・支配欲、各0〜100）
+affection: 0, dependence: 0, yami: 10, dominance: 0, evaluation: 0, boredom: 0, rivalry: 0} // 内面パラメータ（好感度・依存度・病み度・支配欲、各0〜100）
 };
+
+
+/* ===== 永瀬郁ルート土台（2026-12-14） ===== */
+const IKU_SCENES = [{"id": "iku_arrival_01", "when": "iku-normal", "rank": 0, "lines": [{"name": "郁", "text": "「新人だからといって、他のホストに劣るつもりはない。お前はどう思う？」"}], "choice": {"options": [{"label": "郁くんなら絶対大丈夫だよ。", "axis": "pamper", "ikuClass": "C", "response": [{"name": "郁", "text": "「当然だ。……で、どこからそう思った？」"}]}, {"label": "これから実績で証明していけばいいんじゃない？", "axis": "equal", "ikuClass": "A", "response": [{"name": "郁", "text": "「いい答えだ。見ていろ。」"}]}, {"label": "今はまだ実績がないでしょ。", "axis": "strict", "ikuClass": "C", "response": [{"name": "郁", "text": "「事実だな。今に見ておけ。」"}]}]}}, {"id": "iku_arrival_02", "when": "iku-normal", "rank": 0, "lines": [{"name": "郁", "text": "「今日はお前と二人だ。指名がない。……独占するといい。」"}], "choice": {"options": [{"label": "私が毎日たくさん貢ぐよ。", "axis": "pamper", "ikuClass": "B", "response": [{"name": "郁", "text": "「殊勝だな。来店は歓迎する。\nが、本当にそれでいいと思うか。」"}]}, {"label": "指名か。対策は考えてるの？", "axis": "equal", "ikuClass": "A", "response": [{"name": "郁", "text": "「とにかくSNSの露出を増やし、ヘルプから人脈を増やす。」"}]}, {"label": "そんな理由で独占できても嬉しくない。", "axis": "strict", "ikuClass": "A", "response": [{"name": "郁", "text": "「は。生意気な女だ。」"}]}]}}, {"id": "iku_arrival_03", "when": "iku-normal", "rank": 0, "lines": [{"name": "郁", "text": "「俺と話すのは好きか？　お前の感想が聞きたいな。」"}], "choice": {"options": [{"label": "大好き。最高。", "axis": "pamper", "ikuClass": "C", "response": [{"name": "郁", "text": "「そうか。お前には好評らしいな。」"}]}, {"label": "今のままでも好きだけど、もっと話を聞いてほしい。", "axis": "equal", "ikuClass": "A", "response": [{"name": "郁", "text": "「そうか。では聞こう。何の話がしたい？」"}]}, {"label": "たまに息苦しい。", "axis": "strict", "ikuClass": "C", "response": [{"name": "郁", "text": "「……そうか。改善するよ。」"}]}]}}, {"id": "iku_arrival_04", "when": "iku-normal", "rank": 0, "lines": [{"name": "郁", "text": "「課題が終わっていなくてな。遅れかけた。」"}], "choice": {"options": [{"label": "頑張ってて偉いね。無理しないでね。", "axis": "pamper", "ikuClass": "C", "response": [{"name": "郁", "text": "「必要なことをしているだけだ。」"}]}, {"label": "大学も仕事も続けたいんだね。", "axis": "equal", "ikuClass": "C", "response": [{"name": "郁", "text": "「ああ。将来に必要だからな。」"}]}, {"label": "両方中途半端にならないようにね。", "axis": "strict", "ikuClass": "C", "response": [{"name": "郁", "text": "「誰に言っている。……まあ、忠告として受け取っておこう。」"}]}]}}, {"id": "iku_arrival_05", "when": "iku-normal", "rank": 0, "lines": [{"name": "郁", "text": "「同期というだけで親睦を深める必要があるのか、甚だ疑問だ。」"}], "choice": {"options": [{"label": "無理に仲良くしなくていいよ。", "axis": "pamper", "ikuClass": "C", "response": [{"name": "郁", "text": "「その通りだ。話がわかる。」"}]}, {"label": "仕事で協力できれば十分じゃない？", "axis": "equal", "ikuClass": "A", "response": [{"name": "郁", "text": "「同感だ。私的な交友と業務は別だ。」"}]}, {"label": "人付き合いも仕事のうちでしょ。", "axis": "strict", "ikuClass": "C", "response": [{"name": "郁", "text": "「理解している。だからこそ勤務時間内は協力しているんだ。」"}]}]}}, {"id": "iku_arrival_06", "when": "iku-normal", "rank": 0, "lines": [{"name": "郁", "text": "「俺はここで終わるつもりはない。ホストも俺の人生の一過程だ。」"}], "choice": {"options": [{"label": "どんな郁くんでも応援するよ。", "axis": "pamper", "ikuClass": "C", "response": [{"name": "郁", "text": "「ほう。随分と気の長い話だな。」"}]}, {"label": "その先に何をしたいの？", "axis": "equal", "ikuClass": "A", "response": [{"name": "郁", "text": "「事業を興す。いずれ詳しく話してやろう。」"}]}, {"label": "この時間は『過程』なんだ。", "axis": "strict", "ikuClass": "B", "response": [{"name": "郁", "text": "「違う。糧であり、標だ。そう思わせてしまって悪かった。」"}]}]}}, {"id": "iku_arrival_07", "when": "iku-normal", "rank": 1, "lines": [{"name": "郁", "text": "「最近、ヘルプについた卓で名前を覚えられるようになった。順調だな。」"}], "choice": {"options": [{"label": "すごい！　さすが郁くん！", "axis": "pamper", "ikuClass": "C", "response": [{"name": "郁", "text": "「俺の価値が伝わり始めている。」"}]}, {"label": "何か接客を変えたの？", "axis": "equal", "ikuClass": "A", "response": [{"name": "郁", "text": "「お前と話していたことが参考になった。」"}]}, {"label": "基本の基本だね。先輩に胸を借りてばかりじゃだめだよ。", "axis": "strict", "ikuClass": "A", "response": [{"name": "郁", "text": "「まさか。指名に繋げてこそ意味がある。」"}]}]}}, {"id": "iku_arrival_08", "when": "iku-normal", "rank": 1, "lines": [{"name": "郁", "text": "「今日は随分と顔を褒められた。俺には他にも褒めるところがあるだろうに。」"}], "choice": {"options": [{"label": "だって本当にかっこいいもん。", "axis": "pamper", "ikuClass": "B", "response": [{"name": "郁", "text": "「否定はしない。好きなだけ見ろ。」"}]}, {"label": "私は郁くんの頭の回転が好きだけどな。", "axis": "equal", "ikuClass": "A", "response": [{"name": "郁", "text": "「ほう。見る目があるじゃないか。」"}]}, {"label": "顔がいいだけの男にならないでね。", "axis": "strict", "ikuClass": "C", "response": [{"name": "郁", "text": "「誰に言っている。」"}]}]}}, {"id": "iku_arrival_09", "when": "iku-normal", "rank": 1, "lines": [{"name": "郁", "text": "「お前といると少し気が楽になる。」"}], "choice": {"options": [{"label": "いつでも私に甘えていいんだよ。", "axis": "pamper", "ikuClass": "B", "response": [{"name": "郁", "text": "「甘えるつもりはない。が、お前との時間は好ましい。」"}]}, {"label": "私も郁くんと話すのは楽しいよ。", "axis": "equal", "ikuClass": "C", "response": [{"name": "郁", "text": "「そうか。互いに有意義な時間らしいな。」"}]}, {"label": "慣れたからって雑に扱わないでよ。", "axis": "strict", "ikuClass": "C", "response": [{"name": "郁", "text": "「当然だ。慣れと怠慢を混同するつもりはない。」"}]}]}}, {"id": "iku_arrival_10", "when": "iku-normal", "rank": 1, "lines": [{"name": "郁", "text": "「愛那の接客を見ていた。あれはあれで興味深い。俺にはないものがある。」"}], "choice": {"options": [{"label": "郁くんの方がずっと素敵だよ。", "axis": "pamper", "ikuClass": "B", "response": [{"name": "郁", "text": "「比較して慰める必要はない。俺も奴も商品だ。」"}]}, {"label": "どんなところが参考になった？", "axis": "equal", "ikuClass": "A", "response": [{"name": "郁", "text": "「相手の言葉を待てるところだな。俺は結論を急ぎがちだ。」"}]}, {"label": "ちゃんと見習った方がいいんじゃない？", "axis": "strict", "ikuClass": "C", "response": [{"name": "郁", "text": "「有用な部分は取り入れる。奴になるつもりはないがな。」"}]}]}}, {"id": "iku_arrival_11", "when": "iku-normal", "rank": 1, "lines": [{"name": "郁", "text": "「昨夜は帰ってすぐ寝た。読書の時間を確保できなかったのが惜しい。」"}], "choice": {"options": [{"label": "疲れてるんだからゆっくり休んでね。", "axis": "pamper", "ikuClass": "C", "response": [{"name": "郁", "text": "「休息も必要な工程だ。心配するな。」"}]}, {"label": "最近は何を読んでるの？", "axis": "equal", "ikuClass": "A", "response": [{"name": "郁", "text": "「経営の新書だ。見るか。」"}]}, {"label": "自己管理不足じゃない？", "axis": "strict", "ikuClass": "C", "response": [{"name": "郁", "text": "「耳が痛いな。」"}]}]}}, {"id": "iku_arrival_12", "when": "iku-normal", "rank": 1, "lines": [{"name": "郁", "text": "「お前は俺の何を気に入って通っているんだ？　聞いておきたい。」"}], "choice": {"options": [{"label": "全部好き！", "axis": "pamper", "ikuClass": "B", "response": [{"name": "郁", "text": "「全く。具体的には？」"}]}, {"label": "話していて面白いところかな。", "axis": "equal", "ikuClass": "A", "response": [{"name": "郁", "text": "「いい評価だ。今後も期待していろ。」"}]}, {"label": "サボらないで考えてよ。", "axis": "strict", "ikuClass": "C", "response": [{"name": "郁", "text": "「はいはい。よく見せてくれ、プリンセス」"}]}]}}, {"id": "iku_arrival_13", "when": "iku-normal", "rank": 2, "lines": [{"name": "郁", "text": "「褒め言葉というのは面白いな。同じ言葉でも、誰が言うかで価値が変わる。」"}], "choice": {"options": [{"label": "郁くんに褒められるのが一番嬉しいよ。", "axis": "pamper", "ikuClass": "C", "response": [{"name": "郁", "text": "「いい心掛けだ。俺も褒め甲斐がある。」"}]}, {"label": "郁くんも誰かに褒められて嬉しいことあるの？", "axis": "equal", "ikuClass": "A", "response": [{"name": "郁", "text": "「無論。評価に値する人間からの評価は嬉しい。」"}]}, {"label": "誰にでも同じこと言ってるんでしょ。", "axis": "strict", "ikuClass": "B", "response": [{"name": "郁", "text": "「俺がわざわざお前の顔を見て話している意味を考えろ。」"}]}]}}, {"id": "iku_arrival_14", "when": "iku-normal", "rank": 2, "lines": [{"name": "郁", "text": "「MACOは実に不可解だ。客の方が奴を励ましている。」"}], "choice": {"options": [{"label": "郁くんは私が励ましてあげるね。", "axis": "pamper", "ikuClass": "B", "response": [{"name": "郁", "text": "「待て。俺とあれを同列に扱うな。」"}]}, {"label": "楽しそうに話すところがいいね", "axis": "equal", "ikuClass": "A", "response": [{"name": "郁", "text": "「否定はしない。実際数字がある。」"}]}, {"label": "郁くんにもあれくらい愛嬌があればね。", "axis": "strict", "ikuClass": "B", "response": [{"name": "郁", "text": "「……お前は俺に何を求めているんだ。」"}]}]}}, {"id": "iku_arrival_15", "when": "iku-normal", "rank": 2, "lines": [{"name": "郁", "text": "「数字がついてくるようになった。ようやく仕事らしくなってきたな。」"}], "choice": {"options": [{"label": "私ももっと応援するね！", "axis": "pamper", "ikuClass": "C", "response": [{"name": "郁", "text": "「結構。お前の期待には応えよう。」"}]}, {"label": "何が一番売上に繋がったと思う？", "axis": "equal", "ikuClass": "A", "response": [{"name": "郁", "text": "「相手が何を求めて来店しているか、以前より理解できるようになった。」"}]}, {"label": "見てるのは数字だけ？", "axis": "strict", "ikuClass": "C", "response": [{"name": "郁", "text": "「お前を見てる。あまりいじめるな。」"}]}]}}, {"id": "iku_arrival_16", "when": "iku-normal", "rank": 2, "lines": [{"name": "郁", "text": "「姫。……ふむ。以前より自然に口にできるようになったな。」"}], "choice": {"options": [{"label": "もう一回呼んで！", "axis": "pamper", "ikuClass": "C", "response": [{"name": "郁", "text": "「姫。満足したか？」"}]}, {"label": "最初は呼び慣れなかったんだ？", "axis": "equal", "ikuClass": "C", "response": [{"name": "郁", "text": "「日常生活で使う言葉ではないからな。」"}]}, {"label": "呼び方だけじゃホストになれないよ。", "axis": "strict", "ikuClass": "C", "response": [{"name": "郁", "text": "「では、何をすればお前は満足する？」"}]}]}}, {"id": "iku_arrival_17", "when": "iku-normal", "rank": 2, "lines": [{"name": "郁", "text": "「先日観た映画がなかなか良かった。お前は映画を観るか？」"}], "choice": {"options": [{"label": "郁くんの好きな映画なら何でも観たい！", "axis": "pamper", "ikuClass": "C", "response": [{"name": "郁", "text": "「何でも、か。お前の感想が楽しみだな。」"}]}, {"label": "観るよ。郁くんはどんな作品が好き？", "axis": "equal", "ikuClass": "C", "response": [{"name": "郁", "text": "「登場人物の判断に説得力がある作品だな。」"}]}, {"label": "せっかく会いに来たんだから、私の話も聞いてよ。", "axis": "strict", "ikuClass": "C", "response": [{"name": "郁", "text": "「……そうだな。聞かせろ。」"}]}]}}, {"id": "iku_arrival_18", "when": "iku-normal", "rank": 2, "lines": [{"name": "郁", "text": "「……お前を楽しませる方法について考えていた。」"}], "choice": {"options": [{"label": "郁くんがいてくれるだけで幸せだよ。", "axis": "pamper", "ikuClass": "C", "response": [{"name": "郁", "text": "「可愛いことを言う。だが、それに甘えるつもりはない。」"}]}, {"label": "私の好みを知ってくれたら嬉しいかな。", "axis": "equal", "ikuClass": "A", "response": [{"name": "郁", "text": "「いいだろう。この時間が足りなくなる程お前の好きを俺に教えろ。」"}]}, {"label": "そんなこと考えてるって本人に言っちゃうんだ。", "axis": "strict", "ikuClass": "C", "response": [{"name": "郁", "text": "「……ふ。では今の話は忘れろ。次は驚かせてやる。」"}]}]}}, {"id": "iku_arrival_19", "when": "iku-normal", "rank": 3, "lines": [{"name": "郁", "text": "「どうした。今日は随分と俺の顔を見るな。……ずっと見ていていいが。」"}], "choice": {"options": [{"label": "だってかっこいいんだもん。", "axis": "pamper", "ikuClass": "B", "response": [{"name": "郁", "text": "「そうだろう。お前のために整えてきた甲斐がある。」"}]}, {"label": "郁くんも私のことよく見てるよね。", "axis": "equal", "ikuClass": "A", "response": [{"name": "郁", "text": "「俺の姫だ。当然だろう。」"}]}, {"label": "そういうこと言えば喜ぶと思ってる？", "axis": "strict", "ikuClass": "A", "response": [{"name": "郁", "text": "「違う割にその顔は何だ。」"}]}]}}, {"id": "iku_arrival_20", "when": "iku-normal", "rank": 3, "lines": [{"name": "郁", "text": "「亜夢の営業を見ていると、言葉の価値について考えさせられるな。」"}], "choice": {"options": [{"label": "郁くんの言葉の方が信じられるよ。", "axis": "pamper", "ikuClass": "A", "response": [{"name": "郁", "text": "「賢明だな。俺の言葉には責任が伴う。」"}]}, {"label": "でも、あれだけ人気があるのはすごいよね。", "axis": "equal", "ikuClass": "A", "response": [{"name": "郁", "text": "「ああ。需要を把握する能力はある。品性については別途議論が必要だが。」"}]}, {"label": "郁くんもあれくらい甘いこと言ってよ。", "axis": "strict", "ikuClass": "C", "response": [{"name": "郁", "text": "「ほう。俺の言葉で酔いたいと。酒より高くつくかもしれんな。」"}]}]}}, {"id": "iku_arrival_21", "when": "iku-normal", "rank": 3, "lines": [{"name": "郁", "text": "「お前の一日は二十四時間しかない。そのうちの幾らかを俺に使っているわけだ。」"}], "choice": {"options": [{"label": "全部郁くんに使ってもいいよ！", "axis": "pamper", "ikuClass": "B", "response": [{"name": "郁", "text": "「馬鹿を言え。俺に会う以外にも、お前にはやることがあるだろう。」"}]}, {"label": "それだけ会う価値があると思ってるからね。", "axis": "equal", "ikuClass": "A", "response": [{"name": "郁", "text": "「いい答えだ。その判断が正しかったと証明してやる。」"}]}, {"label": "お金も時間も使ってるんだから楽しませてよ。", "axis": "strict", "ikuClass": "C", "response": [{"name": "郁", "text": "「無論だ。今夜もお前の期待を超えてやろう。」"}]}]}}, {"id": "iku_arrival_22", "when": "iku-normal", "rank": 3, "lines": [{"name": "郁", "text": "「以前は次に何を話すか考えながら接客していたが、最近は随分と余裕ができた。」"}], "choice": {"options": [{"label": "成長したね！　偉い偉い。", "axis": "pamper", "ikuClass": "C", "response": [{"name": "郁", "text": "「俺を幾つだと思っている。……まあ、悪い気はしないが。」"}]}, {"label": "その分、相手をよく見られるようになった？", "axis": "equal", "ikuClass": "A", "response": [{"name": "郁", "text": "「ああ。今もお前が何を考えているのか気になっている。」"}]}, {"label": "余裕ができたからって手を抜かないでね。", "axis": "strict", "ikuClass": "C", "response": [{"name": "郁", "text": "「手を抜いているように見えるか？　もっと近くで確かめてみろ。」"}]}]}}, {"id": "iku_arrival_23", "when": "iku-normal", "rank": 3, "lines": [{"name": "郁", "text": "「大学の人間に、以前より話しやすくなったと言われた。職業柄だろうな。」"}], "choice": {"options": [{"label": "私のおかげかな？", "axis": "pamper", "ikuClass": "A", "response": [{"name": "郁", "text": "「その可能性はある。誇っていいぞ。」"}]}, {"label": "大学と店じゃ話し方も違うの？", "axis": "equal", "ikuClass": "C", "response": [{"name": "郁", "text": "「当然だ。大学で女性を姫と呼んでいたら問題だろう。」"}]}, {"label": "大学でもそんなに偉そうなの？", "axis": "strict", "ikuClass": "A", "response": [{"name": "郁", "text": "「お前ほど俺に遠慮のない人間はいないな。」"}]}]}}, {"id": "iku_arrival_24", "when": "iku-normal", "rank": 3, "lines": [{"name": "郁", "text": "「俺を選ぶ理由は一つではない方がいい。お前が俺を好きでいる理由もな。」"}], "choice": {"options": [{"label": "理由なんてなくても大好きだよ。", "axis": "pamper", "ikuClass": "C", "response": [{"name": "郁", "text": "「それも結構。だが、好きになる理由は幾らあっても困らんだろう。」"}]}, {"label": "会うたびに新しい魅力が見つかるといいね。", "axis": "equal", "ikuClass": "A", "response": [{"name": "郁", "text": "「任せろ。まだお前に見せていないものは多い。」"}]}, {"label": "飽きたら来なくなるかもね。", "axis": "strict", "ikuClass": "A", "response": [{"name": "郁", "text": "「は。面白い。俺に飽きる暇など俺は与えない。」"}]}]}}, {"id": "iku_arrival_25", "when": "iku-normal", "rank": 4, "lines": [{"name": "郁", "text": "「俺を指名していることを、お前が自慢できるようにしたいものだ。」"}], "choice": {"options": [{"label": "もう十分自慢の担当だよ！", "axis": "pamper", "ikuClass": "C", "response": [{"name": "郁", "text": "「そうか。今から自慢し始めろ。聞きたい。」"}]}, {"label": "私が郁くんを選んだことも誇っていい？", "axis": "equal", "ikuClass": "A", "response": [{"name": "郁", "text": "「無論だ。お前の誇りであり続けよう。」"}]}, {"label": "高慢なのが郁でしょ。", "axis": "strict", "ikuClass": "C", "response": [{"name": "郁", "text": "「確かにらしくなかったな。勝手にしろ。自然とそうなる。」"}]}]}}, {"id": "iku_arrival_26", "when": "iku-normal", "rank": 3, "lines": [{"name": "郁", "text": "「今日は少し慌ただしくなる。悪いな。」"}], "choice": {"options": [{"label": "忙しいのに会ってくれてありがとう。", "axis": "pamper", "ikuClass": "C", "response": [{"name": "郁", "text": "「何を言っている。俺に会いに来たのはお前だろう。」"}]}, {"label": "売れると時間の使い方も変わるね。", "axis": "equal", "ikuClass": "A", "response": [{"name": "郁", "text": "「ああ。限られた時間で何を提供できるか、以前より重要になった。」"}]}, {"label": "売れたからって寂しい思いさせないでね。", "axis": "strict", "ikuClass": "C", "response": [{"name": "郁", "text": "「俺が売れることを、お前が喜べなくなるような営業はしたくないな。」"}]}]}}, {"id": "iku_arrival_27", "when": "iku-normal", "rank": 4, "lines": [{"name": "郁", "text": "「髪型を変えることも検討している。今の俺には何が似合うと思う？」"}], "choice": {"options": [{"label": "郁くんなら何でも似合うよ。", "axis": "pamper", "ikuClass": "B", "response": [{"name": "郁", "text": "「知っている。だからこそ選択肢が多くてな。」"}]}, {"label": "おでこを出したら印象が変わりそう。", "axis": "equal", "ikuClass": "A", "response": [{"name": "郁", "text": "「ほう。覚えておこう。」"}]}, {"label": "トータルコーディネートは考えてるの？", "axis": "strict", "ikuClass": "A", "response": [{"name": "郁", "text": "「いい観点だな。もう少し聞かせろ。」"}]}]}}, {"id": "iku_arrival_28", "when": "iku-normal", "rank": 4, "lines": [{"name": "郁", "text": "「後輩に接客について聞かれた。人に教えると、自分の技術も整理できるものだな。」"}], "choice": {"options": [{"label": "郁くんが先輩だったら心強いね。", "axis": "pamper", "ikuClass": "C", "response": [{"name": "郁", "text": "「当然だ。俺に聞きに来た判断は正しい。」"}]}, {"label": "教えるのは楽しい？", "axis": "equal", "ikuClass": "C", "response": [{"name": "郁", "text": "「相手に理解する能力と意思があればな。」"}]}, {"label": "怖い先輩になってない？", "axis": "strict", "ikuClass": "A", "response": [{"name": "郁", "text": "「……必要以上に怯えられるのは不本意だ。何か改善すべきか。」"}]}]}}, {"id": "iku_arrival_29", "when": "iku-normal", "rank": 4, "lines": [{"name": "郁", "text": "「俺の仕事についてばかり話しているが、お前にもお前の生活があるな。最近はどうだ。」"}], "choice": {"options": [{"label": "郁くんのためなら何でも頑張れるよ。", "axis": "pamper", "ikuClass": "B", "response": [{"name": "郁", "text": "「俺は理由の一つでいい。お前自身のためにも頑張れ。」"}]}, {"label": "私も自分なりに頑張ってるよ。", "axis": "equal", "ikuClass": "A", "response": [{"name": "郁", "text": "「そうか。お前が何を成し遂げたのか、俺にも聞かせてくれ。」"}]}, {"label": "たまには郁くんが私を応援してよ。", "axis": "strict", "ikuClass": "C", "response": [{"name": "郁", "text": "「いいだろう。俺の姫が何かを成し遂げるところは見ていたい。」"}]}]}}, {"id": "iku_arrival_30", "when": "iku-normal", "rank": 4, "lines": [{"name": "郁", "text": "「入店した頃の俺を、今のお前はどう評価する？」"}], "choice": {"options": [{"label": "あの頃から完璧だったよ！", "axis": "pamper", "ikuClass": "B", "response": [{"name": "郁", "text": "「はっ。嬉しい評価だが、今の俺に失礼ではないか？」"}]}, {"label": "今の方がずっと話していて楽しいよ。", "axis": "equal", "ikuClass": "A", "response": [{"name": "郁", "text": "「そうか。お前には俺の変化が分かるんだな。」"}]}, {"label": "最初は本当に可愛げがなかった。", "axis": "strict", "ikuClass": "A", "response": [{"name": "郁", "text": "「過去形であることは評価しよう。……今は可愛いのか？」"}]}]}}, {"id": "iku_arrival_31", "when": "iku-normal", "rank": 5, "lines": [{"name": "郁", "text": "「随分と上まで来たな。もっとも、俺が見ているのはまだ上だが。」"}], "choice": {"options": [{"label": "絶対に私が一位にしてあげる！", "axis": "pamper", "ikuClass": "B", "response": [{"name": "郁", "text": "「俺が一位になるんだ。お前はその瞬間を見ていろ。」"}]}, {"label": "もう少しだね。今はどんな気持ち？", "axis": "equal", "ikuClass": "C", "response": [{"name": "郁", "text": "「早く次の景色が見たい。お前に見せる。」"}]}, {"label": "二位じゃ意味がないもんね。", "axis": "strict", "ikuClass": "A", "response": [{"name": "郁", "text": "「その通りだ。俺に相応しい数字は一つしかない。いつだって。」"}]}]}}, {"id": "iku_arrival_32", "when": "iku-normal", "rank": 5, "lines": [{"name": "郁", "text": "「同期にもそれぞれ客がついたな。あいつらを選ぶ理由も分かるようになった。業腹ではあるが。」"}], "choice": {"options": [{"label": "でも郁くんが一番だよ。", "axis": "pamper", "ikuClass": "C", "response": [{"name": "郁", "text": "「当然だ。ずっとずっと、お前の一番は俺でなくてはいけない。」"}]}, {"label": "三人のこと、認めてるんだ？", "axis": "equal", "ikuClass": "A", "response": [{"name": "郁", "text": "「仕事上はな。私的な付き合いを求められても困る。」"}]}, {"label": "同期飲みくらい行ってあげなよ。", "axis": "strict", "ikuClass": "C", "response": [{"name": "郁", "text": "「……MACOに何か吹き込まれたか？」"}]}]}}, {"id": "iku_arrival_33", "when": "iku-normal", "rank": 5, "lines": [{"name": "郁", "text": "「お前には礼を言っておきたいな。俺はお前から随分と多くのものを得た。」"}], "choice": {"options": [{"label": "私の方こそありがとう！", "axis": "pamper", "ikuClass": "C", "response": [{"name": "郁", "text": "「お前に与えられたなら、これが運命というやつなのだろう。」"}]}, {"label": "何か郁くんの役に立てた？", "axis": "equal", "ikuClass": "A", "response": [{"name": "郁", "text": "「ああ。永瀬郁にはお前が必要だよ。」"}]}, {"label": "急にどうしたの？　営業？", "axis": "strict", "ikuClass": "B", "response": [{"name": "郁", "text": "「礼を言うことまで営業と疑われるとはな。もう一度言うぞ。ありがとう。」"}]}]}}, {"id": "iku_arrival_34", "when": "iku-normal", "rank": 5, "lines": [{"name": "郁", "text": "「事業について具体的なプランニングを始めたんだ。」"}], "choice": {"options": [{"label": "どこまでも着いていくよ！", "axis": "pamper", "ikuClass": "C", "response": [{"name": "郁", "text": "「ふ。準備しておいてくれ。俺は遠くまで行くぞ。」"}]}, {"label": "ここで得た経験も活かせそう？", "axis": "equal", "ikuClass": "A", "response": [{"name": "郁", "text": "「無論だ。人間が何に価値を見出すのか、身をもって学んでいる。」"}]}, {"label": "もうすぐ私も用済みかな。", "axis": "strict", "ikuClass": "B", "response": [{"name": "郁", "text": "「二度というな。……傷ついた。」"}]}]}}, {"id": "iku_arrival_35", "when": "iku-normal", "rank": 5, "lines": [{"name": "郁", "text": "「上に立つ人間の振る舞いというものを、最近はよく考える。」"}], "choice": {"options": [{"label": "郁くんは王様が似合うよ。", "axis": "pamper", "ikuClass": "C", "response": [{"name": "郁", "text": "「ああ。冠を被るに相応しい。」"}]}, {"label": "偉くなるほど責任も増えるよね。", "axis": "equal", "ikuClass": "A", "response": [{"name": "郁", "text": "「ああ。権限だけを欲しがる人間に、上に立つ資格はない。」"}]}, {"label": "今以上に偉そうになるの？", "axis": "strict", "ikuClass": "A", "response": [{"name": "郁", "text": "「安心しろ。お前が俺に遠慮するようになるとは思っていない。」"}]}]}}, {"id": "iku_arrival_36", "when": "iku-normal", "rank": 5, "lines": [{"name": "郁", "text": "「お前が最初俺に求めていたものを、今も俺に求めているか。」"}], "choice": {"options": [{"label": "そばにいたいよ。", "axis": "pamper", "ikuClass": "C", "response": [{"name": "郁", "text": "「結構。これからも俺を好きでいる理由には困らせん。」"}]}, {"label": "会うたびに違う郁くんが見られて楽しいよ。", "axis": "equal", "ikuClass": "A", "response": [{"name": "郁", "text": "「そうか。俺もまだ自分の可能性を見尽くしてはいない。お前も見ていろ。」"}]}, {"label": "それを私に聞かなきゃ分からないの？", "axis": "strict", "ikuClass": "A", "response": [{"name": "郁", "text": "「俺の評価を俺だけで完結させるつもりはない。特に、お前の評価はな。」"}]}]}}];
+const IKU_PRODUCT_LINES = {"orig-blanc": ["最初の一本だ。まずはこれを目指す。", "お前と俺の始まりには、これくらいがいい。", "乾杯しろ。好きな女と飲む酒だ。味わいたい。", "基本を疎かにして上には行けん。", "お前となら、気取らずに飲めるな。", "店でなければもう少しゆっくり飲めるものを。", "俺の順位が変わろうと、好きな酒を選べ。", "お前は値札ではなく俺を見ているな。", "乾杯の理由か？　お前に会えた。十分だろう。"], "orig-rose": ["この華やかさを俺に求める、か。いじましい。", "俺よりお前に似合う色だな。", "そんな顔をするな。酒よりお前が気になる。", "華やかな卓を作るのも仕事のうちだ。", "お前の服にもこういう色が似合いそうだ。", "赤くなる理由を酒に求めるな。", "俺の卓も随分と華やかになったものだ。", "お前がいると、こういう色も悪くない。", "花を贈るなら何色がいい。……参考だ。"], "orig-prestige": ["店の名を冠する最高級品か。いずれ俺の名前で出させたいものだ。", "お前は俺の将来に期待しているらしいな。", "俺が自分の名で酒を出したら、最初の一本はお前にやる。", "店の看板に俺の名前が並ぶ日も遠くない。", "俺の野心を面白がる女は貴重だ。", "名前を残すことには意味がある。お前にも覚えていてほしい。", "店の名を借りずとも売れる男になりたいものだ。", "俺の名前を冠するなら、どんな意匠がいいと思う？", "俺の名前が広く知られても、お前が呼ぶ時の意味は別だ。"], "melulu-peach": ["随分と愛らしい。俺に似合うと思って選んだのか？", "お前が喜ぶなら、まあいいだろう。", "俺の好みより、お前がこれを好きなことの方が重要だ。", "俺の卓で見るには珍しい色だな。", "可愛いものを選ぶ時のお前は分かりやすい。", "俺を可愛いと言うのはお前くらいでいい。", "こういう酒も似合う男になったか？", "お前が楽しそうなら、卓の色彩などどうでもいい。", "酒より可愛いものが目の前にある。何を見ろというんだ。"], "melulu-soda": ["俺の目の色と似ている。甘さは余計だ。", "俺の瞳を見て選んだなら、悪くない。", "酒ではなく直接見ればいいだろう。ほら。", "この色を俺のイメージとして定着させるのも手だな。", "俺の目の色をよく覚えているじゃないか。", "そんなに見たいなら、近くに来い。", "色だけで俺を連想させられるなら上出来だ。", "この色を見ると俺を思い出すのか。好ましい。", "お前が好きなのはこの色か、俺の目か。答えろ。"], "melulu-grape": ["子供の頃を思い出す味だな。……何だ。俺にも子供時代はある。", "昔の話が聞きたいのか？　物好きだな。", "お前の子供時代の話も聞いてみたい。", "懐かしい味だ。酒であることを忘れそうになる。", "俺が幼い頃からこうだったと思うか？", "昔の俺に会ってみたいと？　今の俺では不服か。", "懐かしむ時間くらいは取れるようになったな。", "お前の懐かしい味も教えろ。", "知らない頃の俺まで好きになろうとするな。……欲張りめ。"], "melulu-mermaid": ["洒落た名だな。", "何かを失ってまで男を追う必要はないぞ。", "俺が選んだ女だ。身分違いなどと言わせん。", "自分の声を失ってまで得る恋愛に価値があるとは思わん。", "俺に言いたいことがあるなら、言葉にしろ。", "お前が泡になるような結末は認めん。", "俺が上に行くほど、お前は遠くなると思っているのか？", "俺の隣に立つことを躊躇う理由があるなら聞こう。", "俺が選ぶ。お前も選べ。それだけの話だ。"], "lumeria-blanc": ["余計な装飾がなく、好ましい。", "お前もこういう簡潔な美しさが好きか。", "俺に対しても飾らんでいい。そのまま話せ。", "装飾に頼らず価値を示せるものは強い。", "こういうものを選ぶ時のお前は迷いがないな。", "俺とお前の間に余計な演出はいらんだろう。", "名が売れるほど、余計なものを削ぎ落としたくなる。", "派手な卓を見慣れても、これを選ぶか。いい。", "何も飾らずにいられる相手は貴重だ。お前のことだぞ。"], "lumeria-rose": ["品のある華やかさだ。こういうものを選べる女はいい。", "お前の美意識には興味がある。", "これを選んだお前の方を見ていた。", "目立つことと品があることは両立する。", "お前に贈り物をする時の参考にしよう。", "今度は俺がお前を飾るものを選びたい。", "俺の卓には、こういう華やかさが欲しい。", "そのセンスは俺の隣でも存分に発揮しろ。", "酒を眺めている場合か。俺がお前を褒めているんだ。"], "lumeria-aurora": ["見る角度で印象が変わるな。写真に映えそうだ。", "貸せ。お前の手元も入れて撮る。", "俺と撮りたいならそう言え。", "照明の位置を変えてみろ。こっちの方がいい。", "お前の撮った写真を見せてみろ。", "送れ。俺も持っておきたい。", "写真一枚でも俺の印象は変わる。構図には拘りたい。", "今日は酒だけでなく、お前も写しておこう。", "二人の写真は公開するものと分けておけ。俺が見たい。"], "velcour-vintage": ["時間によって価値が増すものはいい。俺もそうありたいものだ。", "数年後の俺に興味はあるか？", "お前とは時間をかける価値がありそうだ。", "年月を重ねるだけで価値が生まれるわけではない。何をするかだ。", "お前と話す時間も無駄にはなっていない。", "急ぐ必要のないものもあるらしい。お前と知り合って分かった。", "今の俺と数年後の俺なら、後者の方が価値があるぞ。", "年齢を重ねた俺を想像してみろ。悪くないだろう？", "十年後にもお前とこうして飲めたらいい。"], "velcour-rose": ["華美と品格は別物だ。これは分かっているらしい。", "お前の選ぶものには理由がありそうだな。", "俺が女を見る目にも自信がある。", "高価であることを声高に主張しない。いい意匠だ。", "お前のそういう美意識は評価している。", "俺の好きな女が趣味のいい女で何よりだ。", "俺も品格を伴う成功者でありたいものだ。", "お前は俺の立場に臆することなく振る舞うな。いい。", "お前と並んで歩くなら、俺も相応の装いをしたい。"], "velcour-grand": ["最高級か。相応しい。", "俺の将来を見込んだ選択か。期待していろ。", "最高級の酒を前にしても、見ていたいのはお前だな。", "俺の仕事に対する評価として受け取ろう。", "お前はこれを選んだ理由まで誇れるか？", "これほどの酒でも、お前の気持ちの全てではないだろう。", "この酒を前に気後れするような男ではなくなったな。", "俺を高く評価するお前の目を、今後も裏切るつもりはない。", "俺が欲しいものは、もう値札のついているものではない。分かるか？"], "roi-gold": ["金はいい。成功を象徴する色だ。", "俺がこの色に似合う男になると思っているか？", "お前の目にも俺が輝いて見えているなら結構だ。", "金を身につけるだけの実績は作っておきたい。", "俺の装飾品まで見て選んだのか。", "今度、お前に似合う金の装飾品を探してみるか。", "成功の象徴を前に、成功そのものを手に入れたいものだ。", "俺の卓に金が増える景色は好ましいな。", "俺が何を手に入れようと、お前が隣にいることは別格だ。"], "roi-ruby": ["赤か。野心を隠す気がない色だな。", "お前にも野心があるのか？　聞かせろ。", "俺がお前を欲しがることも、隠すつもりはない。", "欲しいものを欲しいと言えない人間には向かん色だ。", "お前が何を成し遂げたいのか興味がある。", "俺の欲しいものを一つ増やしたな。お前は。", "野心家であることを恥じたことはない。", "俺の上昇志向を好ましく思うか。いい女だ。", "仕事も、お前も。どちらかを諦める理由がない。"], "roi-platinum": ["金よりもこちらを選んだ理由が気になる。聞かせろ。", "俺の印象を色で表すなら、これになるのか？", "お前の選ぶ色を身につけてみるのも悪くない。", "成功の表現にも種類があるということか。", "俺の金の装飾品と合わせても面白いな。", "お前と揃いのものを持つなら、この色も候補に入れよう。", "金とは違う価値を示す色だな。", "お前の好みは俺の好みと必ずしも同じではない。そこがいい。", "指輪なら金とこちら、どちらがいい？　……何だ。質問だ。"], "roi-black": ["いい。俺の趣味を理解している。", "俺に似合うものを選ぶのが上手いな。", "お前に選ばれた男としても、趣味がいいと言っておこう。", "俺の卓はこういう色で纏めたいものだ。", "黒と金。お前は俺をよく見ている。", "俺の服を選ぶ権利をやってもいいな。", "今の俺にはよく似合う。異論はあるか？", "俺の好みを知っていることを誇っていいぞ。", "いい趣味だ。ボトルも、男も。"], "papillon-noir": ["黒い蝶、か。趣味がいい。", "可憐さと強さは矛盾しない。お前もそうだといい。", "蝶のように気紛れな女を好きになったものだ。", "蝶という題材でこの色を選ぶのは面白い。", "お前の好きな生き物も聞いておきたい。", "俺の前では羽を休めていろ。", "黒を使って華やかさを出せるのはいい。", "お前の装いにもこういう意匠が映えそうだ。", "どこへ飛んでいこうと、俺のところへ帰ってくる女がいい。"], "papillon-rose": ["可憐だな。その趣味、控えておこう。", "お前が気に入る装飾には傾向があるらしい。", "お前に贈るものの候補が増えた。", "この意匠なら、色の選択に意味があるな。", "お前の好きなものを一つずつ知るのも面白い。", "似た装飾品を見つけたら、お前を思い出しそうだ。", "可憐なものを選んでも、俺の印象は変わらんらしい。", "お前の趣味を把握するのも随分上手くなった。", "贈り物を選ぶ時間も楽しめそうだな。お前のものなら。"], "papillon-midnight": ["ふん。俺を夜と重ねるか。いいだろう。", "お前にとって夜はどういう時間だ？", "夜が明けても俺のことを考えていろ。", "夜だけで終わる男になるつもりはないがな。", "お前と昼間に会ったら、どんな印象になるだろうな。", "閉店時間を惜しく思うようになるとはな。", "夜の世界で得られるものは得ておきたい。", "お前が俺に求めるものは、夜の顔だけではないだろう？", "朝も昼も夜も、俺がお前の好きな男だ。"], "papillon-luna": ["月か。日に照らされるだけの俺ではない。が、美しいものは美しい。", "お前には俺がどう見えているんだ。月か、太陽か？", "俺の光源がお前だと言うつもりはない。が、よく照らしてくれる。", "他人の光を借りるだけでは不十分だ。", "月を眺めて物思いに耽ることはあるか？", "今度、夜空がよく見える場所に行こう。", "俺自身が光源になる。そういう男を目指している。", "お前が眺めるだけで満足するような男にはならんぞ。", "手の届かない存在だと思うな。俺がお前の隣にいる。"], "fleur-jasmine": ["ジャスミンの香りは嫌いではない。", "お前は香りにも拘る方か？", "お前の香りを覚えるのも悪くないな。", "華やかさを色だけに求めないのはいい。", "普段使う香水にも好みがあるだろう。教えろ。", "香水を変えたら教えろ。俺も気付きたい。", "香りで印象を残すという手法もあるな。", "お前が落ち着く香りを知っておきたい。", "隣にいる時の香りまで覚えてしまったら、困るのは俺か。"], "fleur-rose": ["薔薇は贈る相手を選ぶものだ。俺に選んだか。", "花言葉まで調べて選んだのか？", "薔薇を贈る役目まで取るな。俺にもやらせろ。", "薔薇を似合わせるには振る舞いも重要だな。", "お前自身はどんな花を貰うと嬉しい？", "本物の花を贈る時は、俺が選んでやる。", "俺の卓に薔薇があるのも随分自然になった。", "花を贈る意味について、お前とは話してみたい。", "花言葉に頼る必要はないな。好きだ。"], "fleur-orchid": ["花の中でも随分と存在感がある。俺の卓に相応しい。", "お前は控えめな花より、こういう花を好むのか。", "お前にも人目を引くものがよく似合う。", "存在感は一朝一夕に身につくものではない。", "堂々としたものを好むお前は、俺を選ぶわけだ。", "俺の隣で萎縮するな。お前も目立て。", "祝花を贈られるような立場になるのもいいな。", "いつか俺が事業を始めたら、見に来い。", "俺の成功を祝う場にはお前がいてほしい。花はその次だ。"], "sugar-spiral": ["……飴か。お前が気に入ったなら置いておけ。", "俺に似合うかはさておき、お前には似合うな。", "そんなに嬉しいか。……そうか。", "俺の卓に飴があることについては説明が必要そうだ。", "これを選んだお前の顔を思い出しそうだな。", "俺の趣味ではない。お前の趣味だから置いておく。", "俺の卓に置くと随分目立つな。まあ、いい。", "お前が選んだものだと言えば説明はつく。", "俺の空間にお前の趣味が混ざるのも、悪くないものだ。"], "milky-planet": ["惑星の意匠か。悪くない。", "宇宙に興味はあるか？　俺はある。", "お前とプラネタリウムに行くのも面白そうだ。", "天体を題材にするなら、構造にも拘ってほしいものだ。", "宇宙の話を退屈がらずに聞ける女か？", "次の休日は星を見に行くか。", "視野は広く持つに越したことはない。", "お前となら専門外の話をするのも楽しいな。", "広い宇宙の話をしているのに、気になるのは隣の女か。"], "zero-reactor": ["機構を模した装飾は好ましい。少し見せろ。", "この部分は何を模していると思う？", "待て。もう少し見たい。……お前も見ろ。", "外見だけでなく内部構造まで作り込んであれば尚いい。", "俺がこういうものを好むと見抜いたか。", "今度、俺の興味がある展示に付き合え。", "意匠と機能の両立はものづくりの醍醐味だな。", "お前に俺の専門分野の話をするのも悪くない。", "俺が熱中しているものまで知ろうとするか。好ましい。"], "maison-sucree": ["随分と甘そうな建造物だ。俺が住むことはないな。", "お前はこういう家に住みたいのか？", "一緒に住む家の外観については協議が必要そうだ。", "建造物として見ると、随分と自由な発想だな。", "お前の理想の部屋も聞いてみたい。", "お前の部屋くらいは好きに飾らせてやる。", "実際に建てるなら、まず維持費を考えたいところだ。", "家を持つなら立地と機能性を優先する。お前は？", "住居の趣味が違っても、一緒に住めない理由にはならんな。"], "memoire-du-temps": ["時間は有限だ。形に残したくなる気持ちは理解できる。", "今日のことを記憶に残したいのか？", "俺もお前との時間を忘れるつもりはない。", "思い出に浸るだけでなく、次の時間を有意義に使いたい。", "お前が覚えている俺の言葉を聞いてみたい。", "俺がお前を好きになったことも、いつか思い出になるのか。", "過去の自分を振り返る機会も必要だな。", "お前から見た俺の変化を記録しておくと面白そうだ。", "これから先の時間も、俺と過ごすことを考えておけ。"], "obsidian-fault": ["いい造形だ。こういうものなら俺の部屋にも置ける。", "俺の部屋の趣味を想像して選んだか？", "俺の部屋に何を置くか、お前にも聞いてみたいな。", "黒を基調とした造形はやはりいい。", "これを選ぶお前とは家具の話もできそうだ。", "部屋を見せる機会があれば、俺の趣味を覚えて帰れ。", "重厚なものを似合わせられる男でありたい。", "俺の空間に置くものをお前が選ぶのも面白い。", "俺の部屋にお前の居場所を作るなら、何が必要だ？"], "orchidee-de-verre": ["ガラスで花を表現するか。技術には相応の価値がある。", "美しさの裏にある技術まで見て選んだなら感心だ。", "お前が気に入るものを壊さずに扱う程度の器用さはある。", "素材の制約を克服する技術には興味がある。", "お前と工芸品を見に行くのも楽しめそうだ。", "花を贈るなら、枯れないものもいいかもしれんな。", "技術が価値に転換される好例だ。", "これを作った人間の話も聞いてみたいものだ。", "形に残るものと、残らないもの。お前はどちらを大事にする？"], "astralium": ["壮大だな。俺が目指す場所に比べれば、まだ小さいが。", "お前は俺の野心を随分大きく見積もっているらしい。", "俺の見たい景色を、お前にも見せてやりたい。", "規模の大きさだけで満足するつもりはない。", "俺の目標を聞いても笑わない女は好ましい。", "俺がどこまで行くつもりか。お前には話しておこう。", "ここでの成功も、俺の人生の一部分に過ぎん。", "お前には俺がこれから成し遂げることも知っていてほしい。", "俺の将来にはお前がいる。どれほど壮大な話になろうとな。"]};
+const IKU_FAVORITES = ["roi-black", "obsidian-fault"];
+function isIku() { return !!(S && S.hostId === "iku"); }
+function syncHostName() { if (isIku()) { HOST.name = "郁"; HOST.reading = "いく"; HOST.age = 18; } else { HOST.name = "愛那"; HOST.reading = "いとな"; HOST.age = 22; } }
+function ikuPrincessReady() { const p = S.player; return ((p.mental == null? 100: p.mental) >= 70 && p.stamina >= 70) || (S.lastStudyDay && S.day - S.lastStudyDay <= 3); }
+function ikuChoiceFx(o) {
+const st = S.ikuAxisStreak || { axis: null, count: 0 };
+st.count = st.axis === o.axis? st.count + 1: 1; st.axis = o.axis; S.ikuAxisStreak = st;
+let e = {};
+if (o.axis === "pamper") { e.affection = 3; if (st.count >= 3) e.boredom = 2; }
+else if (o.axis === "equal") { e.evaluation = 3; e.trust = 2; e.boredom = st.count >= 3? 1: -2; }
+else if (o.axis === "strict") { if (ikuPrincessReady()) { e.evaluation = 3; e.rivalry = 3; e.affection = 1; } else e.boredom = 2; if (st.count >= 3) e.boredom = (e.boredom || 0) + 2; }
+if (o.ikuClass === "A") { e.evaluation = (e.evaluation || 0) + 2; e.affection = (e.affection || 0) + 1; }
+else if (o.ikuClass === "B") { e.evaluation = (e.evaluation || 0) - 2; e.boredom = (e.boredom || 0) + 2; }
+applyInner(e);
+}
+function ikuRecordLife(id) {
+if (!isIku()) return;
+S.lifeHistory = S.lifeHistory || [];
+const prev = S.lifeHistory.slice(-3).map(x => x.id);
+S.lifeHistory.push({ day: S.day, id: id });
+if (S.lifeHistory.length > 14) S.lifeHistory = S.lifeHistory.slice(-14);
+if (id === "study") return; // 勉強の連続では退屈は上がらない
+if (S.ikuManneriDay === S.day) return;
+const ids = S.lifeHistory.map(x => x.id);
+const last3 = ids.slice(-3), last4 = ids.slice(-4);
+let bored = false;
+if (last3.length === 3 && last3.every(x => x === id)) bored = true; // 同じ行動3日連続〜
+if (last4.length === 4 && last4.every(x => x === "work" || x === "rest") && last4.includes("work") && last4.includes("rest")) bored = true; // 職場！寝る！の繰り返し
+if (bored) { applyInner({ boredom: 2 }); S.ikuManneriDay = S.day; }
+else if (prev.length && prev.indexOf(id) < 0) applyInner({ boredom: -3 }); // 新しい行動
+}
+function ikuOrderFx(productId) {
+if (!isIku() || !productId) return;
+if (IKU_FAVORITES.indexOf(productId) >= 0) applyInner({ evaluation: 2 }); // 郁に合わせた注文
+if (S.lastOrderProductId === productId) applyInner({ boredom: 1 }); // 同じ商品の連続
+S.lastOrderProductId = productId;
+}
+function ikuProductLine(productId) {
+const rows = IKU_PRODUCT_LINES[productId]; if (!rows) return null;
+const r = rankIndex();
+const stage = r <= 1? 0: r <= 3? 1: 2; // 新人rank0-1／売れた後2-3／上位4-5（No.1は上位）
+const rel = (S.host.affection >= 40 || (S.host.evaluation || 0) >= 40)? 1: 0; // 営業／個人的好意（恋愛自覚後は未実装）
+const idx = stage * 3 + rel;
+S.ikuSeenProductLines = S.ikuSeenProductLines || [];
+const key = productId + ":" + idx;
+if (!S.ikuSeenProductLines.includes(key)) { S.ikuSeenProductLines.push(key); return "「" + rows[idx] + "」"; }
+// 未読優先: 同じ成長段階・関係性以下で未読の台詞を探す（関係性が進む前の台詞へは戻らない範囲で、現在の関係性の列を優先）
+for (const j of [idx, stage * 3 + 0, stage * 3 + 1]) {
+if (j % 3 > rel) continue;
+const k = productId + ":" + j;
+if (!S.ikuSeenProductLines.includes(k)) { S.ikuSeenProductLines.push(k); return "「" + rows[j] + "」"; }
+}
+return "「" + rows[idx] + "」";
+}
 
 // ★ここを差し替え：プレイヤーの初期状態
 const PLAYER_INIT = {
@@ -617,6 +676,7 @@ function rollOtherNomTonight() {
 S.otherNomTonight = rankIndex() >= 1 && Math.random() * 100 < (10 + rankIndex() * 7);
 }
 function applyAbsentNight() {
+if (isIku()) applyInner({ boredom: -1 }); // 郁は不在で病まず、間隔が空くほど退屈が下がる
 const broken = promiseBrokenTonight();
 const kept = !!S.visitStyle && !broken; // 約束の範囲内の不在は軽く、病みは60で頭打ち（2026-12-11 user承認・案A）
 if (!S.otherNomTonight) {
@@ -1714,8 +1774,9 @@ const subUser = s => String(s == null? "": s).split("{{user}}").join(userRef());
 let S = null; // ゲーム状態
 let backlog = []; // 会話バックログ
 
-function newState() {
-return {
+function newState(hostId) {
+const st = {
+hostId: hostId === "iku"? "iku": "aina",
 day: 1,
 player: JSON.parse(JSON.stringify(PLAYER_INIT)),
 host: JSON.parse(JSON.stringify(HOST.init)),
@@ -1769,6 +1830,8 @@ lastBill: null, // 直近の会計（{total, course}）
 cheat: false, // チートモード（最初から金持ち）で開始したか
 started: true
 };
+if (st.hostId === "iku") { st.host.dominance = 50; st.host.confidence = 100; st.host.yami = 0; st.host.dependence = 0; }
+return st;
 }
 function job() { return JOBS[S.player.jobIndex];}
 function fmtHour(h) { return (h >= 24? "翌": "") + (h % 24) + ":00";}
@@ -1914,6 +1977,7 @@ return null;
 }
 function pickOrderReaction(opt) {
 if (!S || !S.host) return null;
+if (isIku()) return opt.productId? ikuProductLine(opt.productId): null; // 郁ルートでは愛那の注文反応を呼ばない
 const price = opt.price || 0, rank = rankIndex(), params = orderParams();
 S.seenOrderEvents = S.seenOrderEvents || {};
 // 1. 特殊イベント（初回系は一度だけ）
@@ -1955,6 +2019,7 @@ for (const g of groups) { const line = pickFresh(g.rows); if (line) return line;
 return null;
 }
 function champagneReaction(c) {
+if (isIku()) return c.id? ikuProductLine(c.id): "「いい景色だ。俺の仕事を見ていろ。最後の一杯はお前と飲みたい」";
 const picked = pickOrderReaction({ price: c.price, productId: c.id, kind: c.id? "champagne": "tower" });
 if (picked) return picked;
 const h = S.host;
@@ -2063,12 +2128,14 @@ return msg;
 function applyInner(e) {
 if (!e) return;
 const h = S.host;
-["affection", "dependence", "yami", "dominance", "confidence", "trust"].forEach(k => {
+["affection", "dependence", "yami", "dominance", "confidence", "trust", "evaluation", "boredom", "rivalry"].forEach(k => {
+if (isIku() && (k === "confidence" || k === "dependence" || k === "yami")) return; // 郁は自信・依存・病みを使わない
 if (typeof e[k] === "number" && e[k]) h[k] = clamp((h[k] || 0) + e[k], 0, 100);
 });
 }
 // 内面の閾値で差し込むトーン別台詞（最も高いパラメータのものを1つ）
 function innerToneLine() {
+if (isIku()) return null;
 const h = S.host;
 const cand = INNER_TONE_LINES.filter(t => (h[t.key] || 0) >= t.min);
 if (!cand.length) return null;
@@ -2078,6 +2145,7 @@ return pick(cand[0].lines);
 // まとめ用：内面の傾向を文章化する
 function innerSummary() {
 const h = S.host, parts = [];
+if (isIku()) { if ((h.evaluation || 0) >= 60) parts.push("郁は{{user}}の判断力と向上心を高く評価している"); else if ((h.evaluation || 0) >= 30) parts.push("郁は{{user}}を、自分の頭で考える女として認め始めている"); if ((h.rivalry || 0) >= 60) parts.push("健やかに頑張る{{user}}に、郁は強い対抗心を燃やしている"); if ((h.boredom || 0) >= 60) parts.push("単調な日々に、郁は退屈を感じ始めている"); if (h.affection >= 60) parts.push("{{user}}への好意は、客への営業の域を超えつつある"); if (!parts.length) parts.push("まだ内面に大きな変化は見られない"); return parts.join("。") + "。"; }
 if (h.dependence >= 60) parts.push(HOST.name + "は{{user}}に強く依存し始めていて、来ない日が続くと不安定になる");
 else if (h.dependence >= 30) parts.push(HOST.name + "は{{user}}に頼る場面が増えてきた");
 if (h.yami >= 60) parts.push("精神的に不安定な様子を見せることがあり、感情の起伏が激しくなっている");
@@ -2158,7 +2226,9 @@ if (typeof s.lastBill === "undefined") s.lastBill = null;
 const sj = JOBS[s.player.jobIndex] || JOBS[0];
 if (typeof s.player.workStartMin !== "number") s.player.workStartMin = (sj.start % 24) * 60;
 if (typeof s.player.workEndMin !== "number") s.player.workEndMin = (sj.end % 24) * 60;
-S = s;
+if (s.hostId !== "iku") s.hostId = "aina";
+["evaluation", "boredom", "rivalry"].forEach(k => { if (typeof s.host[k] !== "number") s.host[k] = 0; });
+S = s; syncHostName();
 // 旧セーブ互換：メルレ/チャトレ/愛人活動は JOBS から副業へ移動したため、仕事インデックスを移行する
 if (s.jobVer !== 2) {
 const ji = s.player.jobIndex;
@@ -2210,7 +2280,9 @@ if (!bar && !nbar) return;
 if (!S || !S.started) { if (bar) bar.style.display = "none"; if (nbar) nbar.style.display = "none"; return; }
 const p = S.player, h = S.host;
 const mb = (v, c) => '<span class="miniBar"><i style="width:' + clamp(v || 0, 0, 100) + '%;background:' + c + '"></i></span>';
-const html = "愛那 " + rankName() + " 売上" + yen(h.sales) + " 指名" + h.nominations + " 病み" + mb(h.yami, "#c792ff") + (h.yami || 0) + " ｜ あなた " + yen(p.money) + " 体力" + mb(p.stamina, "#7ee787") + p.stamina + " メンタル" + mb(p.mental == null? 100: p.mental, "#8ab8ff") + (p.mental == null? 100: p.mental);
+const html = isIku()
+? "郁 " + rankName() + " 売上" + yen(h.sales) + " 指名" + h.nominations + " 信頼" + (h.trust || 0) + " 好感" + (h.affection || 0) + " 支配" + (h.dominance || 0) + " 評価" + (h.evaluation || 0) + " 退屈" + mb(h.boredom, "#c792ff") + (h.boredom || 0) + " 対抗心" + (h.rivalry || 0) + " ｜ あなた " + yen(p.money) + " 体力" + mb(p.stamina, "#7ee787") + p.stamina + " メンタル" + mb(p.mental == null? 100: p.mental, "#8ab8ff") + (p.mental == null? 100: p.mental)
+: "愛那 " + rankName() + " 売上" + yen(h.sales) + " 指名" + h.nominations + " 病み" + mb(h.yami, "#c792ff") + (h.yami || 0) + " ｜ あなた " + yen(p.money) + " 体力" + mb(p.stamina, "#7ee787") + p.stamina + " メンタル" + mb(p.mental == null? 100: p.mental, "#8ab8ff") + (p.mental == null? 100: p.mental);
 const novelEl = document.getElementById("novel");
 const inStill = novelEl && novelEl.style.display === "block"; // 接客中（スチル表示中）は状態バーを消す（2026-12-11 user指示）
 if (bar) { bar.style.display = inStill? "none": ""; bar.innerHTML = html; }
@@ -2249,8 +2321,9 @@ const row = (label, v, suffix) => {
 if (!v) return;
 rows.push(label + '：<span class="' + (v > 0? "up": "down") + '">' + (v > 0? "+": "") + v + (suffix || "") + "</span>");
 };
-row("売上", d.sales, " C"); row("指名数", d.nominations); row("自信", d.confidence); row("信頼", d.trust);
-row("好感度", d.affection); row("依存度", d.dependence); row("病み度", d.yami); row("支配欲", d.dominance);
+row("売上", d.sales, " C"); row("指名数", d.nominations); if (!isIku()) row("自信", d.confidence); row("信頼", d.trust);
+if (isIku()) { row("好感度", d.affection); row("支配欲", d.dominance); }
+if (isIku()) { row("評価", d.evaluation); row("退屈", d.boredom); row("対抗心", d.rivalry); }
 row("所持金", d.money, " C"); row("借金", d.debt? -d.debt: 0, " C"); row("体力", d.stamina); row("友達との関係", d.friendRel);
 row("昇給ポイント", d.raise);
 return rows.length? rows.join("\n"): "変動なし";
@@ -2541,6 +2614,9 @@ addMemory("勉強を終えて「" + j.name + "」の資格を取った。");
 S.studyTarget = -1;
 }
 dayMsg = msg;
+S.lastStudyDay = S.day;
+if (isIku()) applyInner({ rivalry: 3 }); // 勉強を頑張る姫への対抗心
+ikuRecordLife("study");
 S.dayPartDone = true;
 saveGame(true);
 toNight();
@@ -2715,6 +2791,7 @@ p.stamina = clamp(p.stamina - j.gameCost, 0, 100);
 if (j.mentalCost) p.mental = clamp(p.mental - j.mentalCost, 0, 100); // 夜職はメンタルも削れる（user指定）
 S.dayFlags.gameWork = true;
 S.stats.workCount++;
+ikuRecordLife("work");
 let riskMsg = "";
 if (j.route === "night" && Math.random() * 100 < (j.risk || 0)) {
 p.stamina = clamp(p.stamina - 10, 0, 100);
@@ -2736,6 +2813,7 @@ startDay();
 
 function doDayAction(a) {
 S.dayFlags.lifeAction = a.id;
+ikuRecordLife(a.id);
 const p = S.player, d = { money: 0, debt: 0, stamina: 0};
 let extra = "";
 if (a.id === "hunt") {
@@ -5452,6 +5530,13 @@ if (rankIndex() >= 2 && !S.rivalDone) { S.rivalDone = true; S.rivalSyncName = pi
 S.seenScenes = S.seenScenes || [];
 if (S.host.confidence < 30 && S.day >= 14 && (S.stats.visits || 0) >= 4 && !S.seenScenes.includes("down")) // 自信初期値20のため、序盤は出さない { S.seenScenes.push("down"); saveGame(true); return NIGHT_SCENES.find(s => s.when === "down"); }
 if (S.host.trust >= 50 && !S.seenScenes.includes("trust")) { S.seenScenes.push("trust"); saveGame(true); return NIGHT_SCENES.find(s => s.when === "trust"); }
+if (isIku()) {
+const ir = Math.min(rankIndex(), 5);
+const pool = IKU_SCENES.filter(s => s.rank === ir && s.id !== S.lastSceneId);
+const iscene = pick(pool.length? pool: IKU_SCENES.filter(s => s.rank === ir));
+S.lastSceneId = iscene.id;
+return iscene;
+}
 const normals = NIGHT_SCENES.filter(s => s.when === "normal" && (s.rank == null || s.rank === rankIndex()) && s.id !== S.lastSceneId);
 const scene = pick(normals.length? normals: NIGHT_SCENES.filter(s => s.when === "normal" && (s.rank == null || s.rank === rankIndex())));
 S.lastSceneId = scene.id;
@@ -5470,6 +5555,7 @@ S.lastRankSeen = rankName();
 const absentDays = S.absentStreak || 0;
 S.absentStreak = 0; // 来たので「行かない日」の連続はリセット
 applyInner(INNER_RULES.visit);
+if (isIku() && (p.mental == null? 100: p.mental) >= 70 && p.stamina >= 70) applyInner({ rivalry: 2 }); // 健やかな姫に燃える対抗心
 if (absentDays > 0) applyInner({ yami: -Math.floor(absentDays / 2) }); // 久しぶりに来た日ほど病みが下がる（案A） // 通うこと自体が好感度・依存度を上げる
 if (S.discovered && S.discoveryStance && DISCOVERY_STANCES[S.discoveryStance]) applyInner(DISCOVERY_STANCES[S.discoveryStance].visit); // バレ後の態度による来店時の影響
 S.night = newNight();
@@ -5616,6 +5702,7 @@ const FIRST_STILL = (() => { const el = document.getElementById("stillEl"); retu
 function refreshStill() {
 renderStatBar();
 const el = $("stillEl"); if (!el) return;
+if (isIku()) { el.style.display = "none"; return; } // 郁のスチルは未受領のため表示しない
 if (stillForce && STILLS[stillForce]) { el.src = STILLS[stillForce]; el.style.display = "block"; return; }
 if (!S || !S.night) { el.style.display = "none"; return; }
 if (S.night.courseId === "first") { el.src = FIRST_STILL; }
@@ -5646,9 +5733,12 @@ playLines(lines, () => {
 if (!scene.choice) { if (S.night &&!S.night.sceneLine) S.night.sceneLine = lines.length? lines[lines.length - 1].text: ""; beginFreeTalk(); return;}
 showNovelChoices(scene.choice.options, o => {
 const e = o.effects || {};
+if (isIku() && scene.when === "iku-normal") ikuChoiceFx(o);
+else {
 h.confidence = clamp(h.confidence + (e.confidence || 0), 0, 100);
 h.trust = clamp(h.trust + (e.trust || 0), 0, 100);
 if (o.axis && INNER_RULES.axis[o.axis]) applyInner(INNER_RULES.axis[o.axis]); // 接し方の軸で内面が動く
+}
 if (o.axis && S.treatCounts) S.treatCounts[o.axis] = (S.treatCounts[o.axis] || 0) + 1;
 if (o.memory) addMemory(o.memory);
 if (o.quit) { S.quitChosen = true; saveGame(true); }
@@ -5687,7 +5777,7 @@ if (S.keepBottles.length) keep = "\nキープボトル：" + S.keepBottles.map(b
 const tonightSales = Math.round((courseSubtotal(n.courseId) + n.ordersSubtotal) * (S.nightBoost || 1));
 const projSales = S.host.sales + tonightSales;
 const nextRank = RANKS[rankIndexOf(projSales) + 1];
-const salesLine = "\n愛那の売上：今夜分 " + yen(tonightSales) + " を足すと累計 " + yen(projSales) + (nextRank? "（「" + nextRank.name + "」まであと " + yen(nextRank.threshold - projSales) + "）": "（最高ランク）");
+const salesLine = "\n" + HOST.name + "の売上：今夜分 " + yen(tonightSales) + " を足すと累計 " + yen(projSales) + (nextRank? "（「" + nextRank.name + "」まであと " + yen(nextRank.threshold - projSales) + "）": "（最高ランク）");
 return '<div class="delta">' + "\n" + base + "\n追加注文：\n" + items +
 "\n追加注文の小計：" + yen(n.ordersSubtotal) +
 "\n会計総額：" + yen(currentBill()) + "（所持金 " + yen(S.player.money) + "）" + salesLine + keep + "</div>";
@@ -6357,10 +6447,11 @@ if (projectedBill(c.price) > p.money) { champagnePhase(beforeRank, nightBefore);
 addOrder("シャンパン「" + c.name + "」", c.price);
 if (c.image) (S.night.bottles = S.night.bottles || []).push(c.image); // 今夜の下端表示（その夜かぎり）
 const e = c.effects || {};
-h.confidence = clamp(h.confidence + (e.confidence || 0), 0, 100);
+if (!isIku()) h.confidence = clamp(h.confidence + (e.confidence || 0), 0, 100);
+ikuOrderFx(c.id);
 // 高額注文によって愛情が確定的に上昇する仕様にはしない：内面は小さく揺れる程度に留める
 if (Math.random() < 0.5) applyInner({ affection: 1});
-if (Math.random() < 0.35) applyInner({ dependence: 1});
+if (!isIku() && Math.random() < 0.35) applyInner({ dependence: 1});
 const reaction = champagneReaction(c);
 S.night.pendingChampagneLine = reaction;
 S.stats.champagnes++;
@@ -6379,9 +6470,9 @@ const p = S.player, h = S.host;
 const TOWER_PRICE = 1000000;
 if (projectedBill(TOWER_PRICE) > p.money) { champagnePhase(beforeRank, nightBefore); return; }
 addOrder("シャンパンタワー", TOWER_PRICE);
-h.confidence = clamp(h.confidence + 6, 0, 100);
+if (!isIku()) h.confidence = clamp(h.confidence + 6, 0, 100);
 if (Math.random() < 0.5) applyInner({ affection: 1 });
-if (Math.random() < 0.35) applyInner({ dependence: 1 });
+if (!isIku() && Math.random() < 0.35) applyInner({ dependence: 1 });
 const reaction = champagneReaction({ price: TOWER_PRICE });
 S.night.pendingChampagneLine = reaction;
 S.night.towerTonight = true;
@@ -6415,7 +6506,7 @@ wireBtns(items);
 function doDecorative(d, beforeRank, nightBefore) {
 const p = S.player;
 if (projectedBill(d.price) > p.money) { decorativePhase(beforeRank, nightBefore); return;} // 所持金不足は注文確定前に止める
-addOrder("飾りボトル「" + d.name + "」", d.price); // 売上には会計時に小計を反映（共通会計を通す）
+addOrder("飾りボトル「" + d.name + "」", d.price); ikuOrderFx(d.id); // 売上には会計時に小計を反映（共通会計を通す）
 S.decorative.push({ id: d.id, name: d.name, day: S.day, price: d.price, role: roleName()}); // 購入日・金額・当時の役職を記録
 addMemory("飾りボトル「" + d.name + "」を買った。店の棚に飾られた。");
 saveGame(true);
@@ -6647,7 +6738,14 @@ const d = {
 sales: h.sales - hostBefore.sales,
 nominations: h.nominations - hostBefore.nominations,
 confidence: h.confidence - hostBefore.confidence,
-trust: h.trust - hostBefore.trust
+trust: h.trust - hostBefore.trust,
+affection: (h.affection || 0) - (hostBefore.affection || 0),
+dependence: (h.dependence || 0) - (hostBefore.dependence || 0),
+yami: (h.yami || 0) - (hostBefore.yami || 0),
+dominance: (h.dominance || 0) - (hostBefore.dominance || 0),
+evaluation: (h.evaluation || 0) - (hostBefore.evaluation || 0),
+boredom: (h.boredom || 0) - (hostBefore.boredom || 0),
+rivalry: (h.rivalry || 0) - (hostBefore.rivalry || 0)
 };
 let notes = "";
 if (S.afterHint) { notes += S.afterHint + "\n"; S.afterHint = null; }
@@ -6815,7 +6913,7 @@ const mem = S.memories.length
 const visits = S.stats.visits || 0;
 const freqLine = visits ? "来店頻度：" + S.day + "日中" + visits + "回来店（約" + Math.max(1, Math.round(S.day / visits)) + "日に1回ペース）" : "来店頻度：まだ来店していない";
 const tc = S.treatCounts || { pamper: 0, strict: 0, equal: 0 };
-const treatLine = "愛那への接し方：甘やかす " + (tc.pamper || 0) + "回／厳しくする " + (tc.strict || 0) + "回／対等に接する " + (tc.equal || 0) + "回";
+const treatLine = HOST.name + "への接し方：甘やかす " + (tc.pamper || 0) + "回／厳しくする " + (tc.strict || 0) + "回／対等に接する " + (tc.equal || 0) + "回";
 return [
 "",
 "",
@@ -6828,7 +6926,7 @@ freqLine,
 "最後に会ったときの役職：" + (S.lastRankSeen || "（まだ会っていない）"),
 "累計売上：" + yen(h.sales) + "／指名数：" + h.nominations + " 本",
 "うち、あなた以外のお客さんからの売上：" + yen(S.stats.selfSales || 0) + "（愛那はあなたなしだとNo.1まで約590日かかる計算）",
-"自信：" + h.confidence + "／信頼：" + h.trust,
+isIku()? "信頼：" + h.trust + "／評価：" + (h.evaluation || 0) + "／対抗心：" + (h.rivalry || 0) : "自信：" + h.confidence + "／信頼：" + h.trust,
 "",
 "■ 二人の関係",
 relationSummary(),
@@ -6837,7 +6935,7 @@ treatLine,
 "",
 "■ 彼の内面",
 innerSummary(),
-"好感度：" + (h.affection || 0) + "／依存度：" + (h.dependence || 0) + "／病み度：" + (h.yami || 0) + "／支配欲：" + (h.dominance || 0),
+isIku()? "好感度：" + (h.affection || 0) + "／支配欲：" + (h.dominance || 0) + "／評価：" + (h.evaluation || 0) + "／退屈：" + (h.boredom || 0) + "／対抗心：" + (h.rivalry || 0) : "好感度：" + (h.affection || 0) + "／依存度：" + (h.dependence || 0) + "／病み度：" + (h.yami || 0) + "／支配欲：" + (h.dominance || 0),
 "",
 "■ 注文履歴（要約）",
 orderSummary(),
@@ -6870,17 +6968,17 @@ const p = S.player, h = S.host;
 $("statusBody").innerHTML =
 "<div><b>" + S.day + " 日目</b></div>" +
 (S.cheat? "<div><b>チートモード</b>（最初から金持ち）</div>": "") +
-"<div class='statPanel host'><h3>愛那の状態（彼）</h3>" +
+"<div class='statPanel host'><h3>" + HOST.name + "の状態（彼）</h3>" +
 "<div>ランク：" + rankName() + "／売上：" + yen(h.sales) + "／指名：" + h.nominations + " 本</div>" +
 "<div>時代：" + (eraIndex()? "売れた後": "新人時代") + "</div>" + (S.discovered && S.discoveryStance && DISCOVERY_STANCES[S.discoveryStance]? "<div>夜の仕事への態度：" + DISCOVERY_STANCES[S.discoveryStance].label + "</div>": "") +
-barHtml("自信", h.confidence || 0, "#ffd98a") +
+(isIku()? "" : barHtml("自信", h.confidence || 0, "#ffd98a")) +
 barHtml("信頼", h.trust || 0, "#8ad8ff") +
 "<div>役職（仮案）：" + roleName() + "／クイック " + yen(role().quick) + "（TAX込み）／フリータイム基本料金 " + yen(role().free) + "（TAX別）</div>" +
 "<div><b>内面</b></div>" +
 barHtml("好感度", h.affection || 0) +
-barHtml("依存度", h.dependence || 0) +
-barHtml("病み度", h.yami || 0) +
-barHtml("支配欲", h.dominance || 0) +
+(isIku()
+? barHtml("支配欲", h.dominance || 0) + barHtml("評価", h.evaluation || 0, "#ffd98a") + barHtml("退屈", h.boredom || 0, "#c792ff") + barHtml("対抗心", h.rivalry || 0, "#ff8a8a")
+: barHtml("依存度", h.dependence || 0) + barHtml("病み度", h.yami || 0) + barHtml("支配欲", h.dominance || 0)) +
 "</div>" +
 "<div class='statPanel you'><h3>" + (p.name || "あなた") + "の状態（あなた）</h3>" +
 barHtml("体力", p.stamina, "#7ee787") +
@@ -7205,7 +7303,7 @@ for (let i = page + 1; i < INTRO_PAGES.length; i++) addPage(i, false);
 stack.querySelectorAll(".introPage").forEach((el, i) => { el.textContent = INTRO_PAGES[i]; });
 full = true; setNext();
 }
-function finish() { title.onclick = null; showNamePopup(); }
+function finish() { title.onclick = null; showHostSelect(); }
 title.onclick = () => {
 const now = Date.now();
 if (!full && now - lastTap < 320) { lastTap = now; showFull(); return; }
@@ -7217,6 +7315,23 @@ else finish();
 };
 addPage(0, false); typeStep();
 }, 750);
+}
+
+/* ---------- 担当選択（NEW GAME時） ---------- */
+function showHostSelect() {
+const items = [
+{ label: "愛那（いとな）", note: "駆け出しホスト。必要とされたい男", onClick: () => chooseHost("aina") },
+{ label: "永瀬郁（ながせ いく）", note: "自分の人生に夢中な男。評価・退屈・対抗心で動く", onClick: () => chooseHost("iku") }
+];
+show('<h2 class="phase">担当を選ぶ</h2><p class="sub">最後、気に入った男を選ぶように言われた。誰を指名する？</p>' + btnList(items));
+wireBtns(items);
+}
+function chooseHost(id) {
+const keep = { cheat: S && S.cheat };
+S = newState(id);
+syncHostName();
+saveGame(true);
+showNamePopup();
 }
 
 /* ---------- 名前入力ポップアップ＆来店の挨拶 ---------- */
@@ -7375,6 +7490,7 @@ $("newBtn").onclick = () => {
 // セーブがある時は、思い出が消えることをワンクッション確認する
 if (has &&!confirm("今までの思い出が消えてしまいますがよろしいでしょうか？")) return;
 S = newState();
+syncHostName();
 backlog = [];
 dayMsg = "";
 saveGame(true);
