@@ -1815,6 +1815,8 @@ history: [], // 注文履歴（1夜ごと：{day, course, role, rank, items, ord
 orderCounts: {}, // 商品名→注文回数
 champagneLog: [], // シャンパンの記録（{name, day, role, line}）
 qaHistory: [], // 愛那からの質問への回答履歴（{id, day, rank, q, a, before, after}）
+ikuAnswers: {}, // 郁の質問への回答（質問ID→選択肢キー、LIME・アフター参照用）
+ikuQPity: 0, // 郁の質問発生の救済カウンタ
 limeInbox: [], // 愛那からの受信専用LIME（{id, day, text}）
 afterHistory: [], // アフター履歴（{day, side, success, rank, motive, params}）
 otherNomTonight: false, promiseBroken: false, styleDay: 0, mentalCareDay: 0, hardshipStreak: 0,
@@ -2177,6 +2179,8 @@ if (!s.companyKinds || typeof s.companyKinds !== "object") s.companyKinds = {};
 s.companyDoneDay = s.companyDoneDay || 0;
 s.raiseMonth = s.raiseMonth || 0;
 if (!Array.isArray(s.qaHistory)) s.qaHistory = [];
+if (!s.ikuAnswers || typeof s.ikuAnswers !== "object") { s.ikuAnswers = {}; (s.qaHistory || []).forEach(x => { if (x && /^IKU_Q/.test(x.id || "")) s.ikuAnswers[x.id] = x.choice || "skip"; }); }
+if (typeof s.ikuQPity !== "number") s.ikuQPity = 0;
 if (!Array.isArray(s.limeInbox)) s.limeInbox = [];
 if (!Array.isArray(s.afterHistory)) s.afterHistory = [];
 if (typeof s.afterDoneDay !== "number") s.afterDoneDay = 0;
@@ -6045,6 +6049,96 @@ return;
 pushNav(() => backToTalk(), "talk"); $("novel").style.display = "none"; orderPhase(nightCtx.beforeRank, nightCtx.nightBefore); }
 function resumeTalk() { if (!S.night) return; clearNav(); talkMode = true; showNightHud(); updateNightInfo(); $("novel").style.display = "block"; const fr = takeFirstReact(); if (fr) { playLines(fr, null); return; } const pc = S.night.pendingChampagneLine; if (pc) { S.night.pendingChampagneLine = null; saveGame(true); playLines([{ name: "愛那", text: pc }], null); return; } nextLine(); }
 
+
+/* 郁からの質問20問（user提供原文、2026-12-14登録。効果設計は iku-question-effects.md） */
+const IKU_Q20 = [{"id":"IKU_Q01","title":"休日の過ごし方","rankMin":0,"q":"仕事も用事もない日、お前は何をして過ごす？","choices":[{"key":"A","text":"家でゆっくりする。","react":"休息も必要だ。何をしている時が一番落ち着く？","cls":"C","eff":{"trust":1,"boredom":-1},"cond":"restLife","ok":{"evaluation":1,"affection":1},"ng":{"boredom":1}},{"key":"B","text":"趣味に没頭する。","react":"ほう。時間を忘れるほどのものがあるのか。聞かせろ。","cls":"A","eff":{"evaluation":2,"affection":1,"boredom":-2},"cond":null,"ok":{},"ng":{}},{"key":"C","text":"勉強や自分磨きをする。","react":"殊勝だな。俺も負けていられん。","cls":"C","eff":{"evaluation":1,"rivalry":1},"cond":"studied","ok":{"evaluation":2,"rivalry":2,"boredom":-1},"ng":{"evaluation":-1,"boredom":2}},{"key":"D","text":"郁くんに会いに来る。","react":"嬉しいことを言う。が、それ以外の話を聞きたいな。","cls":"B","eff":{"affection":2,"evaluation":-2,"boredom":2},"cond":null,"ok":{},"ng":{}}]},{"id":"IKU_Q02","title":"食の好み","rankMin":0,"q":"お前の好物を聞いておこう。","choices":[{"key":"A","text":"甘いもの。","react":"俺とは随分と違うな。お前の勧めなら試してもいい。","cls":"C","eff":{"affection":1,"trust":1},"cond":"enjoysFood","ok":{"evaluation":1,"boredom":-1},"ng":{}},{"key":"B","text":"辛いもの。","react":"いい趣味だ。辛さの限度については確認しておきたいな。","cls":"A","eff":{"evaluation":1,"affection":2,"boredom":-1},"cond":null,"ok":{},"ng":{}},{"key":"C","text":"美味しければ何でも好き。","react":"結構。食事の相手としては申し分ない。","cls":"A","eff":{"evaluation":1,"trust":1,"boredom":-1},"cond":null,"ok":{},"ng":{}},{"key":"D","text":"食事にはあまり興味がない。","react":"そうか。栄養だけは疎かにするなよ。","cls":"C","eff":{"trust":1},"cond":"healthy","ok":{"evaluation":1},"ng":{"evaluation":-1,"boredom":1}}]},{"id":"IKU_Q03","title":"作品の楽しみ方","rankMin":0,"q":"映画でも小説でもいい。お前はどんな作品を好む？","choices":[{"key":"A","text":"恋愛もの。","react":"ほう。どんな男が出てくると喜ぶんだ？","cls":"C","eff":{"affection":1},"cond":"affectionHigh","ok":{"evaluation":1,"boredom":-1},"ng":{}},{"key":"B","text":"ミステリーや考察系。","react":"いいな。お前と感想を交わしてみたい。","cls":"A","eff":{"evaluation":2,"trust":1,"boredom":-2},"cond":null,"ok":{},"ng":{}},{"key":"C","text":"泣ける話や感動する話。","react":"お前の心を動かすものか。興味深いな。","cls":"C","eff":{"trust":2,"affection":1},"cond":"mentalOk","ok":{"evaluation":1,"boredom":-1},"ng":{}},{"key":"D","text":"あまり作品には触れない。","react":"ならば他に時間を使っているものがあるんだろう。","cls":"C","eff":{"trust":1},"cond":"variedLife","ok":{"evaluation":1,"boredom":-1},"ng":{"evaluation":-1,"boredom":2}}]},{"id":"IKU_Q04","title":"お金の使い道","rankMin":0,"q":"自由に使える金があったら、何に使う？","choices":[{"key":"A","text":"服や美容。","react":"いいだろう。お前が自分をどう装いたいのか、興味がある。","cls":"C","eff":{"affection":1},"cond":"beautyNoDebt","ok":{"evaluation":1,"boredom":-1},"ng":{"evaluation":-2,"boredom":1}},{"key":"B","text":"旅行や体験。","react":"経験に金を払うか。悪くない選択だ。","cls":"A","eff":{"evaluation":2,"boredom":-2,"trust":1},"cond":null,"ok":{},"ng":{}},{"key":"C","text":"貯金や勉強。","react":"先を見ているな。感心だ。","cls":"C","eff":{"evaluation":1,"trust":1},"cond":"savingReal","ok":{"evaluation":2,"rivalry":1},"ng":{"evaluation":-1,"boredom":1}},{"key":"D","text":"郁くんに使う。","react":"俺はいい投資先だ。だが、全財産を投じろとは言っていない。","cls":"B","eff":{"affection":2,"evaluation":-2,"boredom":2},"cond":"debt","ok":{},"ng":{"evaluation":-1}}]},{"id":"IKU_Q05","title":"尊敬する人間","rankMin":2,"q":"お前はどんな人間を尊敬する？","choices":[{"key":"A","text":"優しい人。","react":"優しさを実践し続けられるなら、大したものだ。","cls":"C","eff":{"trust":1,"affection":1},"cond":"kindLife","ok":{"evaluation":1,"boredom":-1},"ng":{}},{"key":"B","text":"努力を続けられる人。","react":"同感だ。継続は誰にでもできることではない。","cls":"A","eff":{"evaluation":2,"rivalry":1,"boredom":-1},"cond":null,"ok":{},"ng":{}},{"key":"C","text":"才能がある人。","react":"才能をどう使うかまで見ておくといい。","cls":"C","eff":{"trust":1},"cond":"activeLife","ok":{"evaluation":1},"ng":{"evaluation":-1,"boredom":1}},{"key":"D","text":"自分にないものを持っている人。","react":"いい観点だ。お前は自分に何が足りないと思う？","cls":"A","eff":{"evaluation":2,"trust":1,"boredom":-2},"cond":null,"ok":{},"ng":{}}]},{"id":"IKU_Q06","title":"幸福の定義","rankMin":2,"q":"お前にとって幸福とは何だ？","choices":[{"key":"A","text":"好きな人と一緒にいること。","react":"そうか。随分と人間らしい答えだな。","cls":"C","eff":{"affection":2},"cond":"ownLife","ok":{"trust":1,"evaluation":1},"ng":{"evaluation":-1,"boredom":1}},{"key":"B","text":"やりたいことができること。","react":"自由か。俺もそれを得たいと思っている。","cls":"A","eff":{"evaluation":2,"rivalry":1,"boredom":-1},"cond":null,"ok":{},"ng":{}},{"key":"C","text":"安心して暮らせること。","react":"堅実だな。それを維持するにも能力が要る。","cls":"A","eff":{"evaluation":1,"trust":2,"boredom":-1},"cond":null,"ok":{},"ng":{}},{"key":"D","text":"まだ分からない。","react":"結構。急いで答えを出す必要はないだろう。","cls":"A","eff":{"trust":2,"evaluation":1,"boredom":-1},"cond":null,"ok":{},"ng":{}}]},{"id":"IKU_Q07","title":"意見の相違","rankMin":2,"q":"俺とお前の意見が食い違ったら、どうする？","choices":[{"key":"A","text":"郁くんに合わせる。","react":"俺の意見を採用する理由が、俺だからというだけでは困るな。","cls":"B","eff":{"affection":1,"evaluation":-2,"boredom":2,"trust":-1},"cond":null,"ok":{},"ng":{}},{"key":"B","text":"納得するまで話し合う。","react":"いいだろう。俺を納得させてみろ。","cls":"A","eff":{"evaluation":3,"trust":1,"boredom":-2,"rivalry":1},"cond":null,"ok":{},"ng":{}},{"key":"C","text":"お互い違うままでいい。","react":"ああ。全てにおいて一致する必要はない。","cls":"A","eff":{"evaluation":2,"trust":2,"boredom":-1},"cond":null,"ok":{},"ng":{}},{"key":"D","text":"絶対に自分の意見を曲げない。","react":"ほう。俺も簡単に譲るつもりはないぞ。","cls":"C","eff":{"evaluation":1,"rivalry":2,"boredom":-1},"cond":"ready","ok":{"evaluation":2},"ng":{"evaluation":-1,"boredom":1}}]},{"id":"IKU_Q08","title":"人間の価値","rankMin":2,"q":"人間の価値は何によって決まると思う？","choices":[{"key":"A","text":"どんな成果を出したか。","react":"客観的な指標だな。では、成果を出す前の人間はどう評価する？","cls":"C","eff":{"evaluation":1},"cond":"activeLife","ok":{"evaluation":1,"rivalry":1},"ng":{"evaluation":-1,"boredom":1}},{"key":"B","text":"どんな人柄か。","react":"なるほど。お前は数字に表れない部分を重視するんだな。","cls":"A","eff":{"trust":2,"evaluation":1,"boredom":-1},"cond":null,"ok":{},"ng":{}},{"key":"C","text":"本人がどう生きたいか。","react":"面白い。お前自身の生き方も聞いてみたい。","cls":"A","eff":{"evaluation":2,"trust":1,"boredom":-2},"cond":null,"ok":{},"ng":{}},{"key":"D","text":"人間に優劣はないと思う。","react":"俺とは見解が異なるな。……もう少し詳しく聞かせろ。","cls":"C","eff":{"trust":1},"cond":"kindLife","ok":{"evaluation":2,"boredom":-1},"ng":{"boredom":1}}]},{"id":"IKU_Q09","title":"五年後","rankMin":4,"q":"五年後のお前は、何をしていると思う？","choices":[{"key":"A","text":"今より立派になっていたい。","react":"いいな。何をもって立派とするか、考えておけ。","cls":"C","eff":{"evaluation":1,"rivalry":1},"cond":"effortEvidence","ok":{"evaluation":2,"boredom":-1},"ng":{"evaluation":-1,"boredom":1}},{"key":"B","text":"好きなことを仕事にしたい。","react":"実現するために何が必要か、もう考えているのか？","cls":"C","eff":{"evaluation":1,"boredom":-1},"cond":"variedLife","ok":{"trust":1,"evaluation":1},"ng":{"boredom":1}},{"key":"C","text":"穏やかに暮らしていたい。","react":"そうか。それも一つの明確な目標だ。","cls":"A","eff":{"trust":2,"evaluation":1,"boredom":-1},"cond":null,"ok":{},"ng":{}},{"key":"D","text":"郁くんの隣にいたい。","react":"俺は五年後には今とは違う場所にいるぞ。着いて来られるか？","cls":"B","eff":{"affection":3,"evaluation":-2,"boredom":2},"cond":null,"ok":{},"ng":{}}]},{"id":"IKU_Q10","title":"苦手なこと","rankMin":2,"q":"自分の苦手なことに直面したら、お前はどうする？","choices":[{"key":"A","text":"できるまで練習する。","react":"いい心掛けだ。俺もそうすることが多い。","cls":"A","eff":{"evaluation":2,"rivalry":1,"boredom":-1},"cond":null,"ok":{},"ng":{}},{"key":"B","text":"得意な人に教えてもらう。","react":"合理的だな。人に頼る能力も必要だ。","cls":"A","eff":{"evaluation":2,"trust":1,"boredom":-1},"cond":null,"ok":{},"ng":{}},{"key":"C","text":"得意なことを伸ばす。","react":"資源の集中か。十分に有効な戦略だと思う。","cls":"A","eff":{"evaluation":2,"trust":1,"boredom":-2},"cond":null,"ok":{},"ng":{}},{"key":"D","text":"できれば避けたい。","react":"必要のない苦労なら避ければいい。必要なら、その時考えろ。","cls":"C","eff":{"trust":1},"cond":"activeLife","ok":{"evaluation":1},"ng":{"evaluation":-1,"boredom":2}}]},{"id":"IKU_Q11","title":"失敗への向き合い方","rankMin":2,"q":"失敗した時、お前はどうやって立て直す？","choices":[{"key":"A","text":"原因を考えて改善する。","react":"結構。失敗を次の成果に繋げられる人間は強い。","cls":"A","eff":{"evaluation":2,"trust":1,"boredom":-1,"rivalry":1},"cond":null,"ok":{},"ng":{}},{"key":"B","text":"誰かに話を聞いてもらう。","react":"そうか。俺でよければ聞こう。","cls":"A","eff":{"trust":2,"affection":1,"evaluation":1},"cond":null,"ok":{},"ng":{}},{"key":"C","text":"一度休んでから考える。","react":"冷静さを取り戻す時間か。悪くない。","cls":"C","eff":{"trust":1},"cond":"needsRest","ok":{"evaluation":2,"affection":1},"ng":{"boredom":1}},{"key":"D","text":"自分を責めてしまう。","react":"責めるだけでは何も変わらん。まずは休め。","cls":"B","eff":{"affection":1,"trust":1,"evaluation":-2,"boredom":1},"cond":null,"ok":{},"ng":{}}]},{"id":"IKU_Q12","title":"誇れること","rankMin":2,"q":"お前が自分自身について誇れることを、一つ聞かせてくれ。","choices":[{"key":"A","text":"努力を続けていること。","react":"いいな。何を続けているのかも聞きたい。","cls":"C","eff":{"evaluation":1,"rivalry":1},"cond":"effortEvidence","ok":{"evaluation":2,"boredom":-1},"ng":{"evaluation":-2,"boredom":2}},{"key":"B","text":"人に優しくできること。","react":"それを自分の長所として挙げられるのはいいことだ。","cls":"A","eff":{"trust":2,"affection":1,"evaluation":1},"cond":null,"ok":{},"ng":{}},{"key":"C","text":"自分の好きなものを大切にしていること。","react":"ほう。お前の好きなものを、もっと知っておきたいな。","cls":"A","eff":{"evaluation":1,"trust":1,"boredom":-2,"affection":1},"cond":null,"ok":{},"ng":{}},{"key":"D","text":"特に思いつかない。","react":"では、これから見つけるといい。俺も探してやろう。","cls":"C","eff":{"trust":1},"cond":"variedLife","ok":{"evaluation":1,"boredom":-1},"ng":{"evaluation":-1,"boredom":2}}]},{"id":"IKU_Q13","title":"惹かれる人間","rankMin":4,"q":"お前はどんな男に惹かれるんだ？","choices":[{"key":"A","text":"優しく包み込んでくれる人。","react":"なるほど。俺に求めているものもそれか？","cls":"C","eff":{"affection":1,"trust":1},"cond":"ownLife","ok":{"evaluation":1},"ng":{"evaluation":-1,"boredom":1}},{"key":"B","text":"尊敬できる人。","react":"いい趣味だ。俺を選んだ理由も理解できる。","cls":"A","eff":{"evaluation":2,"affection":1,"boredom":-1},"cond":null,"ok":{},"ng":{}},{"key":"C","text":"一緒にいて楽しい人。","react":"結構。俺の接客にも評価を下してもらおうか。","cls":"A","eff":{"affection":2,"trust":1,"boredom":-2,"evaluation":1},"cond":null,"ok":{},"ng":{}},{"key":"D","text":"好きになった人がタイプ。","react":"随分と自由な回答だな。……では、俺はどうだ？","cls":"C","eff":{"affection":1,"boredom":-1},"cond":"affectionHigh","ok":{"evaluation":1,"trust":1},"ng":{"boredom":1}}]},{"id":"IKU_Q14","title":"恋人との距離感","rankMin":4,"q":"親しい相手とは、どの程度の距離で付き合いたい？","choices":[{"key":"A","text":"毎日一緒にいたい。","react":"随分と熱烈だな。互いの時間はどうするんだ？","cls":"B","eff":{"affection":2,"evaluation":-2,"boredom":2},"cond":null,"ok":{},"ng":{}},{"key":"B","text":"それぞれの生活も大切にしたい。","react":"ああ。会っていない時間の話も聞きたいからな。","cls":"A","eff":{"evaluation":2,"trust":2,"boredom":-2},"cond":null,"ok":{},"ng":{}},{"key":"C","text":"相手に合わせたい。","react":"お前自身がどうしたいのかを聞いているんだ。","cls":"B","eff":{"affection":1,"evaluation":-2,"boredom":2,"trust":-1},"cond":null,"ok":{},"ng":{}},{"key":"D","text":"その時々で変わる。","react":"なるほど。関係に応じて判断するわけか。","cls":"A","eff":{"evaluation":1,"trust":1,"boredom":-1},"cond":null,"ok":{},"ng":{}}]},{"id":"IKU_Q15","title":"嫉妬","rankMin":4,"q":"親しい相手に嫉妬することはあるか？","choices":[{"key":"A","text":"かなり嫉妬する。","react":"ほう。俺に対してはどうなんだ？","cls":"C","eff":{"affection":2},"cond":"trustHigh","ok":{"evaluation":1},"ng":{"evaluation":-1,"boredom":1}},{"key":"B","text":"嫉妬しても相手には言わない。","react":"隠しているつもりでも、案外伝わるものだぞ。","cls":"C","eff":{"trust":1},"cond":"mentalOk","ok":{"evaluation":1},"ng":{"boredom":1,"affection":1}},{"key":"C","text":"素直に伝える。","react":"いいだろう。言われなければ分からんこともある。","cls":"A","eff":{"evaluation":2,"trust":2,"boredom":-1},"cond":null,"ok":{},"ng":{}},{"key":"D","text":"あまり嫉妬しない。","react":"そうか。……俺に対しても？","cls":"C","eff":{"trust":1},"cond":"affectionHigh","ok":{"evaluation":1,"boredom":-1},"ng":{"boredom":1}}]},{"id":"IKU_Q16","title":"大切な人への接し方","rankMin":4,"q":"大切な人が間違ったことをしていたら、お前はどうする？","choices":[{"key":"A","text":"傷つけないように見守る。","react":"見守ることが最善であるなら、それでいいだろう。","cls":"C","eff":{"trust":1,"affection":1},"cond":"kindLife","ok":{"evaluation":1},"ng":{"boredom":1}},{"key":"B","text":"間違っていると伝える。","react":"いいな。俺に対してもそうしてくれ。","cls":"A","eff":{"evaluation":3,"trust":1,"boredom":-2,"rivalry":1},"cond":null,"ok":{},"ng":{}},{"key":"C","text":"本人が気付くまで待つ。","react":"忍耐強いな。俺には難しいかもしれん。","cls":"A","eff":{"trust":2,"evaluation":1,"boredom":-1},"cond":null,"ok":{},"ng":{}},{"key":"D","text":"一緒に解決方法を考える。","react":"随分と親身だな。お前に大切にされる人間は幸運だ。","cls":"A","eff":{"trust":2,"affection":1,"evaluation":1,"boredom":-1},"cond":null,"ok":{},"ng":{}}]},{"id":"IKU_Q17","title":"郁の第一印象","rankMin":0,"q":"初めて俺を見た時、何を思った？","choices":[{"key":"A","text":"顔がかっこいい。","react":"当然だ。……具体的にはどこだ？","cls":"B","eff":{"affection":1,"evaluation":-1,"boredom":1},"cond":null,"ok":{},"ng":{}},{"key":"B","text":"偉そうな人だなって。","react":"はっ。第一印象としては正確だな。","cls":"A","eff":{"evaluation":2,"trust":1,"boredom":-2,"affection":1},"cond":null,"ok":{},"ng":{}},{"key":"C","text":"頭が良さそう。","react":"ほう。話す前から分かったのか？","cls":"A","eff":{"evaluation":2,"affection":1,"boredom":-1},"cond":null,"ok":{},"ng":{}},{"key":"D","text":"ちょっと怖かった。","react":"そうか。今もそう思っているのか？","cls":"C","eff":{"trust":2,"affection":1},"cond":"mentalOk","ok":{"evaluation":1},"ng":{}}]},{"id":"IKU_Q18","title":"郁の欠点","rankMin":0,"q":"俺の欠点を一つ挙げてみろ。遠慮は不要だ。","choices":[{"key":"A","text":"特にない。","react":"嬉しいが、質問の答えにはなっていないぞ。","cls":"B","eff":{"affection":1,"evaluation":-2,"boredom":2},"cond":null,"ok":{},"ng":{}},{"key":"B","text":"自信がありすぎる。","react":"それによってお前が困ることがあるなら聞こう。","cls":"C","eff":{"evaluation":1,"trust":1},"cond":"ready","ok":{"evaluation":2,"rivalry":1,"boredom":-1},"ng":{"boredom":1}},{"key":"C","text":"人に厳しすぎる。","react":"……そうか。覚えておく。","cls":"A","eff":{"evaluation":2,"trust":2,"boredom":-1},"cond":null,"ok":{},"ng":{}},{"key":"D","text":"可愛げがない。","react":"ほう。俺に可愛がらせるだけでは不満らしいな。","cls":"A","eff":{"affection":2,"evaluation":1,"boredom":-2},"cond":null,"ok":{},"ng":{}}]},{"id":"IKU_Q19","title":"郁に求めるもの","rankMin":2,"q":"お前は俺に何を求めている？","choices":[{"key":"A","text":"たくさん甘やかしてほしい。","react":"結構。お前が喜ぶ顔を見るのも仕事だからな。","cls":"C","eff":{"affection":2},"cond":"needsRest","ok":{"trust":1,"evaluation":1},"ng":{"evaluation":-1,"boredom":1}},{"key":"B","text":"対等に話せる相手でいてほしい。","react":"いいだろう。お前も俺に遠慮するな。","cls":"A","eff":{"evaluation":3,"trust":2,"boredom":-2},"cond":null,"ok":{},"ng":{}},{"key":"C","text":"私を成長させてほしい。","react":"俺を利用する気か。ふ。いいじゃないか。","cls":"C","eff":{"evaluation":1,"rivalry":1},"cond":"effortEvidence","ok":{"evaluation":2,"boredom":-1},"ng":{"evaluation":-2,"boredom":2}},{"key":"D","text":"ただ、そばにいてほしい。","react":"そうか。……では、もう少しこちらを向け。","cls":"C","eff":{"affection":2,"trust":1},"cond":"ownLife","ok":{"evaluation":1,"boredom":-1},"ng":{"evaluation":-1,"boredom":1}}]},{"id":"IKU_Q20","title":"成功した郁","rankMin":4,"q":"俺が一位になった時、お前は俺に何と言うつもりだ？","choices":[{"key":"A","text":"おめでとう！","react":"ああ。その言葉を受け取る準備はできている。","cls":"A","eff":{"affection":2,"trust":1,"boredom":-1},"cond":null,"ok":{},"ng":{}},{"key":"B","text":"やっぱり郁くんならできると思ってた。","react":"いいな。お前の見る目を証明してやろう。","cls":"A","eff":{"evaluation":1,"affection":2,"trust":1,"boredom":-1},"cond":null,"ok":{},"ng":{}},{"key":"C","text":"次は何を目指すの？","react":"……ふ。いい質問だ。俺が一位で満足しないことを知っているな。","cls":"A","eff":{"evaluation":3,"boredom":-2,"rivalry":1,"trust":1},"cond":null,"ok":{},"ng":{}},{"key":"D","text":"私も頑張るね。","react":"ああ。お前の成功も、俺に見せてくれ。","cls":"C","eff":{"evaluation":1,"rivalry":2},"cond":"effortEvidence","ok":{"evaluation":2,"boredom":-1},"ng":{"evaluation":-1,"boredom":1}}]}];
+function ikuQCond(key) { // 1=発言と生活・状態が整合 / -1=不整合 / 0=中立
+const p = S.player, h = S.host;
+const hist = (S.lifeHistory || []).map(x => x.id);
+const uniq = [...new Set(hist)];
+const mental = p.mental == null? 100: p.mental;
+const debt = (p.debtFriend || 0) + (p.debtFinance || 0);
+const studyTotal = Object.values(S.studyProgress || {}).reduce((a, b) => a + (b || 0), 0);
+const studiedRecent = !!(S.lastStudyDay && S.day - S.lastStudyDay <= 7);
+const varied = uniq.filter(id => id !== "work" && id !== "rest").length >= 2 || uniq.length >= 4;
+const monotonous = hist.length >= 3 && uniq.length <= 2;
+switch (key) {
+case "restLife": if (hist.some(id => ["rest", "walk", "eat"].includes(id)) || mental < 50 || p.stamina < 50) return 1; return hist.length >= 3 && hist.every(id => id === "work" || id === "study")? -1: 0;
+case "studied": if (studiedRecent || studyTotal > 0) return 1; return (!S.lastStudyDay && studyTotal === 0)? -1: 0;
+case "enjoysFood": return hist.includes("eat")? 1: 0;
+case "healthy": if (mental >= 60 && p.stamina >= 60) return 1; return (mental < 35 || p.stamina < 35)? -1: 0;
+case "affectionHigh": if (h.affection >= 40) return 1; return h.affection < 20? -1: 0;
+case "mentalOk": if (mental >= 50) return 1; return mental < 30? -1: 0;
+case "variedLife": if (varied) return 1; return monotonous? -1: 0;
+case "beautyNoDebt": if (debt > 0) return -1; return hist.includes("beauty")? 1: 0;
+case "savingReal": if (debt >= 100000) return -1; return (debt === 0 && (studyTotal > 0 || studiedRecent || p.money >= 100000))? 1: 0;
+case "kindLife": if (hist.includes("friendPlay") || (p.friends || 0) >= 5 || (p.friendRel || 0) >= 70) return 1; return (p.friends || 0) <= 1? -1: 0;
+case "activeLife": if (hist.some(id => ["study", "hunt", "walk", "beauty", "friendPlay"].includes(id))) return 1; return hist.length >= 3 && hist.every(id => ["work", "rest", "none", "save"].includes(id))? -1: 0;
+case "ownLife": if (varied) return 1; return monotonous? -1: 0;
+case "ready": if (ikuPrincessReady()) return 1; return (mental < 30 || p.stamina < 30)? -1: 0;
+case "effortEvidence": if (studyTotal > 0 || studiedRecent || hist.includes("hunt") || (p.jobHunt || 0) > 0) return 1; return hist.length >= 3? -1: 0;
+case "trustHigh": if (h.trust >= 40) return 1; return h.trust < 20? -1: 0;
+case "needsRest": if (mental < 50 || p.stamina < 50) return 1; return (mental >= 75 && p.stamina >= 75 && monotonous)? -1: 0;
+case "debt": return debt > 0? -1: 0;
+default: return 0;
+}
+}
+function ikuQuestionPool() {
+const done = new Set((S.qaHistory || []).map(x => x.id)); // スキップも履歴に残るため再抽選しない（愛那の既存仕様）
+const pool = IKU_Q20.filter(q => !done.has(q.id) && rankIndex() >= q.rankMin);
+if (!pool.length) return pool;
+const minRank = Math.min(...pool.map(q => q.rankMin)); // 解放済みのうち低い時代の質問から先に消化する
+return pool.filter(q => q.rankMin === minRank);
+}
+function ikuQuestionChance(poolLen) {
+const boredom = S.host.boredom || 0;
+const mult = boredom < 20? 1.2: boredom < 40? 1: boredom < 60? 0.7: boredom < 80? 0.45: 0.25; // 退屈が高いほど質問しなくなる
+let p = Math.max(0.08, 0.35 * mult); // 基礎0.35は愛那の既存割り込み確率、最低保証8%
+const r = rankIndex(); // No.1到達前に残りが多ければ救済で発生率を上げる
+if (r >= 6) p = Math.max(p, 0.8);
+else if (r >= 5 && poolLen >= 3) p = Math.max(p, 0.65);
+else if (r >= 4 && poolLen >= 6) p = Math.max(p, 0.5);
+p = Math.min(0.95, p + (S.ikuQPity || 0) * 0.03); // 外れるたびに上がる救済（永久回収不能にしない）
+return p;
+}
+function maybeIkuQuestion() {
+if (!S.night || S.night.qaAsked) return false; // 1夜1回まで（既存仕様）
+if ((S.night.minutes || 0) < 5) return false;
+const pool = ikuQuestionPool();
+if (!pool.length) return false; // 全問回答後は通常タップ台詞に戻る
+if (Math.random() >= ikuQuestionChance(pool.length)) { S.ikuQPity = (S.ikuQPity || 0) + 1; return false; }
+S.ikuQPity = 0;
+const q = pool[Math.floor(Math.random() * pool.length)];
+S.night.qaAsked = true;
+const h = S.host;
+const snap = () => ({ trust: h.trust, affection: h.affection, dominance: h.dominance, evaluation: h.evaluation || 0, boredom: h.boredom || 0, rivalry: h.rivalry || 0 });
+const before = snap();
+talkMode = false;
+playLines([{ name: "郁", text: "「" + q.q + "」" }], () => {
+const opts = q.choices.map(ch => ({ label: ch.text, _ch: ch }));
+opts.push({ label: "（答えない）", _skip: true });
+showNovelChoices(opts, o => {
+if (!S.qaHistory) S.qaHistory = [];
+if (!S.ikuAnswers) S.ikuAnswers = {}; // LIME・アフター参照用: 質問ID→選択肢キー（"skip"含む）
+if (o._skip) { S.qaHistory.push({ id: q.id, host: "iku", day: S.day, rank: rankName(), q: q.q, a: "（答えなかった）", choice: null, before, after: before }); S.ikuAnswers[q.id] = "skip"; saveGame(true); resumeTalk(); return; }
+const ch = o._ch;
+const eff = Object.assign({}, ch.eff || {});
+if (ch.cond) { const c = ikuQCond(ch.cond); const extra = c > 0? ch.ok: c < 0? ch.ng: null; if (extra) for (const k in extra) eff[k] = (eff[k] || 0) + extra[k]; }
+applyInner(eff);
+const after = snap();
+S.qaHistory.push({ id: q.id, host: "iku", day: S.day, rank: rankName(), q: q.q, a: ch.text, choice: ch.key, before, after });
+if (!S.answeredQ) S.answeredQ = [];
+S.answeredQ.push(q.id);
+S.ikuAnswers[q.id] = ch.key;
+addMemory("郁の質問「" + q.q + "」に「" + ch.text + "」と答えた。");
+saveGame(true);
+playLines([{ name: "郁", text: "「" + ch.react + "」" }], () => resumeTalk()); // 反応台詞（追加質問は余韻として扱い、追加回答画面は作らない）
+});
+$("novel").style.display = "block";
+});
+return true;
+}
+
 // 愛那からの質問：自由会話中に1夜1回まで割り込む
 function qaEligible(q) {
 const h = S.host, r = rankIndex();
@@ -6077,6 +6171,7 @@ const inner = {};
 if (Object.keys(inner).length) applyInner(inner);
 }
 function maybeAinaQuestion() {
+if (isIku()) return maybeIkuQuestion(); // 郁ルートでは郁の20問を使う（愛那データ・仕様は不変更）
 if (!S.night || S.night.qaAsked) return false;
 if ((S.night.minutes || 0) < 5) return false;
 if (Math.random() >= 0.35) return false;
