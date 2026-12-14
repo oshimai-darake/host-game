@@ -2300,12 +2300,13 @@ const j = job();
 show('<h2 class="phase">' + S.day + ' 日目・昼</h2>' +
 '<p class="sub">生活の時間。スマホのアイコンを選んでね。お仕事は各1日1回まで。生活行動を1つ選ぶと夜に進みます。</p>' +
 flavor + (dayMsg ? '<div class="evtext">' + dayMsg + "</div>" : "") +
+((S.pendingBack && S.pendingBack.day <= S.day && !S.syncSkip) ? '<div class="btns"><button type="button" class="primary" id="backBtn">昨夜のバックヤードを読む</button></div>' : "") +
 phoneHtml() +
 '<div class="btns"><button type="button" id="skipDaysBtn">次の来店日まで飛ばす（放置収入なし）</button></div>' +
 (S.visitStyle ? '<div class="evtext">通い方：「' + S.visitStyle + '」' + ((S.goals && S.goals.length) ? "\n目標：\n" + S.goals.map(g => "・" + g.label + "（" + goalStatusText(g) + "）").join("\n") : "\n目標：まだ決めていない") + '</div><div class="btns"><button type="button" id="goalsBtn">目標を確認・変更する</button></div>' : "") +
 '<p class="sub">お仕事：' + j.name + "／" + workHoursText() + "／時給 " + yen(effWage()) + "（勤務時間は「状態」から変更できます）</p>");
 wirePhone();
-const sb = $("skipDaysBtn"); if (sb) sb.onclick = () => openSkipDays();
+const sb = $("skipDaysBtn"); if (sb) sb.onclick = () => openSkipDays(); const bb = $("backBtn"); if (bb) bb.onclick = () => openBackstage();
 const gb = $("goalsBtn"); if (gb) gb.onclick = () => openGoals(false);
 const cb = $("chatAdBanner");
 if (cb) cb.onclick = () => openGigStart("chat");
@@ -5874,7 +5875,7 @@ const pool = SYNC_HELP_EVENTS.filter(e => !S.seenSync.includes(e.id));
 if (!pool.length) return false;
 if (S.syncAsked && Math.random() >= 0.4) return false;
 const ev = pool[Math.floor(Math.random() * pool.length)];
-const play = () => { S.night.syncDone = true; S.seenSync.push(ev.id); saveGame(true);
+const play = () => { S.night.syncDone = true; S.seenSync.push(ev.id); S.pendingBack = { help: ev.help, day: S.day + 1 }; saveGame(true);
 playLines([{ name: "", text: "ヘルプに同期の" + SYNC_NAMES[ev.help] + "が付いた。" }].concat(ev.lines), () => { talkMode = true; showNightHud(); nextLine(); }); };
 if (!S.syncAsked) {
 S.syncAsked = true; saveGame(true); talkMode = false;
@@ -5886,6 +5887,18 @@ else play();
 return true;
 }
 talkMode = false; play(); return true;
+}
+
+const BACK_EVENTS = [{"id": "back_001", "pair": "iku", "title": "お礼", "lines": [{"name": "郁", "text": "「助かった。」"}, {"name": "愛那", "text": "「ううん。」"}]}, {"id": "back_002", "pair": "iku", "title": "次はない", "lines": [{"name": "愛那", "text": "「ありがとう、流石だね。」"}, {"name": "郁", "text": "「次はない。」"}]}, {"id": "back_003", "pair": "iku", "title": "無言", "lines": [{"name": "愛那", "text": "「……。」"}, {"name": "郁", "text": "「……。」"}, {"name": "愛那", "text": "「……お疲れさま。」"}, {"name": "郁", "text": "「ああ。」"}]}, {"id": "back_004", "pair": "iku", "title": "在庫", "lines": [{"name": "愛那", "text": "「氷、補充しておいたよ。」"}, {"name": "郁", "text": "「確認した。」"}, {"name": "愛那", "text": "「うん。」"}, {"name": "郁", "text": "「……助かる。」"}]}, {"id": "back_005", "pair": "iku", "title": "指摘", "lines": [{"name": "郁", "text": "「先ほどの敬語は不自然だった。」"}, {"name": "愛那", "text": "「どこ？」"}, {"name": "郁", "text": "「そこに座れ。二分で済む。」"}, {"name": "愛那", "text": "「……うん。」"}]}, {"id": "back_006", "pair": "iku", "title": "食事", "lines": [{"name": "愛那", "text": "「これ、余ったから食べる？」"}, {"name": "郁", "text": "「何だ。」"}, {"name": "愛那", "text": "「おにぎり。」"}, {"name": "郁", "text": "「……いただく。」"}]}, {"id": "back_007", "pair": "iku", "title": "忘れ物", "lines": [{"name": "郁", "text": "「お前の筆記具だ。」"}, {"name": "愛那", "text": "「あ、探してた。ありがとう。」"}, {"name": "郁", "text": "「次から内ポケットに入れろ。」"}]}, {"id": "back_008", "pair": "iku", "title": "締め後", "lines": [{"name": "愛那", "text": "「今月もお疲れさま。」"}, {"name": "郁", "text": "「お前もな。」"}, {"name": "愛那", "text": "「……じゃあ。」"}, {"name": "郁", "text": "「ああ。」"}]}, {"id": "back_009", "pair": "iku", "title": "メモ", "lines": [{"name": "郁", "text": "「姫の好みを記録しているのか。」"}, {"name": "愛那", "text": "「うん。忘れたくないから。」"}, {"name": "郁", "text": "「悪くない。」"}]}, {"id": "back_010", "pair": "iku", "title": "同時帰宅", "lines": [{"name": "愛那", "text": "「……駅、こっちだよね。」"}, {"name": "郁", "text": "「ああ。」"}, {"name": "愛那", "text": "「……。」"}, {"name": "郁", "text": "「……。」"}]}, {"id": "back_011", "pair": "maco", "title": "大親友", "lines": [{"name": "誠", "text": "「俺たち大親友だよね！？」"}, {"name": "愛那", "text": "「同期だね。」"}, {"name": "誠", "text": "「同期の大親友！」"}, {"name": "愛那", "text": "「同期。」"}]}, {"id": "back_013", "pair": "maco", "title": "髪", "lines": [{"name": "誠", "text": "「愛那の髪セットしたい！」"}, {"name": "愛那", "text": "「……何分？」"}, {"name": "誠", "text": "「七分！」"}, {"name": "愛那", "text": "「じゃあお願いしようかな。」"}, {"name": "誠", "text": "「やったあ！」"}]}, {"id": "back_014", "pair": "maco", "title": "借金", "lines": [{"name": "誠", "text": "「ダチから久々に連絡来た！」"}, {"name": "愛那", "text": "「……お金の話じゃないよね？」"}, {"name": "誠", "text": "「まだ聞いてない！」"}, {"name": "愛那", "text": "「返事する前に確認してね。」"}]}, {"id": "back_015", "pair": "maco", "title": "自炊", "lines": [{"name": "誠", "text": "「昨日パスタ茹でたんだー。」"}, {"name": "愛那", "text": "「何作ったの？」"}, {"name": "誠", "text": "「パスタ。」"}, {"name": "愛那", "text": "「……ソースは？」"}, {"name": "誠", "text": "「かけたよ！」"}]}, {"id": "back_016", "pair": "maco", "title": "休憩", "lines": [{"name": "誠", "text": "「愛那、俺の話聞いて！」"}, {"name": "愛那", "text": "「……五分なら。」"}, {"name": "誠", "text": "「わーい！ 昨日ねー！」"}, {"name": "愛那", "text": "「タイマーかけるね。」"}]}, {"id": "back_017", "pair": "maco", "title": "片付け", "lines": [{"name": "誠", "text": "「これどこにしまうんだっけ？」"}, {"name": "愛那", "text": "「その棚だよ。」"}, {"name": "誠", "text": "「覚えた！」"}, {"name": "愛那", "text": "「昨日も言ったよ。」"}]}, {"id": "back_018", "pair": "maco", "title": "弟", "lines": [{"name": "誠", "text": "「愛那の弟も今度会ってみたい！」"}, {"name": "愛那", "text": "「……弟、ホスト苦手だから。」"}, {"name": "誠", "text": "「俺美容師だったよ！」"}, {"name": "愛那", "text": "「今はホストだよね。」"}]}, {"id": "back_019", "pair": "maco", "title": "写真", "lines": [{"name": "誠", "text": "「同期の写真欲しいよお！」"}, {"name": "愛那", "text": "「……集合写真なら店にあるよ。」"}, {"name": "誠", "text": "「プライベートの！」"}, {"name": "愛那", "text": "「……店の写真じゃだめ？」"}]}, {"id": "back_020", "pair": "maco", "title": "お茶の日", "lines": [{"name": "誠", "text": "「今日誰とも喋れなかったあ！」"}, {"name": "愛那", "text": "「今喋ってるよ。」"}, {"name": "誠", "text": "「……やった！」"}, {"name": "愛那", "text": "「……うん。」"}]}, {"id": "back_022", "pair": "amu", "title": "舌直し", "lines": [{"name": "亜夢", "text": "「あんね。がちで姫抱くのって作業な訳。趣味姫使って舌直ししなきゃ気持ち悪い。」"}, {"name": "愛那", "text": "「…………。」"}, {"name": "亜夢", "text": "「なにその顔。」"}]}, {"id": "back_026", "pair": "amu", "title": "電話", "lines": [{"name": "亜夢", "text": "「寝落ち通話ってさ。どうするもん？」"}, {"name": "愛那", "text": "「……寝るんじゃない？」"}, {"name": "亜夢", "text": "「寝れるわけないでしょ。」"}]}, {"id": "back_027", "pair": "amu", "title": "本名", "lines": [{"name": "亜夢", "text": "「本名ってどうやったら自然に呼ばれんの。」"}, {"name": "愛那", "text": "「教えたら？」"}, {"name": "亜夢", "text": "「正論禁止。」"}]}, {"id": "back_028", "pair": "amu", "title": "差し入れ", "lines": [{"name": "愛那", "text": "「これ、余ったから。」"}, {"name": "亜夢", "text": "「ありがと。」"}, {"name": "愛那", "text": "「……アイス苦手だった？」"}, {"name": "亜夢", "text": "「いや。別に。いまアイスって単語がしんどい。」"}]}, {"id": "back_029", "pair": "amu", "title": "仕事終わり", "lines": [{"name": "愛那", "text": "「お疲れさま。」"}, {"name": "亜夢", "text": "「つかれた。俺って何してんだろね。」"}, {"name": "愛那", "text": "「……仕事。」"}, {"name": "亜夢", "text": "「そーね。さいあく。」"}]}, {"id": "back_030", "pair": "amu", "title": "相談", "lines": [{"name": "亜夢", "text": "「今から純愛になんない？」"}, {"name": "愛那", "text": "「……今からって何？」"}, {"name": "亜夢", "text": "「そこ掘んないで。」"}]}]; // バックヤード（愛那と同期、翌朝読める）
+
+function openBackstage() {
+const pb = S.pendingBack; if (!pb) return;
+S.pendingBack = null; S.seenBack = S.seenBack || [];
+const pool = BACK_EVENTS.filter(e => e.pair === pb.help && !S.seenBack.includes(e.id));
+if (!pool.length) { saveGame(true); startDay(); return; }
+const ev = pool[Math.floor(Math.random() * pool.length)];
+S.seenBack.push(ev.id); saveGame(true);
+playLines([{ name: "", text: "――昨夜のバックヤード。姫の知らない、同期同士の会話。" }].concat(ev.lines), () => startDay());
 }
 function beginFreeTalk() { if (!S.night) return; clearNav(); talkMode = true; showNightHud(); if (S.night.courseId === "first" && !S.firstOrderReactDone) $("orderBtn").classList.add("blink"); else $("orderBtn").classList.remove("blink"); updateNightInfo(); $("novel").style.display = "block"; if (!maybeSyncHelp()) nextLine(); }
 function showNightHud() { $("nightInfo").style.display = "block"; $("novelBtns").style.display = "flex"; const nb = $("novelStatBar"); if (nb) nb.style.display = "none"; renderStatBar(); }
