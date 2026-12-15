@@ -1073,15 +1073,9 @@ const RANK_ROLE = [0, 1, 2, 2, 3, 4, 5]; // 最下位=新人／平=レギュラ�
 // 初回：初回来店時のみ。3,000 C（TAX込み）。焼酎・割りものが無料でセット（実装：割りもの注文が無料）。滞在時間は60分
 // クイック：10,000 C〜（TAX込み・指名料込み、役職で変動）。滞在60分。缶チューハイ4本が無料でセット（缶ものの種類・価格は未決のため表現のみ）。追加注文分にのみTAX50%を加算
 // フリータイム：基本料金（TAX別・指名料込み、役職で変動）。滞在時間制限なし。会計は（基本料金＋追加注文小計）×1.5 で、注文なしでも最低30,000 C（新人の場合）
-// 同伴：同伴料は無料。同伴先の飲食代もホストの自腹（プレイヤーは払わない）
 // フード：フードメニューはなし
 const FIRST_COURSE_PRICE = 3000; // 初回の料金（TAX込み）
 const COURSE_MINUTES = { first: 15, quick: 60, free: Infinity }; // コースごとの滞在時間（分）。初回は愛那と過ごせる時間15分（user決定）。フリータイムは無制限
-// ★仮案：同伴の描写と彼への小さな影響（数値は仮バランス）
-const DOUHAN = {
-text: "同伴で、店の近くの小さなレストランに入った。会計の時、彼はさりげなく自分の財布を出した。「ここは俺が出す。……{{user}}には、いつも出してもらってるから」。少し背伸びをした顔だったけど、誇らしそうでもあった。",
-effects: { confidence: 2, affection: 2} // 自腹を切った誇らしさ（仮バランス）
-};
 
 // ★仮案：割りものメニュー（個別の商品価格は仮案。すべて小計。初回コースでは無料でセットになる）
 // セットドリンク：コースに含まれる缶ドリンク（無料）。2026-12-10確定
@@ -1790,7 +1784,7 @@ papaUnlocked: false, // パパ活はLIMEの広告から開始する（user指定
 nightJobsRevealed: false, // 夜職は「もっと稼ぐ」の白いハートで出現（user指定）
 visitStyle: null, // 2回目の来店で愛那と決めた通い方
 goals: [], goalsChosen: false, goalsPending: false, // 目標（複数選択OK）
-visitDays: [], callHonored: 0, douhanDone: false,
+visitDays: [], callHonored: 0,
 stats: { visits: 0, champagnes: 0, totalSupport: 0, workCount: 0, borrowCount: 0, idleEarned: 0, clubSpent: 0, friendPriority: 0, selfSales: 0},
 dayFlags: { idle: false, gameWork: false}, // その日に使ったお仕事ボタン
 lastFriendEventDay: 0, treatCounts: { pamper: 0, strict: 0, equal: 0 }, lastRankSeen: "", tutorialDone: false, openingInviteDone: false, // 最後に友人のLINEイベントが起きた日（連日は起きないようにする）
@@ -1832,7 +1826,7 @@ firstChampagne: null, // 初めて注文したシャンパン（{name, day, role
 keepBottles: [], // キープボトル（{shochuId, name, type, remaining, boughtDay, tag}）
 firstVisitDone: false, // 初回コースを使い終わったか
 roleAnnounced: 0, // 料金改定を告知済みの役職index
-night: null, // その夜の注文状態（{courseId, douhan, items, ordersSubtotal, keepUsed, sceneLine}）
+night: null, // その夜の注文状態（{courseId, items, ordersSubtotal, keepUsed, sceneLine}）
 lastBill: null, // 直近の会計（{total, course}）
 cheat: false, // チートモード（最初から金持ち）で開始したか
 started: true
@@ -2084,7 +2078,7 @@ if (courseId === "quick") return role().quick + taxIncl(ordersSubtotal);
 return taxIncl(role().free + ordersSubtotal);
 }
 function newNight() {
-return { courseId: null, douhan: false, items: [], ordersSubtotal: 0, keepUsed: false, sceneLine: "", bottles: [], minutes: 0, talkCount: 0}; // bottles: 今夜注文したシャンパンの画像（その夜かぎりの下端表示用）
+return { courseId: null, items: [], ordersSubtotal: 0, keepUsed: false, sceneLine: "", bottles: [], minutes: 0, talkCount: 0}; // bottles: 今夜注文したシャンパンの画像（その夜かぎりの下端表示用）
 }
 function currentBill() {
 if (!S.night ||!S.night.courseId) return 0;
@@ -2223,6 +2217,7 @@ s.papas.forEach(x => { if (x.dates == null) { x.dates = 10; x.longUnlocked = tru
 if (s.papaUnlocked == null) s.papaUnlocked = !!(s.papas && s.papas.length);
 if (s.nightJobsRevealed == null) s.nightJobsRevealed = !!(s.player && JOBS[s.player.jobIndex] && JOBS[s.player.jobIndex].route === "night");
 if (!Array.isArray(s.goals)) s.goals = [];
+s.goals = s.goals.filter(g => g && g.kind !== "douhan"); delete s.douhanDone; if (s.night && typeof s.night === "object") delete s.night.douhan; // 旧セーブ互換：廃止した同伴関連フィールドを除去
 if (!Array.isArray(s.visitDays)) s.visitDays = []; if (typeof s.player.name !== "string") s.player.name = ""; if (typeof s.player.callName !== "string") s.player.callName = "";
 // 旧セーブ互換：料金・会計システムの項目を補完する
 if (s.stats && typeof s.stats.friendPriority !== "number") s.stats.friendPriority = 0; if (!s.treatCounts) s.treatCounts = { pamper: 0, strict: 0, equal: 0 }; if (typeof s.lastRankSeen !== "string") s.lastRankSeen = ""; if (typeof s.tutorialDone !== "boolean") s.tutorialDone = false; if (typeof s.openingInviteDone !== "boolean") s.openingInviteDone = false; if (!Array.isArray(s.history)) s.history = [];
@@ -2360,7 +2355,7 @@ if (isBirthdayDay()) { const bmsg = "―― 今日は " + HOST.name + " の誕�
 // 役職が上がっていたら、料金変更の前にプレイヤーへ告知する
 if (roleIndex() > (S.roleAnnounced || 0)) {
 S.roleAnnounced = roleIndex();
-const rmsg = "―― " + HOST.name + "が役職「" + roleName() + "」に昇格したことに伴い、次回来店からコース料金が変わります（クイック " + yen(role().quick) + "（TAX込み）／フリータイム基本料金 " + yen(role().free) + "（TAX別））。セット内容と同伴料無料は変わりません。";
+const rmsg = "―― " + HOST.name + "が役職「" + roleName() + "」に昇格したことに伴い、次回来店からコース料金が変わります（クイック " + yen(role().quick) + "（TAX込み）／フリータイム基本料金 " + yen(role().free) + "（TAX別））。セット内容は変わりません。";
 dayMsg = dayMsg? dayMsg + "\n" + rmsg: rmsg;
 addMemory(HOST.name + "の昇格に伴い、コース料金が改定された（役職：" + roleName() + "）。");
 }
@@ -3476,7 +3471,6 @@ const GOAL_FIXED = [
 { id: "visits30", kind: "visits", count: 30, label: "通算30回通う" },
 { id: "monthly1", kind: "monthly", label: "無理なく月1で通う" },
 { id: "callgo", kind: "pledge", label: "呼んでくれた時は必ず行く" },
-{ id: "douhan", kind: "douhan", label: "愛那と同伴する" },
 { id: "debtfree", kind: "debt", label: "借金を全部返す" }
 ];
 const goalKey = g => g.kind + ":" + (g.id || g.targetId || g.targetName || "");
@@ -3494,7 +3488,6 @@ case "rank": return S.host.sales >= RANKS[g.rankIdx].threshold;
 case "visits": return (S.stats.visits || 0) >= g.count;
 case "monthly": return (S.visitDays || []).some(d => S.day - d < 30);
 case "pledge": return false; // 約束型は「達成」で終わらない
-case "douhan": return !!S.douhanDone;
 case "debt": return debtTotal() === 0 && (S.stats.borrowCount || 0) > 0;
 case "champagne": return (S.champagneLog || []).some(x => x.name === g.targetName);
 case "bottle": return (S.decorative || []).some(x => x.id === g.targetId);
@@ -3516,7 +3509,6 @@ case "rank": return "売上あと " + yen(RANKS[g.rankIdx].threshold - S.host.sa
 case "visits": return "あと " + (g.count - (S.stats.visits || 0)) + " 回";
 case "monthly": return "直近30日はまだ来店なし";
 case "pledge": return "継続中（呼んでくれた日に行った回数：" + (S.callHonored || 0) + "）";
-case "douhan": return "まだ";
 case "debt": return (S.stats.borrowCount || 0) > 0 ? "借金残り " + yen(debtTotal()) : "まだ借りていない";
 case "champagne": case "bottle": { const r = goalMoneyRemaining(g); if (r === null) return ""; return r > 0 ? "あと " + yen(r) + "（TAX込み " + yen(taxIncl(g.targetPrice || 0)) + "）" : "買える額は貯まった（あとは注文するだけ）"; }
 }
@@ -5625,8 +5617,7 @@ if (S.firstVisitDone) { items.push({ label: "クイック（60分）", note: yen
 disabled: p.money < r.quick, onClick: () => chooseCourse("quick", beforeRank, nightBefore)});
 items.push({ label: "フリータイム（時間制限なし）", note: "基本料金 " + yen(r.free) + "（TAX別・指名料込み）／会計は（基本料金＋追加注文小計）×1.5 で、注文なしでも " + yen(taxIncl(r.free)),
 disabled: p.money < taxIncl(r.free), onClick: () => chooseCourse("free", beforeRank, nightBefore)});
-items.push({ label: S.night.douhan? "同伴する（選択中）": "同伴しない", note: "同伴料は無料。同伴先の飲食代も彼が自腹を切るので、あなたは払いません",
-onClick: () => { S.night.douhan =!S.night.douhan; saveGame(true); courseSelectPhase(beforeRank, nightBefore);}}); }
+}
 show('<h2 class="phase">' + S.day + ' 日目・夜 — コースを選ぶ</h2>' +
 '<p class="sub">彼の現在の役職は「' + roleName() + '」（仮案）。コース料金は役職で変わります。フードメニューはありません。支払いは会計時にまとめて行い、ツケ払いはできません。</p>' +
 btnList(items));
@@ -5637,12 +5628,6 @@ function chooseCourse(courseId, beforeRank, nightBefore) {
 S.night.courseId = courseId;
 if (courseId === "first") S.firstVisitDone = true;
 let intro = null;
-if (S.night.douhan) { S.douhanDone = true;
-// 同伴：同伴料・同伴先の飲食代ともプレイヤーは払わない（飲食代は彼の自腹）。彼には小さな影響がある（仮バランス）
-applyInner(DOUHAN.effects);
-intro = { name: "", text: DOUHAN.text};
-addMemory("同伴で店に入った。同伴先の飲食代は彼が自腹を切った（同伴料・飲食代とも支払いなし）。");
-}
 saveGame(true);
 if (courseId === "first" && !S.firstWarimono) { chooseFirstWarimono(beforeRank, nightBefore, intro); return; }
 if (courseId === "free" && !S.freeWarimonoSceneDone) {
@@ -7468,8 +7453,6 @@ html += priceRow("クイック（60分）", yen(r.quick) + "（TAX込み・指�
 "缶チューハイ4本が無料でセット。追加注文した分にのみTAXが加算されます（会計 ＝ 基本料金 ＋ 追加注文小計 × " + (1 + TAX_RATE) + "）。");
 html += priceRow("フリータイム（時間制限なし）", "基本料金 " + yen(r.free) + "（TAX別・指名料込み）",
 "会計 ＝（基本料金 ＋ 追加注文小計）× " + (1 + TAX_RATE) + "。注文がなくても " + yen(taxIncl(r.free)) + "（現在の役職の場合）です。");
-html += priceRow("同伴", "同伴料は無料",
-"同伴先での飲食代はホストの自腹なので、あなたは払いません。");
 html += "</table>";
 html += "<div style='margin-top:14px'><b>全役職の料金表</b>（役職名・料金は仮案）</div>";
 html += "<table class='pTable'><tr><th>役職</th><th class='price'>クイック<br>（TAX込み）</th><th class='price'>フリータイム基本料金<br>（TAX別）</th><th class='price'>フリータイム最低額<br>（TAX込み）</th></tr>";
@@ -7477,7 +7460,7 @@ ROLES.forEach((ro, i) => {
 html += "<tr" + (i === priceRoleIndex()? " class='now'": "") + "><td>" + escP(ro.name) + (i === priceRoleIndex()? "（現在）": "") + "</td><td class='price'>" + yen(ro.quick) + "</td><td class='price'>" + yen(ro.free) + "</td><td class='price'>" + yen(taxIncl(ro.free)) + "</td></tr>";
 });
 html += "</table>";
-html += "<div>※ コース料金はホストの役職で変わります。セット内容（缶ドリンク4種：ウーロン茶・ジンジャーエール・コーラ・オレンジジュース／割りもの等）と同伴料無料の仕様は、役職が上がっても変わりません。</div>";
+html += "<div>※ コース料金はホストの役職で変わります。セット内容（缶ドリンク4種：ウーロン茶・ジンジャーエール・コーラ・オレンジジュース／割りもの等）は、役職が上がっても変わりません。</div>";
 return html;
 }
 function pricePageWarimono() {
