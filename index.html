@@ -3424,6 +3424,7 @@ $("toResult").onclick = () => resultPhase(before);
 
 /* 2回目の来店：愛那と2人で「通い方」を決める（台詞は仮案） */
 function playStyleScene(beforeRank, nightBefore) {
+if (isIku()) { playIkuStyleScene(beforeRank, nightBefore); return; } // 郁ルートは郁版（冒頭はuser原文、反応・コース説明は司仮案）
 const lines = [
 { name: "", text: "席に着くと、愛那が少しだけ改まった顔をした。" },
 { name: "愛那", text: "あのさ、今日は聞きたいことがあって" },
@@ -3453,6 +3454,39 @@ playLines((o.response || []).concat([
 { name: "愛那", text: "「こっちにはドリンクが付いてないから気をつけて。」" },
 { name: "愛那", text: "「フリータイムは20000円なんだけど、TAXっていうのと指名料が別にかかってきて……」" },
 { name: "愛那", text: "「いいや、今はフリータイムは30000円なんだなって覚えといて」" }
+]), () => courseSelectPhase(beforeRank, nightBefore));
+});
+$("novel").style.display = "block";
+});
+}
+
+/* 2回目の来店：郁版「通い方」を決める（冒頭はuser原文・改変禁止。反応・コース説明・効果は司仮案。原文 iku-style-scene.md） */
+function playIkuStyleScene(beforeRank, nightBefore) {
+const lines = [
+{ name: "", text: "席に着くと、郁が伝票を伏せて、こちらをまっすぐ見た。" },
+{ name: "郁", text: "待ち遠しかった。これで俺の姫、と正式に呼べる。ひとつ、確認させてくれ。" },
+{ name: "郁", text: "お前の店の通い方だ。お前がどうしたいか知っておきたい" }
+];
+playLines(lines, () => {
+showNovelChoices([
+{ label: "毎週来る", response: [{ name: "郁", text: "毎週か。……いい覚悟だ。なら俺も、毎週違う顔を見せてやろう" }], effects: { affection: 2, evaluation: 2 } },
+{ label: "月に2回くらい", response: [{ name: "郁", text: "月二回。悪くない間隔だ。その分、一回を濃くする" }], effects: { affection: 1, trust: 1 } },
+{ label: "無理なく月1で通う", response: [{ name: "郁", text: "月一か。……結構。お前の人生を削ってまで来るな。来た日を、特別にしてやる" }], effects: { trust: 1, evaluation: 1 } },
+{ label: "呼んでくれた時は必ず行く", response: [{ name: "郁", text: "ほう。……俺が呼ぶのは、本当に必要な時だけだ。その時に来るなら、頼もしい" }], effects: { affection: 2, trust: 2 } },
+{ label: "特別な日だけ", response: [{ name: "郁", text: "特別な日だけ、か。……なら、特別な日を増やすのが俺の仕事だな" }], effects: { trust: 1, rivalry: 1 } }
+], o => {
+S.visitStyle = o.label; S.styleDay = S.day; S.promiseBroken = false;
+if (o.effects) applyInner(o.effects);
+addMemory("2回目の来店で、郁と通い方を決めた：「" + o.label + "」");
+S.goalsPending = true;
+saveGame(true);
+playLines((o.response || []).concat([
+{ name: "郁", text: "ついでに、来店の形を説明しておく" },
+{ name: "郁", text: "一つはクイック。一時間きりだ。缶チューハイが四本付く。追加の注文は自由だ" },
+{ name: "郁", text: "料金は一万に指名料。今の俺は新人だから、指名料は掛からん。……今のうちだぞ" },
+{ name: "郁", text: "もう一つはフリータイム。時間制限はない。ただしドリンクは付かん" },
+{ name: "郁", text: "こちらは三万だと思っておけ。TAXと指名料込みの概算だ" },
+{ name: "郁", text: "……どちらを選ぶかは、お前の時間と財布次第だ。俺はどちらでも、相応の時間を提供する" }
 ]), () => courseSelectPhase(beforeRank, nightBefore));
 });
 $("novel").style.display = "block";
@@ -6492,6 +6526,27 @@ function playInviteScene(before) {
     $("novel").style.display = "block";
   });
 }
+/* 永瀬郁：初回来店アフター誘い（2026-12-15 user原文 iku-after-first.md）。確率抽選ではなく確定で誘い、断ってもパラメータは減らさない。 */
+function playIkuInviteScene(before) {
+  stillForce = null; refreshStill(); // 郁のスチルは未受領のため表示しない
+  S.afterDoneDay = S.day; // 初回もその日のアフター判定として扱い、同日の再抽選を防ぐ
+  const lines = [
+    { name: "", text: "伝票を渡された、と思った瞬間郁がひょいと伝票を取り上げた。" },
+    { name: "郁", text: "「まだ話していたい。他でもないお前とだ。俺を今日もう一度選ぶなら、閉店後に一杯付き合え。」" }
+  ];
+  playLines(lines, () => {
+    showNovelChoices([
+      { label: "付き合う", _go: true },
+      { label: "今日は帰る", _go: false }
+    ], o => {
+      (S.afterHistory = S.afterHistory || []).push({ day: S.day, side: "host", success: !!o._go, rank: rankName(), rankIndex: rankIndex(), motive: "新規客の定着", opening: true, host: "iku", invite: 100, composite: ikuAfterComposite(S.host).name, params: { trust: S.host.trust, affection: S.host.affection, dominance: S.host.dominance, evaluation: S.host.evaluation || 0, boredom: S.host.boredom || 0, rivalry: S.host.rivalry || 0 } });
+      saveGame(true);
+      if (o._go) { afterSuccessEffects("host"); playAfterScene("新規客の定着", before); }
+      else playLines([{ name: "郁", text: ikuAfterPrincessRefuseLine("新規客の定着") }], () => resultPhase(before)); // 断ってもパラメータ変動なし
+    });
+    $("novel").style.display = "block";
+  });
+}
 function orderPhase(beforeRank, nightBefore) {
 const p = S.player, n = S.night;
 const items = [
@@ -6667,7 +6722,7 @@ saveGame(true);
 show('<h2 class="phase">' + S.day + ' 日目・夜 — 会計</h2>' +
 '<div class="evtext">会計は ' + yen(bill) + " だった（ツケ払いはできないので、その場で払った）。\n" + HOST.name + "：「今日もありがとう。……気をつけて帰れよ」" + topMsg + rankMsg + "</div>" +
 '<div class="btns"><button type="button" class="primary" id="toResult">結果へ</button></div>');
-$("toResult").onclick = () => { if (wasFirst && !S.openingInviteDone) { S.openingInviteDone = true; saveGame(true); if (isIku()) afterPhase(before); else playInviteScene(before); } else afterPhase(before); };
+$("toResult").onclick = () => { if (wasFirst && !S.openingInviteDone) { S.openingInviteDone = true; saveGame(true); if (isIku()) playIkuInviteScene(before); else playInviteScene(before); } else afterPhase(before); };
 }
 
 /* ---------- シャンパン（専用メニュー） ---------- */
@@ -6949,7 +7004,133 @@ let x = Math.random() * total;
 for (const c of cand) { x -= c.weight; if (x < 0) return c.name; }
 return "営業";
 }
-const IKU_AFTER_SCENE_MAP = { "新規客の定着": "新規客の定着", "営業": "営業", "感謝": "お礼", "個人的な好意": "個人的な好意", "気を抜きたい": "常連との交流", "話をしたい": "常連との交流", "刺激を受けたい": "常連との交流", "一緒にいたい": "個人的な好意" }; // 成立後シーンは既存流用の仮対応（郁版台詞は次工程）
+/* 永瀬郁アフター台詞49本（2026-12-15 user原文 iku-after-lines.md。動機8種×5本＋拒否6本＋姫拒否3本、改変禁止）。
+場所は01-03レストラン、04-08コンビニ。既存スチルを指定するが郁スチル未受領のためrefreshStillで非表示。飲酒演出なし。 */
+const IKU_AFTER_LINES = {
+ "新規客の定着": {
+  "place": "レストラン",
+  "still": "afterMenu",
+  "mem": "レストランで食事をした",
+  "invite": "もう少し時間はあるか？\n十五分や一時間で俺の価値を\n理解できたとは思えん。\n付き合え。",
+  "accept": "ほう。まだ俺と話したいと。\n結構。見る目のある女は歓迎する。",
+  "during": [
+   "さて。店では聞けなかったことも\n聞いておこうか。\n俺の第一印象はどうだった？",
+   "店の外で話すというのもいいな。\n商品についての説明をする必要がない。\n\n……俺自身が商品ではあるが。",
+   "今日はいい経験になった。\n次に会う時は、今日よりも\nお前を楽しませてやれるだろう。"
+  ]
+ },
+ "営業": {
+  "place": "レストラン",
+  "still": "afterMenu",
+  "mem": "レストランで食事をした",
+  "invite": "この後は空いているか？\nもう少し楽しませてやってもいいぞ。",
+  "accept": "いいだろう。\n閉店したからといって、\n急に俺の魅力が失われるわけでもない。",
+  "during": [
+   "店の照明がなくとも、\n俺は十分に格好いいだろう？",
+   "ホストと店の外で過ごすことに\n価値を感じる女は多いらしい。\n\nお前も随分と嬉しそうだな。",
+   "いい顔だ。\n今日の俺の仕事は、\n及第点を貰えそうだな。"
+  ]
+ },
+ "感謝": {
+  "place": "レストラン",
+  "still": "afterMenu",
+  "mem": "レストランで食事をした",
+  "invite": "今日は礼をしたい。\n俺の時間でよければ受け取れ。",
+  "accept": "ああ。俺から誘うべきだったか。\n今日はありがとう。",
+  "during": [
+   "当然だが、感謝することと\n自分の実力を認めることは両立する。\n\n俺一人の成果だと言うほど\n傲慢ではないぞ。",
+   "今日は俺のために時間を使ったな。\n\n今はお前のための時間だ。\n好きなように過ごせ。",
+   "お前が俺を誇らしく思うように、\n俺もお前を誇らしく思っている。\n\n礼は言ったが、もう一度言おう。\n\nありがとう。"
+  ]
+ },
+ "個人的な好意": {
+  "place": "コンビニ",
+  "still": "afterCafe",
+  "mem": "コンビニで過ごした",
+  "invite": "……もう帰るのか。\n\n少し付き合え。\n俺がお前を誘っているんだ。",
+  "accept": "ふぅん。\nまだ俺が足りないと。\n\n仕方のないプリンセスだな。\n行くぞ。",
+  "during": [
+   "何か欲しいものはあるか？\n\nふ。\n随分と楽しそうだな。\nコンビニだぞ、ここは。",
+   "ホストクラブにいる時よりも\n俺の顔をよく見るじゃないか。\n\n何だ。照明が違うと新鮮か？",
+   "店の外でもお前は可愛いな。\n\n……何だ。\n閉店後は褒めてはいかんのか？"
+  ]
+ },
+ "気を抜きたい": {
+  "place": "コンビニ",
+  "still": "afterCafe",
+  "mem": "コンビニで過ごした",
+  "invite": "少し付き合ってくれ。\n\n今日はもう、誰かを楽しませるために\n頭を使いたくない。\n\nお前なら構わん。",
+  "accept": "……ああ。いいぞ。\n\n面白い話をするつもりはないが、\nそれでもいいなら。",
+  "during": [
+   "茶でも買うか。\n\n……今日は随分と頭を使った。\n糖分も少し欲しいな。",
+   "無理に話題を探すな。\n\n俺が黙っていることを\n気にする必要はない。\n機嫌が悪いわけではないぞ。",
+   "……楽だな。\n\nお前といると、\n一々自分の価値を説明しなくていい。\n\n有難いことだ。"
+  ]
+ },
+ "話をしたい": {
+  "place": "コンビニ",
+  "still": "afterCafe",
+  "mem": "コンビニで過ごした",
+  "invite": "この後、時間はあるか？\n\nお前とは店の外でも\n話をしてみたいと思っていた。\n少し付き合え。",
+  "accept": "丁度いい。\n\n俺もお前には聞きたいことが\n幾つかあったところだ。",
+  "during": [
+   "俺を楽しませようとして\n話す必要はないぞ。\n\nお前が面白いと思っていることを\n聞きたいんだ。",
+   "俺と異なる意見を持つことに\n遠慮するな。\n\n俺一人で導き出せる結論なら、\nお前と話す必要がないだろう。",
+   "……実に面白い。\n\nお前と話すためだけに時間を確保する\n価値は十分にあるな。\n\nまた付き合え。"
+  ]
+ },
+ "刺激を受けたい": {
+  "place": "コンビニ",
+  "still": "afterCafe",
+  "mem": "コンビニで過ごした",
+  "invite": "お前、まだ時間はあるか？\n\n俺が一方的にお前を楽しませて\n終わるのは勿体無い。\n\n少し俺にも楽しませろ。",
+  "accept": "はっ。いいだろう。\n\n俺を誘ったことを後悔するほど\n喋らせてやる。\n\n覚悟しておけ。",
+  "during": [
+   "自分が優れていると思うことを\n一つ挙げてみろ。\n\n俺より優れていることなら尚いい。",
+   "……ふ。\n\nお前のその顔はいいな。\n\n俺が何を言うのか、\n楽しみにしている顔だ。\n\n俺も同じだぞ。",
+   "今日はいい刺激になった。\n\n次に会う時までに、\n俺もお前に自慢できるものを\n一つ増やしておこう。"
+  ]
+ },
+ "一緒にいたい": {
+  "place": "コンビニ",
+  "still": "afterCafe",
+  "mem": "コンビニで過ごした",
+  "invite": "お前。\n\n……時間をくれ。\n\n今日はもう少し、\nお前と一緒にいたい気分だ。",
+  "accept": "ああ。\n\n俺から言わせるつもりだったのか？\n……いや、俺から言えばよかったな。\n\n行こう。",
+  "during": [
+   "こんな時間に、\nこんなところにいるとはな。\n\n以前の俺なら、\nもう帰っていたところだ。",
+   "お前と何をするか、\n特に考えていなかった。\n\n……珍しいことだぞ。\n\n俺が何の予定も立てずに\n時間を使うというのは。",
+   "そろそろ帰るか。\n\n…………。\n\nいや。\n\nもう少しだけ、ここにいろ。"
+  ]
+ }
+};
+const IKU_AFTER_REFUSE = [
+ "悪いが、今日は遠慮しておく。\n\n誘われたこと自体は\n悪い気はしないぞ。",
+ "生憎だが、今日はここまでだ。\n\n俺の時間にも限りがある。\nまた店で会おう。",
+ "先日も付き合っただろう。\n\n俺を独占するのは結構だが、\n少し間隔を空けろ。",
+ "今日はいい。\n\n店で十分に話しただろう。",
+ "……悪いな。\n\n今日は付き合えん。\n\nそんな顔をするな。\nお前を嫌いになったわけではない。",
+ "誘いは有難いが、今日は断らせてくれ。\n\nお前との時間には価値がある。\nだからこそ、適当に付き合いたくない。"
+]; // 拒否01-06
+const IKU_AFTER_PRINCESS_REFUSE = [
+ "そうか。承知した。\n\nお前にも都合があるだろう。\n気を付けて帰れ。",
+ "残念だな。\nもう少し話したかったんだが。\n\nまあ、次の機会にしよう。",
+ "……そうか。\n\n勿体無いな。\n\n俺から誘う機会は\nそう多くないというのに。\n\n冗談だ。気を付けて帰れ。"
+]; // 姫の拒否01-03
+function ikuAfterRefuseLine(ch) { // 優先順位: 退屈80+>直近3日以内アフター済>好感80+>評価80+>幹部補佐以上>その他
+const h = S.host;
+if ((h.boredom || 0) >= 80) return IKU_AFTER_REFUSE[3];
+if (ch && ch.special && ch.special.recentAfter) return IKU_AFTER_REFUSE[2];
+if ((h.affection || 0) >= 80) return IKU_AFTER_REFUSE[4];
+if ((h.evaluation || 0) >= 80) return IKU_AFTER_REFUSE[5];
+if (rankIndex() >= 4) return IKU_AFTER_REFUSE[1]; // 幹部補佐（R5）以上
+return IKU_AFTER_REFUSE[0];
+}
+function ikuAfterPrincessRefuseLine(motive) { // 01-03営業系>01、06-07評価・対抗心系>02、04-05・08好感・信頼系>03
+if (motive === "話をしたい" || motive === "刺激を受けたい") return IKU_AFTER_PRINCESS_REFUSE[1];
+if (motive === "個人的な好意" || motive === "気を抜きたい" || motive === "一緒にいたい") return IKU_AFTER_PRINCESS_REFUSE[2];
+return IKU_AFTER_PRINCESS_REFUSE[0];
+}
 function ikuAfterSummaryLine() { // zetaまとめ用: 成立回数と動機内訳
 const done = (S.afterHistory || []).filter(x => x.success);
 if (!done.length) return "アフター：まだ店外で二人で過ごしたことはない";
@@ -7028,10 +7209,11 @@ const SC = {
 { name: "愛那", text: "「次はいつ来れる？　……予定、聞いてもいい？」" },
 { name: "", text: "笑っているのに、少しだけ圧があった。逃がしたくない、という顔だった。" } ] }
 };
-const sc = SC[isIku()? (IKU_AFTER_SCENE_MAP[motive] || "営業"): motive] || SC["営業"];
+const ikuSc = isIku()? (IKU_AFTER_LINES[motive] || IKU_AFTER_LINES["営業"]): null;
+const sc = ikuSc? { still: ikuSc.still, mem: ikuSc.mem, lines: ikuSc.during.map(text => ({ name: "郁", text })) }: (SC[motive] || SC["営業"]);
 stillForce = sc.still; refreshStill();
 addMemory("アフターに行った（" + sc.mem + "）。");
-playLines(isIku()? sc.lines.map(l => ({ name: l.name === "愛那"? "郁": l.name, text: l.text.split("愛那").join("郁") })): sc.lines, () => {
+playLines(sc.lines, () => {
 showNovelChoices([
 { label: "今日は楽しかった", _k: "fun" },
 { label: "また来るね", _k: "again" },
@@ -7061,10 +7243,10 @@ if (iku) { rec.host = "iku"; rec.rankIndex = ch.rankIndex; rec.invite = ch.invit
 if (Math.random() * 100 < ch.invite) {
 S.player.mental = clamp((S.player.mental == null? 100: S.player.mental) + 20, 0, 100); // 誘われたらメンタル回復（user指示）
 const motive = iku? ikuAfterMotive(ch, "host"): afterMotive();
-playLines([{ name: HOST.name, text: afterInviteLine() }], () => {
+playLines([{ name: HOST.name, text: iku? IKU_AFTER_LINES[motive].invite: afterInviteLine() }], () => {
 showNovelChoices([{ label: "行く", _go: true }, { label: "今日は帰る", _go: false }], o => {
 if (o._go) { record("host", true, motive); afterSuccessEffects("host"); playAfterScene(motive, before); }
-else { record("host", false, motive); resultPhase(before); }
+else { record("host", false, motive); if (iku) playLines([{ name: "郁", text: ikuAfterPrincessRefuseLine(motive) }], () => resultPhase(before)); else resultPhase(before); } // 姫が断ってもパラメータ変動・再抽選なし
 });
 $("novel").style.display = "block";
 });
@@ -7075,8 +7257,8 @@ show('<h2 class="phase">' + S.day + ' 日目・夜 — 店の外で</h2>' +
 '<div class="btns"><button type="button" class="primary" id="askAfter">アフターに誘う</button><button type="button" id="noAfter">今日は帰る</button></div>');
 $("noAfter").onclick = () => resultPhase(before);
 $("askAfter").onclick = () => {
-if (Math.random() * 100 < ch.accept) { const motive = iku? ikuAfterMotive(ch, "player"): afterMotive(); record("player", true, motive); afterSuccessEffects("player"); playAfterScene(motive, before); }
-else { record("player", false, null); playLines([{ name: HOST.name, text: afterRefuseLine() }], () => resultPhase(before)); }
+if (Math.random() * 100 < ch.accept) { const motive = iku? ikuAfterMotive(ch, "player"): afterMotive(); record("player", true, motive); afterSuccessEffects("player"); if (iku) playLines([{ name: "郁", text: IKU_AFTER_LINES[motive].accept }], () => playAfterScene(motive, before)); else playAfterScene(motive, before); }
+else { record("player", false, null); playLines([{ name: HOST.name, text: iku? ikuAfterRefuseLine(ch): afterRefuseLine() }], () => resultPhase(before)); }
 };
 }
 
