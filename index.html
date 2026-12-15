@@ -5710,7 +5710,7 @@ function ikuBirthdayAskScene(daysUntil) { // 姫の誕生日の前後1週間以�
 const before = daysUntil >= 0;
 return { id: "iku-princess-birthday-ask", when: "iku-special", lines: [
 { name: "郁", text: before? "「もうすぐお前の誕生日だな」": "「お前の誕生日は過ぎてしまったな。だが、祝うにはまだ遅くない」" },
-{ name: "郁", text: before? "「当日は、俺の卓に来る予定か？　祝い方くらい考えておく」": "「近いうちに、俺の卓へ来る予定はあるか？　遅れた分まで、相応に祝ってやろう」" }
+{ name: "郁", text: before? "「当日は、店に来る予定か？　祝い方くらい考えておく」": "「近いうちに、店に来る予定はあるか？　遅れた分まで、相応に祝ってやろう」" }
 ], choice: { options: [
 { label: "行く", effects: {}, response: [{ name: "郁", text: before? "「結構。では、当日は俺に任せろ」": "「結構。では、その日は俺に任せろ」" }] },
 { label: "まだ分からない", effects: {}, response: [{ name: "郁", text: "「そうか。無理に決めなくていい。来るなら、相応に迎える」" }] }
