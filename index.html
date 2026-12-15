@@ -756,6 +756,7 @@ p.money += g; tot.money += g; tot.workDays++;
 p.stamina = clamp(p.stamina - j.gameCost, 0, 100);
 if (j.mentalCost) p.mental = clamp(p.mental - j.mentalCost, 0, 100);
 S.stats.workCount++;
+if (j.route === "night") S.ikuNightJobWorked = true; // 郁の夜職バレ条件用（夜職を行った事実）
 if (j.route === "night" && Math.random() * 100 < (j.risk || 0)) p.stamina = clamp(p.stamina - 10, 0, 100);
 const activeGigs = SIDE_GIGS.filter(g => gigActive(g.id));
 let skipGsum = 0;
@@ -1898,7 +1899,7 @@ qaHistory: [], // 愛那からの質問への回答履歴（{id, day, rank, q, a
 ikuAnswers: {}, // 郁の質問への回答（質問ID→選択肢キー、LIME・アフター参照用）
 ikuQPity: 0, // 郁の質問発生の救済カウンタ
 ikuAskRead: {}, // 姫から郁への質問の既読（回答ID→true）
- ikuSpecialDone: {}, ikuBoredStreak: 0, ikuBoredCountDay: 0, ikuNightJobPending: false, // 郁特殊イベント発生済み・退屈継続・夜職発覚待ち
+ ikuSpecialDone: {}, ikuBoredStreak: 0, ikuBoredCountDay: 0, ikuNightJobPending: false, ikuNightJobWorked: false, ikuNightJobWornVisits: 0, ikuNightJobWornDay: 0, // 郁特殊イベント発生済み・退屈継続・夜職発覚待ち（夜職後にメンタル・体力とも低下した来店を累計2回で発火）
 limeInbox: [], // 愛那からの受信専用LIME（{id, day, text}）
 afterHistory: [], // アフター履歴（{day, side, success, rank, motive, params}）
 otherNomTonight: false, promiseBroken: false, styleDay: 0, mentalCareDay: 0, hardshipStreak: 0,
@@ -2318,7 +2319,7 @@ if (typeof s.player.workEndMin !== "number") s.player.workEndMin = (sj.end % 24)
 if (s.hostId !== "iku") s.hostId = "aina";
 ["evaluation", "boredom", "rivalry"].forEach(k => { if (typeof s.host[k] !== "number") s.host[k] = 0; });
 if (typeof s.ikuLimeEventDay !== "number") s.ikuLimeEventDay = 0;
-if (!s.ikuSpecialDone || typeof s.ikuSpecialDone !== "object") s.ikuSpecialDone = {}; if (typeof s.ikuBoredStreak !== "number") s.ikuBoredStreak = 0; if (typeof s.ikuBoredCountDay !== "number") s.ikuBoredCountDay = 0; if (typeof s.ikuNightJobPending !== "boolean") s.ikuNightJobPending = false;
+if (!s.ikuSpecialDone || typeof s.ikuSpecialDone !== "object") s.ikuSpecialDone = {}; if (typeof s.ikuBoredStreak !== "number") s.ikuBoredStreak = 0; if (typeof s.ikuBoredCountDay !== "number") s.ikuBoredCountDay = 0; if (typeof s.ikuNightJobPending !== "boolean") s.ikuNightJobPending = false; if (typeof s.ikuNightJobWorked !== "boolean") s.ikuNightJobWorked = false; if (typeof s.ikuNightJobWornVisits !== "number") s.ikuNightJobWornVisits = 0; if (typeof s.ikuNightJobWornDay !== "number") s.ikuNightJobWornDay = 0;
 S = s; syncHostName();
 // 旧セーブ互換：メルレ/チャトレ/愛人活動は JOBS から副業へ移動したため、仕事インデックスを移行する
 if (s.jobVer !== 2) {
@@ -2884,6 +2885,7 @@ p.stamina = clamp(p.stamina - j.gameCost, 0, 100);
 if (j.mentalCost) p.mental = clamp(p.mental - j.mentalCost, 0, 100); // 夜職はメンタルも削れる（user指定）
 S.dayFlags.gameWork = true;
 S.stats.workCount++;
+if (j.route === "night") S.ikuNightJobWorked = true; // 郁の夜職バレ条件用（夜職を行った事実）
 ikuRecordLife("work");
 let riskMsg = "";
 if (j.route === "night" && Math.random() * 100 < (j.risk || 0)) {
@@ -5690,6 +5692,12 @@ if (S.bedriddenToday) { skipNight(); return; }
 const p = S.player, h = S.host;
 const beforeRank = rankIndex();
 const nightBefore = JSON.parse(JSON.stringify(h));
+// 郁の夜職バレ（2026-12-15 user訂正）：入店時抽選ではなく、夜職を行った後にメンタル・体力とも低下した状態（仮置き：両方50未満）で来店した累計2回目に発火。条件を満たさない来店ではカウント維持（リセットしない）
+if (isIku() && !(S.ikuSpecialDone && S.ikuSpecialDone.nightjob) && !S.ikuNightJobPending && (S.ikuNightJobWorked || job().route === "night") && (p.mental == null? 100: p.mental) < 50 && p.stamina < 50 && S.ikuNightJobWornDay !== S.day) {
+S.ikuNightJobWornDay = S.day;
+S.ikuNightJobWornVisits = (S.ikuNightJobWornVisits || 0) + 1;
+if (S.ikuNightJobWornVisits >= 2) { S.discovered = true; S.discoveryStance = null; S.ikuNightJobPending = true; addMemory("夜の仕事をしていることが郁にバレた。"); }
+}
 p.stamina = clamp(p.stamina - VISIT_STAMINA, 0, 100);
 h.nominations += 1; if (h.nominations === 1 && !S.firstNominationDay) S.firstNominationDay = S.day;
 S.stats.visits++; (S.visitDays = S.visitDays || []).push(S.day); S.promiseBroken = false; if (hostContactFor()) S.callHonored = (S.callHonored || 0) + 1;
@@ -5703,9 +5711,8 @@ if (S.discovered && S.discoveryStance && DISCOVERY_STANCES[S.discoveryStance]) a
 S.night = newNight();
 if (dayOfMonth(S.day) === HOST_CONTACT.closingDay && rankIndex() >= 3) S.night.battle = { target: 60000 + rankIndex() * 25000 + Math.floor(Math.random() * 40000) }; // 締め日ランク決定戦（人気ホスト以降）
 saveGame(true);
-if (job().route === "night" && !S.discovered && Math.random() * 100 < (job().risk || 0)) {
+if (!isIku() && job().route === "night" && !S.discovered && Math.random() * 100 < (job().risk || 0)) {
 S.discovered = true;
-if (isIku()) { S.discoveryStance = null; S.ikuNightJobPending = true; addMemory("夜の仕事をしていることが郁にバレた。"); saveGame(true); courseSelectPhase(beforeRank, nightBefore); return; }
 const discEff = nightDiscoveryEffect();
 S.discoveryStance = discEff.stance;
 applyInner(discEff.delta);
