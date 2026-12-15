@@ -778,6 +778,7 @@ p.stamina = clamp(p.stamina - 12, 0, 100);
 if (!S.studyProgress) S.studyProgress = {};
 S.studyProgress[ti] = studyProg(ti) + 1;
 tot.studyDays++;
+S.lastStudyDay = S.day;
 if (isQualified(ti)) { tot.notes.push("「" + JOBS[ti].name + "」の資格が取れた（" + S.day + "日目）"); addMemory("勉強を終えて「" + JOBS[ti].name + "」の資格を取った。"); S.studyTarget = -1; }
 }
 }
@@ -2239,6 +2240,7 @@ if (typeof s.player.workStartMin !== "number") s.player.workStartMin = (sj.start
 if (typeof s.player.workEndMin !== "number") s.player.workEndMin = (sj.end % 24) * 60;
 if (s.hostId !== "iku") s.hostId = "aina";
 ["evaluation", "boredom", "rivalry"].forEach(k => { if (typeof s.host[k] !== "number") s.host[k] = 0; });
+if (typeof s.ikuLimeEventDay !== "number") s.ikuLimeEventDay = 0;
 if (!s.ikuSpecialDone || typeof s.ikuSpecialDone !== "object") s.ikuSpecialDone = {}; if (typeof s.ikuBoredStreak !== "number") s.ikuBoredStreak = 0; if (typeof s.ikuBoredCountDay !== "number") s.ikuBoredCountDay = 0; if (typeof s.ikuNightJobPending !== "boolean") s.ikuNightJobPending = false;
 S = s; syncHostName();
 // 旧セーブ互換：メルレ/チャトレ/愛人活動は JOBS から副業へ移動したため、仕事インデックスを移行する
@@ -2373,6 +2375,7 @@ rollOtherNomTonight();
 S.topAchieved = false; S.lateNight = false;
 const hardshipNow = S.player.money < 5000 && (S.player.mental <= 30 || S.player.stamina <= 30);
 S.hardshipStreak = hardshipNow? (S.hardshipStreak || 0) + 1: 0;}
+if (isIku()) generateIkuLimeEvents(); // 郁のイベント告知LIME（別枠）
 saveGame(true);
 let flavor = "";
 if (S.day > 1 && Math.random() < 0.45) flavor = '<div class="evtext">' + pick(DAYS_EVENTS) + "</div>";
@@ -2728,7 +2731,7 @@ rows += '<button type="button" class="limeRow" data-lime="' + i + '"><span class
 '<span class="limeBody"><span class="limeName">' + name + '</span><br><span class="limePrev">' + prev + '</span></span><span class="limeDot"></span></button>';
 });
 const unreadLime = (S.limeInbox || []).length - (S.limeRead || 0);
-rows += '<button type="button" class="limeRow" data-ainalime="1"><span class="limeAva" style="background:#b48be8">' + HOST.name.charAt(0) + '</span><span class="limeBody"><span class="limeName">' + HOST.name + '（日常）</span><br><span class="limePrev">' + (unreadLime > 0? "新着 " + unreadLime + " 件": "愛那からの日常メッセージ") + '</span></span>' + (unreadLime > 0? '<span class="limeDot"></span>': '') + '</button>';
+rows += '<button type="button" class="limeRow" data-ainalime="1"><span class="limeAva" style="background:#b48be8">' + HOST.name.charAt(0) + '</span><span class="limeBody"><span class="limeName">' + HOST.name + '（日常）</span><br><span class="limePrev">' + (unreadLime > 0? "新着 " + unreadLime + " 件": HOST.name + "からの日常メッセージ") + '</span></span>' + (unreadLime > 0? '<span class="limeDot"></span>': '') + '</button>';
 const ads = limeAds();
 ads.forEach((a, k) => {
 rows += '<button type="button" class="limeRow" data-ad="' + k + '"><span class="limeAva" style="background:' + a.color + '">広</span>' +
@@ -7025,7 +7028,7 @@ addMemory("給料日。" + yen(effSalary()) + " が入った。");
 }
 if (h.yami >= 60) S.yamiStreak = (S.yamiStreak || 0) + 1; else S.yamiStreak = 0;
 if (S.night) S.lastVisitLime = { rank: rankIndex(), orders: S.night.ordersSubtotal || 0, champagne: !!((S.night.bottles || []).length || S.night.towerTonight) };
-S.limeFlags = { yamiUp: !!(S.limeFlags && S.limeFlags.yamiUp), afterVisit: !!S.night, rankUp: rankIndex() > rankIndexOf(hostBefore.sales), worked: !!S.dayFlags.gameWork, rested: ["rest", "eat", "friendPlay", "walk", "beauty"].includes(S.dayFlags.lifeAction) };
+S.limeFlags = { day: S.day, yamiUp: !!(S.limeFlags && S.limeFlags.yamiUp), afterVisit: !!S.night, rankUp: rankIndex() > rankIndexOf(hostBefore.sales), worked: !!S.dayFlags.gameWork, rested: ["rest", "eat", "friendPlay", "walk", "beauty"].includes(S.dayFlags.lifeAction), restedDay: S.dayFlags.lifeAction === "rest", studied: S.lastStudyDay === S.day };
 if (S.bedriddenToday) { p.stamina = clamp(p.stamina + 40, 0, 100); S.bedriddenDays = Math.max(0, (S.bedriddenDays || 0) - 1); S.bedriddenToday = false; notes += "寝込んでいた。体力は少し戻った。\n"; }
 if (S.night && S.night.battle) { const bt = S.night.battle; const gain = h.sales - hostBefore.sales;
 if (gain >= bt.target) { h.confidence = clamp(h.confidence + 6, 0, 100); notes += "締め日の売上勝負：今夜の売上 " + yen(gain) + " で、同期の" + (S.rivalSyncName || "郁") + "（" + yen(bt.target) + "）を上回った！\n"; addMemory("締め日の売上勝負で、愛那が同期を上回った。"); }
@@ -7074,7 +7077,103 @@ if (v.champagne) return VISIT_LIME_CHAMPAGNE[r];
 if (v.orders > 0) { const tier = v.orders >= 100000? 3: v.orders >= 30000? 2: v.orders >= 5000? 1: 0; return VISIT_LIME_ORDER[tier][r]; }
 return pick(VISIT_LIME_RANK[r]);
 }
+
+/* ---------- 永瀬郁からの受信専用LIME（134件、user提供原文 2026-12-15。送信動機は内部情報として保持し、表示しない） ---------- */
+const IKU_LIME = {"rank":[["起きたか。","今日も出勤する。都合が合えば来い。","永瀬郁だ。名前は覚えただろうな。","俺の接客について意見があれば、次に聞かせてくれ。","店の商品については一通り把握した。何でも聞け。","大学に行ってくる。","講義が終わったら出勤だ。時間の使い方にはまだ改善の余地があるな。","食事は疎かにするな。午後の能率に響くぞ。","俺を指名したことは、いずれ自慢できる経験になる。","今日は筋力トレーニングをしてから出勤する。","ホストの営業連絡というものは、何時頃に送るのが適切なんだろうな。","お前の好みについて、次に会った時に聞かせて欲しい。"],["おはよう。こういう連絡も喜ばれるらしいな。","今日は何をして過ごすんだ？","俺の顔と話術、どちらにより価値を見出している？","面白い映画を見つけた。お前は映画を観るか？","先輩方の接客を見ている。参考になる部分は多いな。","甘い言葉を求める女も多いらしい。お前はどうだ？","お前が俺の卓で一番楽しんでいる瞬間を知りたい。","燻製の専門店を見つけた。今度行ってみるつもりだ。","MACOが同期飲みの日程を調整している。実に厄介だ。","今日も大学だ。お前もやるべきことを済ませておけ。","姫。……文字で呼ぶと随分と仰々しいな。","次はもう少し楽しませてやれると思うぞ。"],["起きたか、姫。","今日は髪がよく決まった。見せてやりたいな。","朝から俺のことを考える時間くらい、あってもいいだろう。","俺を褒める言葉を一つ考えておけ。次に聞こう。","今日はいい香水を見つけた。","ハイカカオのチョコレートを買った。やはり甘さはこの程度でいい。","お前は今頃何をしているんだろうな。","愛那の接客は参考になる。奴には奴の強みがある。","亜夢の営業を観察した。真似する必要はないと判断した。","俺を指名する女が増えてきた。当然だが、悪くない気分だ。","俺に会う日は、何を着て行くか考えたりするものなのか？","次に会う時は、もっといい顔をさせてやろう。"],["起きろ、プリンセス。","俺からの連絡だ。嬉しいだろう？","今日も俺は格好いいぞ。ご報告まで。","何だ。朝から俺のことが恋しくなったか？","今日のお前の服装が気になるな。","俺が何を考えているか、気になることはあるか？","映画を観てきた。感想を語る相手がいると、また違った楽しみ方ができそうだ。","今日は辛いものが食べたい気分だ。","お前は褒められるのと、からかわれるのでは、どちらが好きなんだ？","MACOに髪型を褒められた。話が長くなければ実にいい男なんだが。","俺に会うまで、機嫌よく過ごしていろ。","プリンセス。呼んだだけだ。"],["おはよう。今日もお前の担当は格好いい。","随分と指名客が増えた。お前は早い段階で俺を見つけたな。","後輩から接客について相談された。教えるというのも面白いものだ。","俺のことは存分に自慢していいぞ。","最初の頃の俺を知っている女は、もうそう多くはないな。","大学でも店でも、教わる側と教える側では見えるものが違う。","俺の姫であることに恥じないように、とは言わん。お前はお前の人生を楽しめ。","今度、少し違う髪型を試してみるか。","愛那とは実に仕事がしやすい。私的な交流を要求してこない点もいい。","MACOがまた同期飲みを企画している。いい加減、俺にも予定があることを覚えて欲しい。","今日の俺も、お前が選んで良かったと思える男であろう。","さて。今日もやるべきことをやるか。お前も良い一日を。"],["起きたか、プリンセス。","今日もいい日になるといいな。俺はそうするつもりだ。","一位になったら髪型を変えるつもりだ。楽しみにしておけ。","俺がどこまで行く男なのか、そろそろ理解してきただろう？","お前は今日、何か楽しみにしていることはあるか？","俺の姫には、俺以外にも自慢できるものが幾つもあって欲しいな。","店で学んだことを、将来どう活かすか考えている。","自分に似合うものを選ぶのは得意になった。お前にも評価してもらいたいものだ。","同期が三人とも元気だ。実に騒々しい。","一位という肩書は、この先の俺にとっては過去の経歴になる。まだ先は長い。","俺を褒める準備はできているか？　今後、機会が増えるぞ。","今日もお前の担当であることに恥じない仕事をしてくる。"]],"prevVisit":["昨日はありがとう。次回までに改善できるところは改善しておく。","昨日は楽しめたか？　俺としても学ぶことが多かった。","昨日のお前は随分といい顔をしていたな。","昨日の余韻は残っているか、プリンセス。","昨日はいい時間だった。俺を選んで良かったと思わせられたなら何よりだ。","昨日はありがとう。礼を言うべき時には言う男だぞ、俺は。"],"prevRankUp":[null,"昇格した。まずは一歩だな。","指名ホストだ。俺の価値が少しずつ認知されてきたらしい。","人気ホストになった。お前の見る目についても、そろそろ評価が必要だな。","幹部補佐だ。自慢していいぞ。俺も自慢する。","二位だ。俺の上にいる人間が、いよいよ一人になった。"],"prevWork":["昨日は仕事だったな。お疲れ。","よく働く女は嫌いではないぞ。今日も無理はするな。","昨日の仕事はどうだった？　何か面白いことでもあれば聞きたい。","お疲れ、プリンセス。自分への褒美も忘れるなよ。","昨日も仕事か。俺のためだけに働いているのでなければ、大変結構だ。","お疲れ。お前自身の仕事も、いい結果に繋がるといいな。"],"prevRest":["昨日は休めたか。休息も必要だ。","休むべき時に休めるのはいいことだ。","昨日は何をして過ごしたんだ？　有意義な休日だったか？","よく休めたか、プリンセス。今日はいい顔で過ごせるといいな。","俺に会うための体力ばかりでなく、お前自身のための体力も残しておけ。","休むことに引け目を感じる必要はない。俺にも休息は必要だ。"],"prevStudy":"昨日は勉強したそうだな。俺も負けていられん。","inner":{"affection":["お前が喜びそうなものを見つけた。次に会った時に話そう。","何の用事もないが、連絡してみた。","お前が俺の連絡を見て嬉しそうにしているところを想像した。悪くないな。","プリンセス。今日は何かいいことがあるといいな。"],"trust":["今日は少々疲れた。こんな報告をする相手がいるのも不思議なものだ。","大学の課題が終わらん。俺にもこういう日はある。","今日はあまり出来のいい一日ではなかった。明日は改善する。","お前には格好いい報告ばかりする必要もないか。"],"evaluation":["お前の考え方は興味深い。次に会った時も色々と聞かせてくれ。","俺とは異なる視点を持つ人間がいるのはいいことだな。","お前は自分の言葉を持っている。それは長所だぞ。","俺がお前の意見を聞くのは、営業のためばかりではない。"],"rivalry":["今日は随分と集中して勉強できた。お前にも自慢できそうだ。","次に会う時は、互いに自慢話を持ち寄ろう。","お前の努力に感心してばかりもいられんな。","俺も頑張っているぞ。お前はどうだ？"],"boredomLow":["次はどんな話を聞けるのか、楽しみにしている。","お前についてはまだ知らんことが多いな。それがいい。"],"boredomHigh":["お疲れ。今日も無理はするなよ。","今日も出勤している。都合が合えば。"]},"event":["今日はイベント日だ。普段とは少し違う店内を楽しめると思う。","今日はイベント日だ。都合が合えば来い。楽しませてやる。","今日はイベントだ。俺の卓を選ぶ理由を、また一つ増やしてやろう。","プリンセス。今日はイベント日だ。いつもより華やかな俺を見ていくか？","今日はイベント日だ。俺の姫として楽しみたいなら歓迎する。","今日はイベントだ。俺の卓も賑やかになるだろうな。会えるなら楽しみにしている。"],"closing":["今日は締め日だ。今月の結果が出る。俺としても興味深い。","今月の締めだ。先月よりいい結果を出したいと思っている。","今日は締め日だ。俺の躍進を見届ける気はあるか？","プリンセス。今日は締めだ。格好いいところを見せたいものだな。","今月の締めだ。結果を出してくる。お前に自慢できる報告がしたいものだ。","締め日だな。俺がどんな結果を出すか、楽しみにしていろ。"],"top":[null,null,null,"今日の売上次第で、一番上に行けそうだ。なかなか面白い日になったな。","今日は一位を取れる位置にいる。俺の実力を見てもらうにはいい日だ。","今日は一位を狙える。いい報告を待っていろ。"],"birthday":["今日は俺の誕生日だ。覚えておけ。","今日は俺が生まれた日だ。実にめでたいな、プリンセス。","今日は俺の誕生日だ。祝いたいなら存分に祝え。\n金を使うことだけが祝い方ではないぞ。"]};
+function ikuLimeExpected() { // 一日の期待件数（営業基礎値＋個人的連絡補正、最大2件）
+const r = rankIndex(); if (r >= 6) return 0; // R7（No.1）は通常LIMEなし
+const h = S.host;
+const base = [0.4, 0.6, 0.8, 1.0, 0.8, 0.6][r];
+const personal = ((h.affection || 0) * 0.004 + (h.trust || 0) * 0.002 + (h.evaluation || 0) * 0.003 + (h.rivalry || 0) * 0.001) * (1 - (h.boredom || 0) / 100);
+return Math.min(2, base + personal);
+}
+function ikuLimeCount() { const exp = ikuLimeExpected(); return Math.min(2, Math.floor(exp) + (Math.random() < exp % 1? 1: 0)); }
+function ikuLimePrevFlags() { // 前日の実履歴だけを参照する（発生していない行動には言及しない）
+const f = S.limeFlags || {}, yday = S.day - 1;
+const flagOk = f.day == null || f.day === yday; // 旧セーブのフラグは前夜分として扱う
+const hist = (S.lifeHistory || []).filter(x => x.day === yday).map(x => x.id);
+return {
+afterVisit: !!(flagOk && f.afterVisit),
+rankUp: !!(flagOk && f.rankUp),
+worked: !!(flagOk && (f.worked || hist.includes("work"))),
+rested: !!(flagOk && (f.restedDay || hist.includes("rest"))),
+studied: !!(S.lastStudyDay === yday || hist.includes("study"))
+};
+}
+function ikuLimeCandidates() {
+const r = rankIndex(), h = S.host, boredom = h.boredom || 0, prev = ikuLimePrevFlags();
+const out = [];
+IKU_LIME.rank[r].forEach((text, i) => out.push({ id: "iku_rank" + r + "_" + i, text: text, w: 30, motive: "rank" }));
+if (boredom >= 80) { // 退屈高：個人的な連絡を抑制し、退屈高専用とランク通常のみ（来店お礼は別枠）
+IKU_LIME.inner.boredomHigh.forEach((text, i) => out.push({ id: "iku_boredomHigh_" + i, text: text, w: 35, motive: "boredomHigh" }));
+return out;
+}
+if (prev.rankUp && r >= 1) out.push({ id: "iku_prev_rankUp" + r, text: IKU_LIME.prevRankUp[r], w: 70, motive: "prevRankUp" });
+if (prev.worked) out.push({ id: "iku_prev_work" + r, text: IKU_LIME.prevWork[r], w: 70, motive: "prevWork" });
+if (prev.rested) out.push({ id: "iku_prev_rest" + r, text: IKU_LIME.prevRest[r], w: 70, motive: "prevRest" });
+if (prev.studied) out.push({ id: "iku_prev_study", text: IKU_LIME.prevStudy, w: 70, motive: "prevStudy" });
+["affection", "trust", "evaluation", "rivalry"].forEach(k => {
+if ((h[k] || 0) >= 80) IKU_LIME.inner[k].forEach((text, i) => out.push({ id: "iku_inner_" + k + "_" + i, text: text, w: 35, motive: k }));
+});
+if (boredom <= 19) IKU_LIME.inner.boredomLow.forEach((text, i) => out.push({ id: "iku_boredomLow_" + i, text: text, w: 25, motive: "boredomLow" }));
+return out;
+}
+function ikuLimePick(candidates, sentIds) { // 直近20件は再送禁止。候補枯渇時は最も古く送信した適格メッセージを戻す
+const inbox = S.limeInbox || [];
+const recent = inbox.slice(-20);
+const recentIds = new Set(recent.map(x => x.id)), recentTexts = new Set(recent.map(x => x.text));
+const eligible = candidates.filter(m => !sentIds.has(m.id));
+if (!eligible.length) return null;
+const pool = eligible.filter(m => !recentIds.has(m.id) && !recentTexts.has(m.text));
+if (!pool.length) {
+let best = null, bestPos = Infinity;
+eligible.forEach(m => { let pos = -1; inbox.forEach((x, i) => { if (x.id === m.id || x.text === m.text) pos = i; }); if (pos < bestPos) { bestPos = pos; best = m; } });
+return best;
+}
+let total = 0; pool.forEach(m => total += m.w);
+let roll = Math.random() * total, chosen = pool[pool.length - 1];
+for (const m of pool) { roll -= m.w; if (roll <= 0) { chosen = m; break; } }
+return chosen;
+}
+function generateIkuLime() {
+if (!S.firstVisitDone || S.limeDay === S.day) return;
+S.limeDay = S.day;
+if (!S.limeInbox) S.limeInbox = [];
+const r = rankIndex();
+if (r >= 6) { S.limeFlags = {}; return; } // R7（No.1）は通常LIMEなし
+let count = ikuLimeCount();
+const sentIds = new Set();
+if (ikuLimePrevFlags().afterVisit) { // 来店翌日のお礼は前日来店別（R1-R6）で置換し、件数に含める
+S.limeInbox.push({ id: "iku_prev_visit" + r, day: S.day, text: IKU_LIME.prevVisit[r] });
+sentIds.add("iku_prev_visit" + r);
+count = Math.max(count, 1);
+count -= 1;
+}
+const candidates = ikuLimeCandidates();
+for (let n = 0; n < count; n++) {
+const chosen = ikuLimePick(candidates, sentIds);
+if (!chosen) break;
+sentIds.add(chosen.id);
+S.limeInbox.push({ id: chosen.id, day: S.day, text: chosen.text });
+}
+if (S.limeInbox.length > 200) S.limeInbox = S.limeInbox.slice(-200);
+S.limeFlags = {};
+}
+function generateIkuLimeEvents() { // イベント告知は通常件数とは別枠（毎朝、topDay抽選後に呼ぶ）
+if (!isIku() || !S.firstVisitDone || S.ikuLimeEventDay === S.day) return;
+S.ikuLimeEventDay = S.day;
+if (!S.limeInbox) S.limeInbox = [];
+const r = rankIndex(); if (r >= 6) return;
+const dom = dayOfMonth(S.day), msgs = [];
+if (dom === HOST_CONTACT.eventDays[0]) msgs.push({ id: "iku_event" + r, text: IKU_LIME.event[r] });
+else if (dom === HOST_CONTACT.closingDay) msgs.push({ id: "iku_closing" + r, text: IKU_LIME.closing[r] });
+else if (S.topDay && r >= 3) msgs.push({ id: "iku_top" + r, text: IKU_LIME.top[r] }); // 既存の「今日の売上No.1が見えた日」（人気以上・毎朝抽選）を流用
+if (isBirthdayDay()) msgs.push({ id: "iku_birthday" + r, text: IKU_LIME.birthday[r <= 1? 0: r <= 3? 1: 2] }); // 誕生日は既存方式（75日目・以後360日周期）
+msgs.forEach(m => S.limeInbox.push({ id: m.id, day: S.day, text: m.text }));
+if (S.limeInbox.length > 200) S.limeInbox = S.limeInbox.slice(-200);
+}
 function generateAinaLime() {
+if (isIku()) { generateIkuLime(); return; } // 郁ルートでは郁版LIMEを使う（愛那データ・仕様は不変更）
 if (!S.firstVisitDone || S.limeDay === S.day) return;
 S.limeDay = S.day;
 if (!S.limeInbox) S.limeInbox = [];
