@@ -1925,7 +1925,7 @@ limeInbox: [], // 愛那からの受信専用LIME（{id, day, text}）
 afterHistory: [], // アフター履歴（{day, side, success, rank, motive, params}）
 otherNomTonight: false, promiseBroken: false, styleDay: 0, mentalCareDay: 0, hardshipStreak: 0,
 afterDoneDay: 0, firstNominationDay: 0,
-startDate: null, princessBirthday: null, princessBirthdayDoneDay: 0, princessBirthdayPending: false, // ゲーム開始日・姫の誕生日（{month, day}、未設定はnull）
+startDate: null, princessBirthday: null, princessBirthdayDoneDay: 0, princessBirthdayPending: false, princessBirthdayAskDoneFor: 0, // ゲーム開始日・姫の誕生日（{month, day}、未設定はnull）・誕生日近辺の来店予定確認済み対象日
 limeRead: 0, limeDay: 0, limeFlags: {},
 decorative: [], // 飾りボトルの購入記録（{id, name, day, price, role}）
 firstChampagne: null, // 初めて注文したシャンパン（{name, day, role}）
@@ -2295,6 +2295,7 @@ if (typeof s.firstNominationDay !== "number") s.firstNominationDay = 0;
 s.startDate = validMonthDay(s.startDate); s.princessBirthday = validMonthDay(s.princessBirthday); // 旧セーブ互換：開始日・姫の誕生日は未設定（null）として扱う
 if (typeof s.princessBirthdayDoneDay !== "number") s.princessBirthdayDoneDay = 0;
 if (typeof s.princessBirthdayPending !== "boolean") s.princessBirthdayPending = false;
+if (typeof s.princessBirthdayAskDoneFor !== "number") s.princessBirthdayAskDoneFor = 0;
 if (typeof s.otherNomTonight !== "boolean") s.otherNomTonight = false;
 if (typeof s.promiseBroken !== "boolean") s.promiseBroken = false;
 if (typeof s.styleDay !== "number") s.styleDay = 0;
@@ -5698,6 +5699,23 @@ if (!b) return false;
 const g = gameMonthDay(day);
 return !!g && g.month === b.month && g.day === b.day;
 }
+function princessBirthdayDaysUntil(day) { // 直近の姫の誕生日まで何日か（当日=0、過ぎた後は負数。未登録・開始日未設定なら null）
+const b = S && normMonthDay(S.princessBirthday);
+if (!b) return null;
+const g = gameMonthDay(day);
+if (!g) return null;
+return ((monthDayToDoy(b) - monthDayToDoy(g) + 182) % 365 + 365) % 365 - 182;
+}
+function ikuBirthdayAskScene(daysUntil) { // 姫の誕生日の前後1週間以内に、来店予定を聞く（台詞は司仮案、選択肢に効果なし）
+const before = daysUntil >= 0;
+return { id: "iku-princess-birthday-ask", when: "iku-special", lines: [
+{ name: "郁", text: before? "「もうすぐお前の誕生日だな」": "「お前の誕生日は過ぎてしまったな。だが、祝うにはまだ遅くない」" },
+{ name: "郁", text: before? "「当日は、俺の卓に来る予定か？　祝い方くらい考えておく」": "「近いうちに、俺の卓へ来る予定はあるか？　遅れた分まで、相応に祝ってやろう」" }
+], choice: { options: [
+{ label: "行く", effects: {}, response: [{ name: "郁", text: before? "「結構。では、当日は俺に任せろ」": "「結構。では、その日は俺に任せろ」" }] },
+{ label: "まだ分からない", effects: {}, response: [{ name: "郁", text: "「そうか。無理に決めなくていい。来るなら、相応に迎える」" }] }
+] } };
+}
 function fmtMonthDay(v) { const x = validMonthDay(v); return x? x.month + "月" + x.day + "日": "未設定"; }
 function readMonthDayInputs(mId, dId) { // 入力欄から月日を読む。両方空欄=null、片方だけ・不正=undefined
 const mv = $(mId).value.trim(), dv = $(dId).value.trim();
@@ -5714,6 +5732,8 @@ if (isPrincessBirthdayDay() && S.princessBirthdayDoneDay !== S.day) S.princessBi
 if (S.day === 1) { saveGame(true); return ikuSpecialScene("iku-first"); }
 if (isBirthdayDay() && S.birthdayDay !== S.day) { S.birthdayDay = S.day; saveGame(true); return ikuSpecialScene("iku-birthday"); }
 if (S.princessBirthdayPending) { S.princessBirthdayPending = false; S.princessBirthdayDoneDay = S.day; saveGame(true); return ikuSpecialScene("iku-princess-birthday"); }
+const pbDaysUntil = princessBirthdayDaysUntil();
+if (pbDaysUntil !== null && Math.abs(pbDaysUntil) <= 7 && S.princessBirthdayAskDoneFor !== S.day + pbDaysUntil) { S.princessBirthdayAskDoneFor = S.day + pbDaysUntil; saveGame(true); return ikuBirthdayAskScene(pbDaysUntil); } // 誕生日の前後1週間以内に1回だけ来店予定を聞く
 if (debtTotal() >= 300000 && !S.debtKnown) { S.debtKnown = true; S.ikuSpecialDone.debt = true; saveGame(true); return ikuSpecialScene("iku-debt"); }
 if (S.ikuNightJobPending && !S.ikuSpecialDone.nightjob) { S.ikuNightJobPending = false; S.ikuSpecialDone.nightjob = true; saveGame(true); return ikuSpecialScene("iku-nightjob"); }
 if (rankIndex() >= 2 && rankIndex() <= 5 && !S.ikuSpecialDone.rival) { S.ikuSpecialDone.rival = true; S.rivalDone = true; S.rivalSyncName = pick(["愛那", "MACO", "亜夢"]); saveGame(true); return ikuSpecialScene("iku-rival"); }
