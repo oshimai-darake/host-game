@@ -1272,6 +1272,89 @@ line: "「天球儀のボトル、500万……店の誰もが息を呑んでた�
 
 // ★ここを差し替え：シャンパンコールの掛け声（演出用テキスト）
 const CHAMPAGNE_CALL = "「シャンパンコール！　○○のお客様より、愛那へ――！」店内に声が響き、グラスが一斉に掲げられた。";
+/* 永瀬郁 未決定台詞（2026-12-15 user編集 iku-drafts-all.md 原文） */
+const IKU_CHAMPAGNE_CALL = "「シャンパンコール！　○○のお客様より、永瀬郁へ――！」店内に声が響き、グラスが一斉に掲げられた。郁は静かに立ち上がり、店内を見渡して微笑んだ。";
+const IKU_CHAMPAGNE_LINES = {
+"orig-blanc":"「俺の写真入りのボトルか。……最初に開けるのがお前とは、悪くない」",
+"orig-rose":"「ピンクのボトルは店で一番目立つ。お前は目立つことが嫌いではないらしいな」",
+"orig-prestige":"「黒に金箔。……趣味がいい。お前の選択は、見ていて飽きん」",
+"melulu-peach":"「真珠のような光沢だな。……綺麗なものを選ぶ目がある」",
+"melulu-soda":"「泡がきらめいている。……お前の笑顔も、今日はよく光っているな」",
+"melulu-grape":"「紫の光沢か。落ち着いた色だ。お前に似合う」",
+"melulu-mermaid":"「人魚の名のシャンパンか。……面白いものを知っているな」",
+"lumeria-blanc":"「ボトルが光っている。店中の視線が集まるな。……悪くない景色だ」",
+"lumeria-rose":"「光るロゼか。華やかだが、品を失っていない。お前のようだな」",
+"lumeria-aurora":"「オーロラ色か。……色が移ろう様は、見ていて飽きない。誰かさんと同じだ」",
+"velcour-vintage":"「老舗のヴィンテージ。格式のある一本だ。……選ぶ目が肥えてきたな」",
+"velcour-rose":"「店でも滅多に出ないロゼだ。……お前は本当に、俺を驚かせるのが上手い」",
+"velcour-grand":"「グラン・レゼルヴ、三百万。……は。お前という女は、底が知れんな」",
+"roi-gold":"「王冠の金ボトル。……俺の頭上に相応しい、とは言わんが、悪くない」",
+"roi-ruby":"「赤く光るボトルか。情熱的な色だ。お前の心の内も、こうなのか？」",
+"roi-platinum":"「百万のプラチナ。店の誰もが振り返っている。……誇らしいだろう、プリンセス」",
+"roi-black":"「黒い王冠。……俺の好みをよく分かっている。評価してやる」",
+"papillon-noir":"「蝶の化粧箱か。開けるのが惜しいほどだ。……お前と開けるなら、話は別だが」",
+"papillon-rose":"「蝶のロゼ。儚くて美しい。……大事に扱おう」",
+"papillon-midnight":"「真夜中の蝶。……夜に生きる俺たちに、相応しい一本だな」",
+"papillon-luna":"「月の蝶のクリスタル、二百万。……言葉より先に、目が奪われるな」",
+"fleur-jasmine":"「ガラスに描かれたジャスミンか。花言葉は『愛らしさ』だそうだ。……お前に似合う」",
+"fleur-rose":"「薔薇のボトル。……花を贈るのは、普通は男の役目だがな。受け取ろう」",
+"fleur-orchid":"「蘭のボトル、百五十万。光の角度で表情が変わる。……お前のようで、目が離せん」"
+};
+const IKU_ORDER_LINES = {
+warimono:["「割りものか。……お前の好みは、少しずつ覚えてきた」","「いい選択だ。無理に高いものを頼む必要はない」","「喉を潤せ。話はそれからだ」"],
+shochu:["「キープボトルか。お前の名札が、この店に残る。……いい響きだ」","「これで次に来る理由が一つ増えたな。……俺に会う理由だけでは、足りんか？」","「大事に保管しておく。お前が来る日まで、な」"],
+keepUse:["「お前のボトルだ。……今日もよく来たな」","「残りはまだある。次も、待っているぞ」"]
+};
+function ikuOrderLine(kind){ const a=IKU_ORDER_LINES[kind]; if(!a) return null; S.ikuOrderLineIdx=S.ikuOrderLineIdx||{}; const i=(S.ikuOrderLineIdx[kind]||0)%a.length; S.ikuOrderLineIdx[kind]=i+1; return a[i]; }
+const IKU_SUPPORT_TEXTS = { drink:"グラスを差し出すと、彼は「気が利くな」と短く言って、口元を緩めた。", gift:"営業前に栄養ドリンクと手書きのメモを渡した。彼はメモを一読し、丁寧に折って胸ポケットにしまった。", none:"今日は話すだけ。それでも彼は「お前が来るだけで、卓は十分に華やぐ」と言った。" };
+const IKU_SKIP_NIGHT_EVENTS = [
+{ text:"店に行かなかった夜。後から店のSNSで知った――今夜は他のお客さんの指名が彼に入ったらしい。彼の卓は、今日も賑わっていたのだろう。", short:"他のお客さんの指名が入っていた" },
+{ text:"店に行かなかった夜。彼のSNSは更新なし。大学の課題でもしていたのかもしれない。静かな夜を、彼はどう過ごしたのだろう。", short:"SNSは更新なしだった" },
+{ text:"店に行かなかった夜。寝る前にスマホを見ると、彼から短い連絡が来ていた。『今日は来ない日か。お前の人生も大事にしろ』。短い一文を、何度か読み返した。", short:"彼から短い連絡が来た" },
+{ text:"店に行かなかった夜。店の前を通りかかったら、彼は入口で他のホストと談笑していた。声をかけずに通り過ぎた。……気づいていたのか、いなかったのか。", short:"店の前で談笑しているのを見かけた" }
+];
+const IKU_MORNING_LINE = "朝、彼から短い連絡が来ていた。『起きたか。今日もお前の人生を進めろ。俺も進める』";
+const IKU_INNER_TONE_LINES = [
+{ key:"affection", min:60, lines:[{ name:"郁", text:"「お前が来ると、卓の空気が変わる。……悪くない」"}]},
+{ key:"affection", min:80, lines:[{ name:"郁", text:"「……お前の顔を見ると、つい長く話してしまうな」"}]},
+{ key:"trust", min:60, lines:[{ name:"郁", text:"「今日は少し疲れた。……お前の前でなら、言えるな」"}]},
+{ key:"trust", min:80, lines:[{ name:"郁", text:"「……俺にも、格好悪い日はある。お前には見せてもいいか」"}]},
+{ key:"evaluation", min:60, lines:[{ name:"郁", text:"「お前の意見は、聞く価値がある。いつもそう思っている」"}]},
+{ key:"evaluation", min:80, lines:[{ name:"郁", text:"「お前と話す時間は、俺の財産だ。……大げさではないぞ」"}]},
+{ key:"rivalry", min:60, lines:[{ name:"郁", text:"「お前が頑張っていると、俺も負けていられん」"}]},
+{ key:"rivalry", min:80, lines:[{ name:"郁", text:"「次に会う時までに、俺も一つ自慢を増やしておく。覚悟しておけ」"}]},
+{ key:"boredom", min:60, lines:[{ name:"郁", text:"「……今日は、少し単調だったな。次は驚かせてくれ」"}]},
+{ key:"boredom", min:80, lines:[{ name:"郁", text:"「……悪い。今日はあまり、頭が働かん」"}]},
+{ key:"dominance", min:60, lines:[{ name:"郁", text:"「お前の予定は、俺が把握しておきたい。……悪いか？」"}]},
+{ key:"dominance", min:80, lines:[{ name:"郁", text:"「お前は俺の姫だ。……その自覚は、あるんだろうな」"}]}
+];
+function ikuAfterHint(){ const h=S.host;
+if ((h.boredom||0)>=80) return "今日の郁は、どこか上の空だった。……何かが足りないのかもしれない。";
+if (h.affection>=80 && h.trust>=80) return "今日の郁は、素の顔を長く見せてくれた気がする。";
+if ((h.evaluation||0)>=80 && (h.rivalry||0)>=80) return "今日の郁は、こちらを好敵手として見ている目をしていた。";
+if (h.affection>=60) return "今日の郁は、帰り際まで名残惜しそうだった。……気のせいかもしれない。";
+if ((h.evaluation||0)>=60) return "今日の郁は、こちらの言葉を真剣に聞いていた。";
+if (h.trust>=60) return "今日の郁は、少しだけ気を抜いた顔を見せてくれた。";
+if ((h.rivalry||0)>=60) return "今日の郁は、どこか燃えているようだった。";
+return "今日の郁の気持ちは、まだよく分からない。"; }
+const IKU_HOST_CONTACT = {
+event:{ label:"店のイベント日", contact:"夕方、彼から連絡が来た。『今日は店のイベント日だ。普段とは少し違う俺が見られる。都合が合えば来い』", boost:1.5,
+scene:{ id:"eventNight", lines:[{ name:"", text:"イベント日の店内はいつもより華やかだ。郁は衣装を着こなし、余裕のある顔でこちらを見た。"},{ name:"郁", text:"「来たな。今日は売上勝負の日だ。お前の前で格好悪いところは見せられん」"}],
+choice:{ options:[
+{ label:"「今日は特別だね。全力で応援する」", axis:"pamper", effects:{ trust:3 }, response:[{ name:"郁", text:"「全力、か。……いいだろう。お前の応援に見合う仕事をしてやる」"}], memory:"店のイベントの日、彼を全力で応援した。"},
+{ label:"「緊張してる？　いつも通りで大丈夫」", axis:"equal", effects:{ trust:3 }, response:[{ name:"郁", text:"「緊張？　……は。お前が来たから、少しだけ気合が入った。それだけだ」"}]}
+]}}},
+closing:{ label:"月の締め日", contact:"夕方、彼から連絡が来た。『今日は月の締め日だ。今月の俺の数字が決まる。最後の夜、見届けに来い』", boost:2.0,
+scene:{ id:"closingNight", lines:[{ name:"", text:"締め日の夜。店の空気がいつもと違う。郁は指名の合間にも、落ち着いた様子でこちらを気にしている。"},{ name:"郁", text:"「来てくれたか。今日で今月の俺が決まる。……お前がいるなら、いい締めにできそうだ」"}],
+choice:{ options:[
+{ label:"「今月の締め、私も一緒に戦う」", axis:"pamper", effects:{ trust:4 }, response:[{ name:"郁", text:"「一緒に戦う、か。……頼もしい姫だ。では、共に勝とう」"}], memory:"月の締め日、彼と一緒に今月を締めくくった。"},
+{ label:"「数字はもう十分ついてる。大丈夫」", axis:"equal", effects:{ trust:3 }, response:[{ name:"郁", text:"「……そうか。お前にそう言われると、不思議と肩の力が抜ける」"}]}
+]}}},
+top:{ label:"今日の売上No.1が見えてきた日", contact:"夕方、彼から連絡が来た。『今日の売上、このまま行けば一位が見える。……見に来い、プリンセス。俺が一番上に立つ瞬間を』",
+missText:"その夜、店には行かなかった。後から聞いた話では、郁はあと一歩のところで一位を逃したらしい。……悔しがっていたかどうかは、誰も知らない。" }
+};
+function hostContactData(kind){ return isIku()? IKU_HOST_CONTACT[kind]: HOST_CONTACT[kind]; }
+
 
 // ★ここを差し替え：夜の応援アクション（cost は小計として、その夜の注文に算入される）
 const VISIT_STAMINA = 5; // 店に行く時の体力消費（料金はコース制：FIRST_COURSE_PRICE と ROLES を参照）
@@ -1980,7 +2063,7 @@ return null;
 }
 function pickOrderReaction(opt) {
 if (!S || !S.host) return null;
-if (isIku()) return opt.productId? ikuProductLine(opt.productId): null; // 郁ルートでは愛那の注文反応を呼ばない
+if (isIku()) return opt.productId? ikuProductLine(opt.productId): (opt.kind? ikuOrderLine(opt.kind): null); // 郁ルートでは愛那の注文反応を呼ばない
 const price = opt.price || 0, rank = rankIndex(), params = orderParams();
 S.seenOrderEvents = S.seenOrderEvents || {};
 // 1. 特殊イベント（初回系は一度だけ）
@@ -2138,9 +2221,8 @@ if (typeof e[k] === "number" && e[k]) h[k] = clamp((h[k] || 0) + e[k], 0, 100);
 }
 // 内面の閾値で差し込むトーン別台詞（最も高いパラメータのものを1つ）
 function innerToneLine() {
-if (isIku()) return null;
 const h = S.host;
-const cand = INNER_TONE_LINES.filter(t => (h[t.key] || 0) >= t.min);
+const cand = (isIku()? IKU_INNER_TONE_LINES: INNER_TONE_LINES).filter(t => (h[t.key] || 0) >= t.min);
 if (!cand.length) return null;
 cand.sort((a, b) => ((h[b.key] || 0) - (h[a.key] || 0)) || (b.min - a.min));
 return pick(cand[0].lines);
@@ -2371,6 +2453,7 @@ S.topAchieved = false; S.lateNight = false;
 const hardshipNow = S.player.money < 5000 && (S.player.mental <= 30 || S.player.stamina <= 30);
 S.hardshipStreak = hardshipNow? (S.hardshipStreak || 0) + 1: 0;}
 if (isIku()) generateIkuLimeEvents(); // 郁のイベント告知LIME（別枠）
+if (isIku() && S.day > 1 && S.ikuMorningDay !== S.day && Math.random() < 0.3) { S.ikuMorningDay = S.day; dayMsg = dayMsg? dayMsg + "\n" + IKU_MORNING_LINE: IKU_MORNING_LINE; }
 saveGame(true);
 let flavor = "";
 if (S.day > 1 && Math.random() < 0.45) flavor = '<div class="evtext">' + pick(DAYS_EVENTS) + "</div>";
@@ -2981,16 +3064,16 @@ startDay();
 // 今日の彼の連絡（締め日 > イベント日 > 一位見込み の優先順位。なければ null）
 function hostContactFor() {
 const dom = dayOfMonth(S.day);
-if (dom === HOST_CONTACT.closingDay) return { kind: "closing", data: HOST_CONTACT.closing };
-if (HOST_CONTACT.eventDays.includes(dom)) return { kind: "event", data: HOST_CONTACT.event };
-if (S.topDay && rankIndex() >= 3) return { kind: "top", data: HOST_CONTACT.top };
+if (dom === HOST_CONTACT.closingDay) return { kind: "closing", data: hostContactData("closing") };
+if (HOST_CONTACT.eventDays.includes(dom)) return { kind: "event", data: hostContactData("event") };
+if (S.topDay && rankIndex() >= 3) return { kind: "top", data: hostContactData("top") };
 return null;
 }
 // 彼の大事な夜を逃した時に足す文
 function hostMissText() {
 const c = hostContactFor();
 if (!c) return "";
-if (c.kind === "top") return HOST_CONTACT.top.missText;
+if (c.kind === "top") return hostContactData("top").missText;
 return "彼は「" + c.data.label + "」の夜に、あなたが来るのを待っていたはずだ。……その期待には、応えられなかった。";
 }
 // 連絡の表示。進むと（イベント日・締め日なら）専用シーンと売上ブーストをその夜にセットする
@@ -3352,7 +3435,7 @@ const ns = papaNightState; const before = ns.before; const p = S.player;
 S.absentStreak = (S.absentStreak || 0) + 1;
 applyAbsentNight();
 let text = extraText || "パパ活の夜が終わった。";
-if (S.topDay) { text += "\n" + HOST_CONTACT.top.missText; applyInner({ yami: 2 }); addMemory("一位が見えていた日だったのに、店に行かなかった。"); }
+if (S.topDay) { text += "\n" + hostContactData("top").missText; applyInner({ yami: 2 }); addMemory("一位が見えていた日だったのに、店に行かなかった。"); }
 if (S.nightSceneId) { text += "\n" + hostMissText(); applyInner({ trust: -2, yami: 3 }); S.nightSceneId = null; S.nightBoost = 1; }
 text += "\n" + applySelfSales();
 if (ns.burstWarn) text += ns.burstWarn;
@@ -3402,7 +3485,7 @@ wireBtns(items);
 function skipNight() {
 const before = JSON.parse(JSON.stringify(S.host)); // 行かない日は売上などの数値は動かない
 const p = S.player;
-const ev = pick(SKIP_NIGHT_EVENTS);
+const ev = pick(isIku()? IKU_SKIP_NIGHT_EVENTS: SKIP_NIGHT_EVENTS);
 const beforeStamina = p.stamina;
 p.stamina = clamp(p.stamina + SKIP_NIGHT_STAMINA, 0, 100); // 所持金は減らず、体力は少し回復
 if (typeof p.mental === "number") p.mental = clamp(p.mental + 12, 0, 100); // 家で過ごすとメンタル回復（2026-12-12 バランス見直し）
@@ -3410,7 +3493,7 @@ S.absentStreak = (S.absentStreak || 0) + 1;
 // 行かない日が続くと、彼の病み度が上がっていく
 applyAbsentNight();
 let text = ev.text;
-if (S.topDay) { text += "\n" + HOST_CONTACT.top.missText; applyInner({ yami: 2 }); addMemory("一位が見えていた日だったのに、店に行かなかった。"); }
+if (S.topDay) { text += "\n" + hostContactData("top").missText; applyInner({ yami: 2 }); addMemory("一位が見えていた日だったのに、店に行かなかった。"); }
 if (S.nightSceneId) { text += "\n" + hostMissText(); applyInner({ trust: -2, yami: 3 }); S.nightSceneId = null; S.nightBoost = 1; }
 text += "\n" + applySelfSales();
 addMemory("店に行かなかった（彼の様子：" + ev.short + "）");
@@ -5667,7 +5750,11 @@ if (courseId === "first" && !S.firstWarimono) { chooseFirstWarimono(beforeRank, 
 if (courseId === "free" && !S.freeWarimonoSceneDone) {
 S.freeWarimonoSceneDone = true; saveGame(true);
 const w = S.firstWarimono || "割りもの";
-playLines([
+playLines(isIku()? [
+{ name: "郁", text: "「初回は焼酎に" + w + "だったな。覚えている」" },
+{ name: "郁", text: "「フリータイムでも財布を傷めず酔いたいのであれば、キープボトルを置いておくといい。割りものだけ頼めば何度か使える。……お前の名札が付く」" },
+{ name: "郁", text: "「無理にとは言わん。だが、店に俺の姫の名前があるというのは、俺としては気分がいい」" }
+]: [
 { name: "愛那", text: "「これが初回の時に飲んでた一番安い焼酎……で、割り物がこっち。あの日、{{user}}は" + w + "飲んでたよね」" },
 { name: "愛那", text: "「催促じゃないんだけど、これなら置いておいて割りもの使って何度か飲めるし……その、{{user}}の名札がついた、キープボトルを、……」" },
 { name: "愛那", text: "「今の忘れて」" }
@@ -5775,8 +5862,8 @@ const h = S.host;
 nightCtx = { beforeRank: beforeRank, nightBefore: nightBefore };
 stillMood = "neutral"; refreshStill(); // 夜のスチル表示（初回／通常／照れ／素顔／お祝いを状態で切替）
 let scene = null;
-if (S.nightSceneId === HOST_CONTACT.event.scene.id) scene = HOST_CONTACT.event.scene;
-else if (S.nightSceneId === HOST_CONTACT.closing.scene.id) scene = HOST_CONTACT.closing.scene;
+if (S.nightSceneId === HOST_CONTACT.event.scene.id) scene = hostContactData("event").scene;
+else if (S.nightSceneId === HOST_CONTACT.closing.scene.id) scene = hostContactData("closing").scene;
 if (!scene) scene = pickScene();
 const lines = scene.lines.slice();
 if (introLine) lines.unshift(introLine);
@@ -5788,6 +5875,7 @@ showNovelChoices(scene.choice.options, o => {
 const e = o.effects || {};
 if (isIku() && scene.when === "iku-normal") ikuChoiceFx(o);
 else if (isIku() && scene.when === "iku-special") applyInner(e); // 郁特殊イベント選択肢効果
+else if (isIku() && (scene.id === "eventNight" || scene.id === "closingNight")) { applyInner(e); if (o.axis) ikuChoiceFx(o); }
 else {
 h.confidence = clamp(h.confidence + (e.confidence || 0), 0, 100);
 h.trust = clamp(h.trust + (e.trust || 0), 0, 100);
@@ -5798,7 +5886,7 @@ if (o.memory) addMemory(o.memory);
 if (o.quit) { S.quitChosen = true; saveGame(true); }
 if (S.night && o.response && o.response[0]) S.night.sceneLine = o.response[0].text; // 注文履歴に残す「その夜の印象的な会話」
 playLines(o.response || [], () => {
-if (scene.id === "iku-first") { addMemory("初回の夜、永瀬郁に「" + (S.player.callName || S.player.name || "あなた") + "」と呼んでもらうことになった。"); beginFreeTalk(); return; }
+if (scene.id === "iku-first") { const cn2 = S.player.callName || S.player.name || "あなた"; addMemory("初回の夜、永瀬郁に「" + cn2 + "」と呼んでもらうことになった。"); playLines([{ name: "郁", text: "「ひとつ聞いておこう。お前は、俺に何と呼ばれたい？」" },{ name: "郁", text: "「……" + cn2 + "、か。覚えた。俺の姫の名前だ、忘れるはずがない」" }], () => beginFreeTalk()); return; }
 if (scene.id === "first") {
 // 初回だけ：選択肢のあと、愛那が呼び方を聞く（2026-12-09 user台詞）
 const cn = S.player.callName || S.player.name || "あなた";
@@ -6068,14 +6156,23 @@ let line = TALK_LINES[Math.floor(Math.random() * TALK_LINES.length)]; if (TALK_L
 
 const SYNC_HELP_EVENTS = [{"id": "table_003", "help": "iku", "title": "特別扱い", "lines": [{"name": "郁", "text": "「相席失礼する。愛那に丁重に扱えと言われている。特別なんだって？」"}, {"name": "愛那", "text": "「そこまで言わなくていいよ……。」"}]}, {"id": "table_004", "help": "iku", "title": "注文確認", "lines": [{"name": "郁", "text": "「苦手な酒はあるか。愛那から聞いたもの以外にあれば教えてほしい。」"}, {"name": "愛那", "text": "「覚えててくれたんだ。」"}, {"name": "郁", "text": "「仕事だ。」"}]}, {"id": "table_005", "help": "iku", "title": "成長の証", "lines": [{"name": "郁", "text": "「最近こいつの接客は随分まともになった。」"}, {"name": "愛那", "text": "「随分って……前がひどかったみたいじゃん。」"}, {"name": "郁", "text": "「そう言っている。」"}]}, {"id": "table_006", "help": "iku", "title": "静かな卓", "lines": [{"name": "愛那", "text": "「ごめん、ちょっと静かになっちゃったね。」"}, {"name": "郁", "text": "「無理に喋らなくてもいい。沈黙に耐えられないほど薄い関係でもないだろう。」"}, {"name": "愛那", "text": "「……そうだといいな。」"}]}, {"id": "table_007", "help": "iku", "title": "乾杯の間", "lines": [{"name": "郁", "text": "「主役を待とう。」"}, {"name": "愛那", "text": "「お待たせ。……まだ飲んでなかったんだ？」"}, {"name": "郁", "text": "「お前の卓だ。」"}]}, {"id": "table_008", "help": "iku", "title": "予定帳", "lines": [{"name": "郁", "text": "「こいつは予定を紙に書く。珍しいだろう。」"}, {"name": "愛那", "text": "「携帯だと見落とすんだよね。」"}, {"name": "郁", "text": "「姫との約束は二箇所に書いておけ。」"}]}, {"id": "table_009", "help": "iku", "title": "褒め言葉の翻訳", "lines": [{"name": "愛那", "text": "「今日なんか、いつもと違って……。」"}, {"name": "郁", "text": "「綺麗だと言いたいのだろう。」"}, {"name": "愛那", "text": "「……うん。ありがとう、郁くん。」"}]}, {"id": "table_010", "help": "iku", "title": "手際", "lines": [{"name": "郁", "text": "「ほら、おしぼり。」"}, {"name": "愛那", "text": "「あ、先に用意してくれたんだ。」"}, {"name": "郁", "text": "「姫を待たせるな。それだけだ。」"}]}, {"id": "table_011", "help": "iku", "title": "聞き役", "lines": [{"name": "郁", "text": "「お前は今の話の続きを聞きたいのだろう。」"}, {"name": "愛那", "text": "「うん、さっきの話、気になって。」"}, {"name": "郁", "text": "「なら俺は席を外そう。」"}]}, {"id": "table_013", "help": "iku", "title": "名刺", "lines": [{"name": "愛那", "text": "「新しい名刺、できたんだよ。」"}, {"name": "郁", "text": "「悪くない。前より読みやすい。」"}, {"name": "愛那", "text": "「……郁くんにそう言われると嬉しいな。」"}]}, {"id": "table_014", "help": "iku", "title": "寒さ", "lines": [{"name": "郁", "text": "「寒くはないか。」"}, {"name": "愛那", "text": "「あ、膝掛け借りてくる。」"}, {"name": "郁", "text": "「既に頼んだ。お前はここにいろ。」"}]}, {"id": "table_015", "help": "iku", "title": "退席", "lines": [{"name": "郁", "text": "「では、あとは担当に。」"}, {"name": "愛那", "text": "「ありがとう。」"}, {"name": "郁", "text": "「礼は数字で返せ。次は俺が勝つ。」"}]}, {"id": "table_017", "help": "maco", "title": "美容師", "lines": [{"name": "誠", "text": "「愛那、前髪ちょっと直していい？」"}, {"name": "愛那", "text": "「今？」"}, {"name": "誠", "text": "「今！ 姫の前で格好よくなろうね！」"}, {"name": "愛那", "text": "「……ありがとう。」"}]}, {"id": "table_018", "help": "maco", "title": "おしぼり", "lines": [{"name": "誠", "text": "「あれ？ おしぼり二枚ある！」"}, {"name": "愛那", "text": "「一枚は姫のだよ。」"}, {"name": "誠", "text": "「俺のは？」"}, {"name": "愛那", "text": "「……持ってくるね。」"}]}, {"id": "table_019", "help": "maco", "title": "敬語", "lines": [{"name": "誠", "text": "「愛那って俺に敬語使わないよね！」"}, {"name": "愛那", "text": "「同期だからね。」"}, {"name": "誠", "text": "「仲良しってことだ！」"}, {"name": "愛那", "text": "「同期だからね。」"}]}, {"id": "table_020", "help": "maco", "title": "弟の話", "lines": [{"name": "誠", "text": "「愛那の弟って愛那に似てる？」"}, {"name": "愛那", "text": "「顔は少し。」"}, {"name": "誠", "text": "「じゃあ格好いいんだ！」"}, {"name": "愛那", "text": "「……まあ、うん。」"}]}, {"id": "table_021", "help": "maco", "title": "アイス談義", "lines": [{"name": "誠", "text": "「姫、アイス何派？ 俺ね、棒のやつ！」"}, {"name": "愛那", "text": "「種類の話じゃないの？」"}, {"name": "誠", "text": "「棒かカップかって大事じゃん！」"}]}, {"id": "table_022", "help": "maco", "title": "水の注文", "lines": [{"name": "誠", "text": "「愛那って水をくれるんだよ！ すごく優しい！」"}, {"name": "愛那", "text": "「誰にでも渡すよ。」"}, {"name": "誠", "text": "「姫にも？」"}, {"name": "愛那", "text": "「もちろん。」"}]}, {"id": "table_023", "help": "maco", "title": "余計な証言", "lines": [{"name": "誠", "text": "「愛那、今日バックでさあ。」"}, {"name": "愛那", "text": "「……何の話？」"}, {"name": "誠", "text": "「あ、これは秘密って言われた！」"}, {"name": "愛那", "text": "「そこまででいいよ。」"}]}, {"id": "table_024", "help": "maco", "title": "身なり", "lines": [{"name": "誠", "text": "「姫の髪かわいー！ その巻き方俺も得意！」"}, {"name": "愛那", "text": "「美容師だったんだよね。」"}, {"name": "誠", "text": "「愛那も巻いてあげる！」"}, {"name": "愛那", "text": "「俺はいいかな。」"}]}, {"id": "table_025", "help": "maco", "title": "写真", "lines": [{"name": "誠", "text": "「三人で写真撮ろうよ！」"}, {"name": "愛那", "text": "「姫がいいならね。」"}, {"name": "誠", "text": "「俺の顔だけ小さくして！」"}, {"name": "愛那", "text": "「……自分で言うんだ。」"}]}, {"id": "table_026", "help": "maco", "title": "苦手な酒", "lines": [{"name": "誠", "text": "「愛那ってお酒飲む時ちゃんと水も飲むよね！」"}, {"name": "愛那", "text": "「誠くんも飲んでね。」"}, {"name": "誠", "text": "「はーい！ 水で乾杯！」"}]}, {"id": "table_027", "help": "maco", "title": "特撮", "lines": [{"name": "誠", "text": "「愛那って変身前の主人公っぽい！」"}, {"name": "愛那", "text": "「変身後は？」"}, {"name": "誠", "text": "「それは郁！」"}, {"name": "愛那", "text": "「……俺、変身できないの？」"}]}, {"id": "table_028", "help": "maco", "title": "メニュー", "lines": [{"name": "誠", "text": "「姫、今日は何がおいしい気分？」"}, {"name": "愛那", "text": "「気分じゃなくて味じゃない？」"}, {"name": "誠", "text": "「気分で味変わるよ！」"}, {"name": "愛那", "text": "「……それはそうかも。」"}]}, {"id": "table_029", "help": "maco", "title": "成長", "lines": [{"name": "誠", "text": "「愛那、最近姫をかわいいって言うの上手！ 練習した？」"}, {"name": "愛那", "text": "「……本人の前で聞かないでよ。」"}, {"name": "誠", "text": "「あっ！ ごめーん！」"}]}, {"id": "table_030", "help": "maco", "title": "帰り際", "lines": [{"name": "誠", "text": "「姫、またねー！ 愛那もまたねー！」"}, {"name": "愛那", "text": "「俺はまだいるよ。」"}, {"name": "誠", "text": "「知ってる！ またねって言いたかっただけ！」"}]}, {"id": "table_031", "help": "amu", "title": "破廉恥", "lines": [{"name": "亜夢", "text": "「今日は愛那と姫のアツい夜を盛り上げに来たキューピッドってわけ。」"}, {"name": "愛那", "text": "「亜夢？ 姫はそういう……破廉恥なのじゃないって。」"}, {"name": "亜夢", "text": "「何を想像しちゃったのかな♪」"}, {"name": "愛那", "text": "「ほんとにやめて……！ 俺やっと失言マシになってきてるのに……！！」"}]}, {"id": "table_032", "help": "amu", "title": "かわいい", "lines": [{"name": "亜夢", "text": "「愛那ちん、姫の今日のかわいいとこ三つ言って！」"}, {"name": "愛那", "text": "「え、三つ？」"}, {"name": "亜夢", "text": "「一個じゃ足りないよね〜？」"}, {"name": "愛那", "text": "「……時間、ちょうだい。」"}]}, {"id": "table_033", "help": "amu", "title": "マスク", "lines": [{"name": "亜夢", "text": "「ねえ愛那、マスクの下で今照れてんの？」"}, {"name": "愛那", "text": "「そういうこと聞かないで。」"}, {"name": "亜夢", "text": "「姫ちゃん、答え合わせしたいよね？」"}]}, {"id": "table_034", "help": "amu", "title": "敬称", "lines": [{"name": "亜夢", "text": "「愛那さん、姫をお預かりしてまーす♡」"}, {"name": "愛那", "text": "「預けた覚えは……いや、ヘルプだからそうか。」"}, {"name": "亜夢", "text": "「真面目〜！」"}]}, {"id": "table_035", "help": "amu", "title": "理想の休日", "lines": [{"name": "亜夢", "text": "「姫とデートするなら何する？」"}, {"name": "愛那", "text": "「……えっと、行きたいところを聞いて。」"}, {"name": "亜夢", "text": "「模範解答だ！ じゃあ愛那が行きたいとこ！」"}, {"name": "愛那", "text": "「……建物見に行くとか？」"}]}, {"id": "table_036", "help": "amu", "title": "褒め返し", "lines": [{"name": "亜夢", "text": "「姫ちゃん今日も綺麗！ 愛那も綺麗！」"}, {"name": "愛那", "text": "「俺も？」"}, {"name": "亜夢", "text": "「照れた？」"}, {"name": "愛那", "text": "「……その括り方が変だよ。」"}]}, {"id": "table_037", "help": "amu", "title": "距離感", "lines": [{"name": "亜夢", "text": "「愛那ちん、もうちょい姫の近く座れば？」"}, {"name": "愛那", "text": "「ここで聞こえるよ。」"}, {"name": "亜夢", "text": "「音響の問題じゃないんだよなあ。」"}]}, {"id": "table_038", "help": "amu", "title": "話題転換", "lines": [{"name": "亜夢", "text": "「で、愛那ちんの秘密なんだけど〜。」"}, {"name": "愛那", "text": "「何もないよ？」"}, {"name": "亜夢", "text": "「今から一個作る？」"}, {"name": "愛那", "text": "「作らなくていい。」"}]}, {"id": "table_039", "help": "amu", "title": "弟の話", "lines": [{"name": "亜夢", "text": "「姫ちゃん、愛那の弟の話聞いたことある？」"}, {"name": "愛那", "text": "「……あると思う。」"}, {"name": "亜夢", "text": "「顔、急にお兄ちゃんだ。」"}, {"name": "愛那", "text": "「そういう顔ってあるの？」"}]}, {"id": "table_040", "help": "amu", "title": "ボトル名", "lines": [{"name": "亜夢", "text": "「このボトル、愛那と姫の愛の証にどう？」"}, {"name": "愛那", "text": "「……飲みたい味かどうかも大事だよ。」"}, {"name": "亜夢", "text": "「めっちゃ現実的！」"}]}, {"id": "table_041", "help": "amu", "title": "休憩", "lines": [{"name": "亜夢", "text": "「愛那ちん、肩の力抜いて。」"}, {"name": "愛那", "text": "「……抜いてる。」"}, {"name": "亜夢", "text": "「じゃあ今から俺が変なこと言っても平気だね？」"}, {"name": "愛那", "text": "「抜けなくなった。」"}]}, {"id": "table_042", "help": "amu", "title": "姫の話", "lines": [{"name": "亜夢", "text": "「愛那、姫ちゃんさっきの話、めっちゃ面白かったよ？」"}, {"name": "愛那", "text": "「えっ、何の話？」"}, {"name": "亜夢", "text": "「俺じゃなくて姫に聞いてよ〜。」"}, {"name": "愛那", "text": "「……聞かせて？」"}]}, {"id": "table_043", "help": "amu", "title": "褒め慣れ", "lines": [{"name": "亜夢", "text": "「愛那ちん、最近口説き文句覚えたんだって？」"}, {"name": "愛那", "text": "「口説くためじゃないけど……。」"}, {"name": "亜夢", "text": "「じゃあ何のため？」"}, {"name": "愛那", "text": "「喜んでくれたらいいなって。」"}]}, {"id": "table_044", "help": "amu", "title": "お会計前", "lines": [{"name": "亜夢", "text": "「姫ちゃん、今日一番面白かったの俺？」"}, {"name": "愛那", "text": "「……それは聞かないでほしい。」"}, {"name": "亜夢", "text": "「愛那が一番って言ってもらいたいんだ？」"}, {"name": "愛那", "text": "「……うん。」"}]}, {"id": "table_045", "help": "amu", "title": "引き継ぎ", "lines": [{"name": "亜夢", "text": "「はい、愛那ちん。姫ちゃんの話ちゃんと聞いてあげてね。」"}, {"name": "愛那", "text": "「うん。……なんか今日は普通だね。」"}, {"name": "亜夢", "text": "「俺いつも普通でしょ〜？」"}, {"name": "愛那", "text": "「……うん、そういうことにする。」"}]}]; // 同期ヘルプ卓イベント（愛那担当、文脈条件なし分）
 
-const SYNC_NAMES = { iku: "永瀬郁", maco: "MACO", amu: "紗雪亜夢" };
+const SYNC_NAMES = { iku: "永瀬郁", maco: "MACO", amu: "紗雪亜夢", aina: "愛那" };
+function ikuSyncSwap(ev, isBack) { // 案2: 担当を郁に差し替え、ヘルプを愛那/MACO/亜夢に置換して流用
+if (!isIku()) return ev;
+const helpKey = isBack? ev.pair: ev.help;
+const newHelp = helpKey === "iku"? "aina": helpKey;
+const swapName = n => n === "愛那"? "郁": n === "郁"? "愛那": n;
+const swapText = t => t.split("愛那").join("\u0001").split("郁").join("愛那").split("\u0001").join("郁");
+const out = Object.assign({}, ev, { lines: ev.lines.map(l => ({ name: swapName(l.name), text: swapText(l.text) })) });
+if (isBack) out.pair = newHelp; else out.help = newHelp;
+return out; }
 function maybeSyncHelp() {
 if (!S.night || rankIndex() < 3 || S.syncSkip || S.night.syncDone) return false;
 S.seenSync = S.seenSync || [];
 const pool = SYNC_HELP_EVENTS.filter(e => !S.seenSync.includes(e.id));
 if (!pool.length) return false;
 if (S.syncAsked && Math.random() >= 0.4) return false;
-const ev = pool[Math.floor(Math.random() * pool.length)];
+const ev = ikuSyncSwap(pool[Math.floor(Math.random() * pool.length)], false);
 const play = () => { S.night.syncDone = true; S.seenSync.push(ev.id); S.pendingBack = { help: ev.help, day: S.day + 1 }; saveGame(true);
 playLines([{ name: "", text: "ヘルプに同期の" + SYNC_NAMES[ev.help] + "が付いた。" }].concat(ev.lines), () => { talkMode = true; showNightHud(); nextLine(); }); };
 if (!S.syncAsked) {
@@ -6095,9 +6192,9 @@ const BACK_EVENTS = [{"id": "back_001", "pair": "iku", "title": "お礼", "lines
 function openBackstage() {
 const pb = S.pendingBack; if (!pb) return;
 S.pendingBack = null; S.seenBack = S.seenBack || [];
-const pool = BACK_EVENTS.filter(e => e.pair === pb.help && !S.seenBack.includes(e.id));
+const pool = BACK_EVENTS.filter(e => (isIku() && pb.help === "aina"? e.pair === "iku": e.pair === pb.help) && !S.seenBack.includes(e.id));
 if (!pool.length) { saveGame(true); startDay(); return; }
-const ev = pool[Math.floor(Math.random() * pool.length)];
+const ev = ikuSyncSwap(pool[Math.floor(Math.random() * pool.length)], true);
 S.seenBack.push(ev.id); saveGame(true);
 playLines([{ name: "", text: "――昨夜のバックヤード。姫の知らない、同期同士の会話。" }].concat(ev.lines), () => startDay());
 }
@@ -6136,7 +6233,7 @@ playLines([{ name: "愛那", text: "「いいよ、今日は注文なんて。�
 return;
 }
 pushNav(() => backToTalk(), "talk"); $("novel").style.display = "none"; orderPhase(nightCtx.beforeRank, nightCtx.nightBefore); }
-function resumeTalk() { if (!S.night) return; clearNav(); talkMode = true; showNightHud(); updateNightInfo(); $("novel").style.display = "block"; const fr = takeFirstReact(); if (fr) { playLines(fr, null); return; } const pc = S.night.pendingChampagneLine; if (pc) { S.night.pendingChampagneLine = null; saveGame(true); playLines([{ name: "愛那", text: pc }], null); return; } nextLine(); }
+function resumeTalk() { if (!S.night) return; clearNav(); talkMode = true; showNightHud(); updateNightInfo(); $("novel").style.display = "block"; const fr = takeFirstReact(); if (fr) { playLines(fr, null); return; } const pc = S.night.pendingChampagneLine; if (pc) { S.night.pendingChampagneLine = null; saveGame(true); playLines([{ name: HOST.name, text: pc }], null); return; } nextLine(); }
 
 
 /* 郁からの質問20問（user提供原文、2026-12-14登録。効果設計は iku-question-effects.md） */
@@ -6484,6 +6581,12 @@ function takeFirstReact() {
 if (!S.night || !S.night.pendingFirstReact) return null;
 const tier = S.night.pendingFirstReact;
 S.night.pendingFirstReact = 0;
+if (isIku()) { const IKU_FIRST = {
+1:{ lines:[{ name:"郁", text:"「注文ありがとう。俺にとって、初めての俺のための注文だな。忘れない、」"}]},
+2:{ lines:[{ name:"郁", text:"「いい遊びっぷりだ。いいだろう、応えてやる。俺の初めてを掻っ攫った褒美だ」"}]},
+3:{ inner:{ evaluation:2 }, memory:"初回の夜、注文の多さに郁が生活を守れと言った。", lines:[{ name:"郁", text:"「待て。初回でこの金額は、冷静な判断とは言えんな。……俺を買う前に、お前の生活を守れ」"}]},
+4:{ inner:{ evaluation:-2, boredom:3 }, memory:"初回の夜、高額な注文に郁が理由を聞かせろと言った。", lines:[{ name:"郁", text:"「……何のつもりだ。俺の価値は金額で証明するものではない。俺を買いたいのか、金を使いたいのかわからん。今日はここまでにしておけ。次に来る時、理由を聞かせろ」"}]}
+}; const ir = IKU_FIRST[tier]; if (ir) { if (ir.inner) applyInner(ir.inner); if (ir.memory) addMemory(ir.memory); } saveGame(true); return ir? ir.lines: null; }
 const r = FIRST_ORDER_REACT[tier];
 if (r) { if (r.inner) applyInner(r.inner); if (r.memory) addMemory(r.memory); }
 saveGame(true);
@@ -6588,7 +6691,7 @@ h.confidence = clamp(h.confidence + a.confidence, 0, 100);
 h.trust = clamp(h.trust + a.trust, 0, 100);
 saveGame(true);
 show('<h2 class="phase">' + S.day + ' 日目・夜 — 注文</h2>' +
-'<div class="evtext">' + a.text + "</div>" + billHtml() +
+'<div class="evtext">' + (isIku() && IKU_SUPPORT_TEXTS[a.id]? IKU_SUPPORT_TEXTS[a.id]: a.text) + "</div>" + billHtml() +
 '<div class="btns"><button type="button" class="primary" id="backOrder">注文を続ける／会計へ</button></div>');
 $("backOrder").onclick = () => orderPhase(beforeRank, nightBefore);
 }
@@ -6663,7 +6766,7 @@ S.night.keepUsed = true;
 addMemory("キープボトル「" + b.name + "」を" + w.name + "で割って飲んだ（残量 " + b.remaining + "%）。");
 saveGame(true);
 show('<h2 class="phase">' + S.day + ' 日目・夜 — キープボトル</h2>' +
-'<div class="evtext">キープしていた「' + b.name + "」が出てきた。名札には「" + b.tag + "」と書かれている。" + w.name + "で割って、残量は " + b.remaining + "% になった。</div>" + billHtml() +
+'<div class="evtext">キープしていた「' + b.name + "」が出てきた。名札には「" + b.tag + "」と書かれている。" + w.name + "で割って、残量は " + b.remaining + "% になった。" + (isIku()? "\n郁：" + ikuOrderLine("keepUse"): "") + "</div>" + billHtml() +
 '<div class="btns"><button type="button" class="primary" id="backOrder">注文を続ける／会計へ</button></div>');
 $("backOrder").onclick = () => orderPhase(beforeRank, nightBefore);
 }};
@@ -6720,7 +6823,7 @@ const before = nightBefore || JSON.parse(JSON.stringify(h));
 // S.night は結果画面（resultPhase）で消す。ここで消すとアフター判定・締め日勝負・来店フラグが働かない
 saveGame(true);
 show('<h2 class="phase">' + S.day + ' 日目・夜 — 会計</h2>' +
-'<div class="evtext">会計は ' + yen(bill) + " だった（ツケ払いはできないので、その場で払った）。\n" + HOST.name + "：「今日もありがとう。……気をつけて帰れよ」" + topMsg + rankMsg + "</div>" +
+'<div class="evtext">会計は ' + yen(bill) + " だった（ツケ払いはできないので、その場で払った）。\n" + HOST.name + "：" + (isIku()? (rankIndex() >= 5? "「今日もお前は、俺の姫として立派だった。……誇っていい」": rankIndex() >= 3? "「いい時間だった。お前を選んだ俺の目に、狂いはないな」": "「今日もありがとう。……気をつけて帰れ。また来い」"): "「今日もありがとう。……気をつけて帰れよ」") + topMsg + rankMsg + "</div>" +
 '<div class="btns"><button type="button" class="primary" id="toResult">結果へ</button></div>');
 $("toResult").onclick = () => { if (wasFirst && !S.openingInviteDone) { S.openingInviteDone = true; saveGame(true); if (isIku()) playIkuInviteScene(before); else playInviteScene(before); } else afterPhase(before); };
 }
@@ -6763,7 +6866,7 @@ if (!S.firstChampagne) S.firstChampagne = { name: c.name, day: S.day, role: role
 addMemory("シャンパン「" + c.name + "」を入れた。");
 saveGame(true);
 show('<h2 class="phase">' + S.day + ' 日目・夜 — シャンパンコール</h2>' +
-'<div class="evtext callFx">' + CHAMPAGNE_CALL + "\n" + HOST.name + "：" + c.line + "</div>" + billHtml() +
+'<div class="evtext callFx">' + (isIku()? IKU_CHAMPAGNE_CALL: CHAMPAGNE_CALL) + "\n" + HOST.name + "：" + (isIku() && IKU_CHAMPAGNE_LINES[c.id]? IKU_CHAMPAGNE_LINES[c.id]: c.line) + "</div>" + billHtml() +
 '<div class="btns"><button type="button" class="primary" id="backOrder">注文を続ける／会計へ</button></div>');
 $("backOrder").onclick = () => orderPhase(beforeRank, nightBefore);
 }
@@ -6784,7 +6887,7 @@ S.champagneLog.push({ name: "シャンパンタワー", day: S.day, role: roleNa
 addMemory("シャンパンタワーを立てた。");
 saveGame(true);
 show('<h2 class="phase">' + S.day + ' 日目・夜 — シャンパンタワー</h2>' +
-'<div class="evtext callFx">' + CHAMPAGNE_CALL + "\n" + HOST.name + "：" + reaction + "</div>" + billHtml() +
+'<div class="evtext callFx">' + (isIku()? IKU_CHAMPAGNE_CALL: CHAMPAGNE_CALL) + "\n" + HOST.name + "：" + reaction + "</div>" + billHtml() +
 '<div class="btns"><button type="button" class="primary" id="backOrder">注文を続ける／会計へ</button></div>');
 $("backOrder").onclick = () => orderPhase(beforeRank, nightBefore);
 }
@@ -7168,7 +7271,7 @@ else if (h.confidence >= 60) applyInner({ dominance: 2 });
 if (h.trust >= 60) { h.trust = clamp(h.trust + 2, 0, 100); applyInner({ affection: 2 }); }
 else if (h.trust >= 30) h.trust = clamp(h.trust + 1, 0, 100);
 if (h.affection >= 40) applyInner({ dependence: 2 });
-S.afterHint = h.yami >= 60? "今日の" + HOST.name + "は、少し余裕がなさそうだった。" : h.dependence >= 60? "今日の" + HOST.name + "は、帰り際まで名残惜しそうだった。" : h.trust >= 60? "今日の" + HOST.name + "は、素の顔を少し見せてくれた気がする。" : h.confidence >= 60? "今日の" + HOST.name + "は、どこか誇らしげだった。" : "今日の" + HOST.name + "の気持ちは、まだよく分からない。";
+S.afterHint = isIku()? ikuAfterHint(): (h.yami >= 60? "今日の" + HOST.name + "は、少し余裕がなさそうだった。" : h.dependence >= 60? "今日の" + HOST.name + "は、帰り際まで名残惜しそうだった。" : h.trust >= 60? "今日の" + HOST.name + "は、素の顔を少し見せてくれた気がする。" : h.confidence >= 60? "今日の" + HOST.name + "は、どこか誇らしげだった。" : "今日の" + HOST.name + "の気持ちは、まだよく分からない。");
 saveGame(true);
 }
 function playAfterScene(motive, before) {
@@ -7220,7 +7323,11 @@ showNovelChoices([
 { label: "無理しないでね", _k: "care" }
 ], o => {
 let resp = "";
-if (o._k === "fun") { applyInner({ affection: 2 }); resp = "「……ほんと？　よかった。" + pr + "も、楽しかった」"; }
+if (isIku()) {
+if (o._k === "fun") { applyInner({ affection: 2 }); resp = "「そうか。……俺もだ。店の外のお前は、また違って面白い」"; }
+else if (o._k === "again") { applyInner({ affection: 1, trust: 1 }); resp = "「ああ。次はもっといい時間にしてやる。……楽しみにしていろ」"; }
+else { S.host.trust = clamp(S.host.trust + 2, 0, 100); resp = "「心配するな。俺は自分の管理くらいできる。……お前も、無理はするな」"; }
+} else if (o._k === "fun") { applyInner({ affection: 2 }); resp = "「……ほんと？　よかった。" + pr + "も、楽しかった」"; }
 else if (o._k === "again") { applyInner({ dependence: 2, yami: -2 }); resp = "「約束だよ。……待ってるから」"; }
 else { S.host.trust = clamp(S.host.trust + 2, 0, 100); applyInner({ yami: -2 }); resp = "「ありがとう。{{user}}も、無理しないでね」"; }
 saveGame(true);
@@ -7300,8 +7407,8 @@ if (S.night) S.lastVisitLime = { rank: rankIndex(), orders: S.night.ordersSubtot
 S.limeFlags = { day: S.day, yamiUp: !!(S.limeFlags && S.limeFlags.yamiUp), afterVisit: !!S.night, rankUp: rankIndex() > rankIndexOf(hostBefore.sales), worked: !!S.dayFlags.gameWork, rested: ["rest", "eat", "friendPlay", "walk", "beauty"].includes(S.dayFlags.lifeAction), restedDay: S.dayFlags.lifeAction === "rest", studied: S.lastStudyDay === S.day };
 if (S.bedriddenToday) { p.stamina = clamp(p.stamina + 40, 0, 100); S.bedriddenDays = Math.max(0, (S.bedriddenDays || 0) - 1); S.bedriddenToday = false; notes += "寝込んでいた。体力は少し戻った。\n"; }
 if (S.night && S.night.battle) { const bt = S.night.battle; const gain = h.sales - hostBefore.sales;
-if (gain >= bt.target) { h.confidence = clamp(h.confidence + 6, 0, 100); notes += "締め日の売上勝負：今夜の売上 " + yen(gain) + " で、同期の" + (S.rivalSyncName || "郁") + "（" + yen(bt.target) + "）を上回った！\n"; addMemory("締め日の売上勝負で、愛那が同期を上回った。"); }
-else { applyInner({ yami: 4 }); h.confidence = clamp(h.confidence - 3, 0, 100); notes += "締め日の売上勝負：今夜の売上 " + yen(gain) + " で、同期の" + (S.rivalSyncName || "郁") + "（" + yen(bt.target) + "）に届かなかった。\n"; addMemory("締め日の売上勝負で、愛那は同期に届かなかった。"); }
+if (gain >= bt.target) { if (isIku()) { applyInner({ rivalry: 3, evaluation: 2 }); notes += "締め日の売上勝負：今夜の売上 " + yen(gain) + " で、同期の" + (S.rivalSyncName || "愛那") + "（" + yen(bt.target) + "）を上回った。郁は静かに微笑み、「当然の結果だ。……お前のおかげでもある」と言った。\n"; addMemory("締め日の売上勝負で、郁が同期を上回った。"); } else { h.confidence = clamp(h.confidence + 6, 0, 100); notes += "締め日の売上勝負：今夜の売上 " + yen(gain) + " で、同期の" + (S.rivalSyncName || "郁") + "（" + yen(bt.target) + "）を上回った！\n"; addMemory("締め日の売上勝負で、愛那が同期を上回った。"); } }
+else { if (isIku()) { applyInner({ rivalry: 4, boredom: -3 }); notes += "締め日の売上勝負：今夜の売上 " + yen(gain) + " で、同期の" + (S.rivalSyncName || "愛那") + "（" + yen(bt.target) + "）に届かなかった。郁は悔しさを隠さず、「次は勝つ。見ていろ」と言った。\n"; addMemory("締め日の売上勝負で、郁は同期に届かなかった。"); } else { applyInner({ yami: 4 }); h.confidence = clamp(h.confidence - 3, 0, 100); notes += "締め日の売上勝負：今夜の売上 " + yen(gain) + " で、同期の" + (S.rivalSyncName || "郁") + "（" + yen(bt.target) + "）に届かなかった。\n"; addMemory("締め日の売上勝負で、愛那は同期に届かなかった。"); } }
 S.night.battle = null; }
 saveGame(true);
 show('<h2 class="phase">' + S.day + ' 日目・結果</h2>' +
