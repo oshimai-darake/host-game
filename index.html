@@ -661,8 +661,9 @@ const ranked = rankIndex() > beforeRank;
 if (ranked) {
 applyInner(INNER_RULES.rankUp);
 addMemory(HOST.name + "が、あなたがいない夜に「" + rankName() + "」にランクアップした。");
+if (isIku()) S.ikuRankUpOrderPending = rankIndex() <= 5? rankIndex(): 0; // 昇格後初めての注文（No.1はエンディング優先）
 }
-return { gain: gain, ranked: ranked, rankName: rankName(), otherNom: otherNom, nomGain: nomGain };
+return { gain: gain, ranked: ranked, rankName: rankName(), rankIndex: rankIndex(), otherNom: otherNom, nomGain: nomGain };
 }
 function applySelfSales() {
 const r = coreSelfSales();
@@ -673,7 +674,7 @@ let line = r.otherNom && r.nomGain > 0
 : r.gain > 0
 ? "その夜、" + HOST.name + "はあなた以外のお客さんから " + yen(r.gain) + " の売上を立てた。"
 : "その夜、" + HOST.name + "には他のお客さんは付かなかった。";
-if (r.ranked) line += "\n―― ランクアップ！　" + HOST.name + " は「" + r.rankName + "」になった！";
+if (r.ranked) { line += "\n―― ランクアップ！　" + HOST.name + " は「" + r.rankName + "」になった！"; if (isIku() && r.rankIndex <= 5) { const l = ikuRankUpLine(r.rankIndex); if (l) line += "\n郁：" + l; } }
 return line;
 }
 
@@ -1328,6 +1329,99 @@ shochu:["「キープボトルか。お前の名札が、この店に残る。�
 keepUse:["「お前のボトルだ。……今日もよく来たな」","「残りはまだある。次も、待っているぞ」"]
 };
 function ikuOrderLine(kind){ const a=IKU_ORDER_LINES[kind]; if(!a) return null; S.ikuOrderLineIdx=S.ikuOrderLineIdx||{}; const i=(S.ikuOrderLineIdx[kind]||0)%a.length; S.ikuOrderLineIdx[kind]=i+1; return a[i]; }
+/* 永瀬郁 注文特別イベント（2026-12-15 user原文 iku-order-special-events.md。台詞改変禁止）
+優先順位: 初めての100万C消費 > 初シャンパン > 昇格後初めての注文 > 姫の誕生日の注文 > 郁の誕生日の注文 > 最高金額更新 > 締日の注文 > イベント日の注文 > 通常の商品・注文反応
+成長段階: 新人rank0-1／中堅rank2-3／上位rank4-5（No.1は上位）。締日の注文はR1-R6=rank0-5（No.1はR6に丸める）
+発火条件は愛那注文特殊イベント（orderEventIds）を流用: 初シャンパン=シャンパン注文かつ記録なし、初100万=単品100万C以上かつ過去最高が100万未満、最高額更新=単品5万C以上かつ過去最高を更新、締日=月内30日かつ単品5万C以上。
+イベント日・誕生日・昇格後初注文は金額条件なし（注文反応経路の有料注文）。日付系はその日1回、初回系は一度だけ。 */
+const IKU_ORDER_SPECIAL = {
+firstChampagne: "「お前が永瀬郁に初めてシャンパンを入れた女だ。今後誰が何を入れようと、それは変わらん」\n\n「お前で嬉しい」",
+maxUpdate: [
+"「帳簿を書き直す。……何の帳簿かは、ひみつだ。」",
+"「今日のお前は輝いていた。そばにいられてよかったと思う」",
+"「永瀬郁が、今日また値段を上げたぞ」"],
+firstMillion: [
+"──ははっ。いいな。いい女だ。",
+"お前がこれを選んだ意味を、今日は俺が理解するまで聞かせてくれ。すぐだって？　ほざけ。",
+"嗚呼──受け取った。流石は俺の姫だ。夢は現実にしていこう。"],
+closingOrder: [
+"今月の俺の成績の末尾はお前の名だ。",
+"今日を選んだか。結構。いい結果で今月を終えよう。",
+"ふ。頼もしい姫だな。お前に自慢できる結果を持ってこよう。",
+"プリンセス。随分と俺に格好いいところを見せて欲しいらしいな。期待していろ。",
+"俺の勝つところが見たいか。いい趣味だ。存分に見せてやる。",
+"いい顔だな。俺が勝つことを疑っていない顔だ。……ああ。俺もだ。"],
+closingWin: {
+normal: "勝ったな。当然だ。\n\n……何だ。もう少し喜べ。お前の担当が勝ったんだぞ。",
+affection: "お前。こっちに来い。\n\nいい顔をしているな。\n\n俺が勝つと、そんなに嬉しいか。\n\n……ふ。可愛い女だ。",
+evalRivalry: "勝ったぞ。\n\nさて、お前は次に何を成し遂げる？\n\n俺ばかり自慢するのも面白くないからな。"},
+closingLose: {
+normal: "負けたか。\n改善点を洗い出す。",
+affection: "……そんな顔をするな。\nさせたのは俺、か。\nすぐ塗り替える。心配するな。",
+evalRivalry: "さて。お前の品評を聞こうか。"},
+eventOrder: [
+"注文はいつだって嬉しい。が、今日は格別だ。",
+"折角のイベントだ、普段とは違う楽しみ方をしていけ。",
+"今日だからこそ、か。頼もしい相棒気取りか？　お前は姫だ。注文はありがとう。後は見惚れていろ。"],
+rankUp: {
+1: "まずは一歩だ。見ていたか？",
+2: "指名ホストか。ようやく肩書が俺に相応しくなり始めたな。ありがとう。",
+3: "人気ホストだ。ふ。お前は人気が出る前から俺の魅力を理解していたわけだ。実に見る目がある。",
+4: "役職がついた。誰よりお前に知らしめたい。",
+5: "二位だ。\n\n俺の上にいる人間が、一人になった。\n\n……お前、随分と嬉しそうだな。\n\nいいぞ。もっと喜べ。俺も嬉しい。"},
+rankUpOrder: [
+"新しい肩書で迎える最初の注文か。結構。ここからまた始めよう。",
+"肩書が変わってもお前は俺の姫だ。そこは変わらん。安心しろ。"],
+ikuBirthdayOrder: [
+"俺の生誕を祝うための商品か。ふ。悪くない気分だな。",
+"俺が生まれたことを祝う女が、家族以外にもいるとはな。ありがとう。",
+"俺が生まれて嬉しいか。俺もお前と出会えて嬉しく思う。"],
+princessBirthdayOrder: [
+"お前の誕生日を存分に彩ろう。",
+"いいな。派手に祝いたい。他でもない俺の姫の誕生日だ。",
+"dressには装う、下拵えをするという使い方がある。……いいドレスだな。重ねて、誕生日おめでとう。"]
+};
+function ikuGrowthStage() { const r = rankIndex(); return r <= 1? 0: r <= 3? 1: 2; } // 新人rank0-1／中堅2-3／上位4-5（No.1は上位、商品反応と同定義）
+function ikuPrevMaxOrderPrice(opt) { // 過去の単品最高額。旧セーブ（maxOrderPrice未記録）は注文履歴・シャンパン記録・飾りボトルから復元する
+if (typeof S.maxOrderPrice === "number") return S.maxOrderPrice;
+let m = 0;
+(S.history || []).forEach(hh => (hh.items || []).forEach(it => { if ((it.subtotal || 0) > m) m = it.subtotal; }));
+(S.champagneLog || []).forEach(l => { const c = CHAMPAGNES.find(x => x.name === l.name); const pr = c? c.price: l.name === "シャンパンタワー"? 1000000: 0; if (pr > m) m = pr; });
+const deco = (S.decorative || []).slice();
+if (opt && opt.kind === "decorative") { // 今買った分は判定前に記録済みのため、過去分から除外する
+for (let i = deco.length - 1; i >= 0; i--) { if (deco[i].day === S.day && deco[i].price === opt.price) { deco.splice(i, 1); break; } } }
+deco.forEach(d => { if ((d.price || 0) > m) m = d.price; });
+return m;
+}
+function ikuOrderSpecialLine(opt) { // 郁の注文特別イベント。該当すれば台詞を返し、通常反応より優先する
+if (!isIku() || !opt) return null;
+const price = opt.price || 0;
+if (price <= 0) return null;
+S.ikuOrderSpecialSeen = S.ikuOrderSpecialSeen || {};
+const seen = S.ikuOrderSpecialSeen, stage = ikuGrowthStage(), rank = rankIndex();
+const prevMax = ikuPrevMaxOrderPrice(opt);
+let line = null, key = null;
+if (price >= 1000000 && prevMax < 1000000 && !seen.firstMillion) { line = IKU_ORDER_SPECIAL.firstMillion[stage]; key = "firstMillion"; }
+else if (opt.kind === "champagne" && !seen.firstChampagne && !(S.champagneLog || []).some(x => x.name !== "シャンパンタワー")) { line = IKU_ORDER_SPECIAL.firstChampagne; key = "firstChampagne"; }
+else if (S.ikuRankUpOrderPending) { line = IKU_ORDER_SPECIAL.rankUpOrder[rank >= 4? 1: 0]; key = "rankUpOrder"; }
+else if (isPrincessBirthdayDay() && seen.princessBirthdayOrderDay !== S.day) { line = IKU_ORDER_SPECIAL.princessBirthdayOrder[stage]; key = "princessBirthdayOrderDay"; }
+else if (isBirthdayDay() && seen.ikuBirthdayOrderDay !== S.day) { line = IKU_ORDER_SPECIAL.ikuBirthdayOrder[stage]; key = "ikuBirthdayOrderDay"; }
+else if (price > prevMax && price >= 50000 && prevMax > 0) { line = IKU_ORDER_SPECIAL.maxUpdate[stage]; key = "maxUpdate"; }
+else if (dayOfMonth(S.day) === HOST_CONTACT.closingDay && price >= 50000 && seen.closingOrderDay !== S.day) { line = IKU_ORDER_SPECIAL.closingOrder[Math.min(rank, 5)]; key = "closingOrderDay"; }
+else if (HOST_CONTACT.eventDays.indexOf(dayOfMonth(S.day)) >= 0 && seen.eventOrderDay !== S.day) { line = IKU_ORDER_SPECIAL.eventOrder[stage]; key = "eventOrderDay"; }
+if (price > prevMax) S.maxOrderPrice = price; else if (typeof S.maxOrderPrice !== "number") S.maxOrderPrice = prevMax;
+if (key === "firstMillion" || key === "firstChampagne") seen[key] = S.day;
+else if (key === "rankUpOrder") S.ikuRankUpOrderPending = 0;
+else if (key && key !== "maxUpdate") seen[key] = S.day;
+S._ikuOrderSpecialJustFired = !!line;
+return line;
+}
+function ikuRankUpLine(rank) { return IKU_ORDER_SPECIAL.rankUp[rank] || null; } // No.1（rank6）は専用エンディング優先のため台詞なし
+function ikuClosingBattleLine(win) { // 締日勝利／敗北。評価・対抗心とも80以上を優先、次に好感度80以上（閾値は仮置き）
+const h = S.host;
+const variant = ((h.evaluation || 0) >= 80 && (h.rivalry || 0) >= 80)? "evalRivalry": h.affection >= 80? "affection": "normal";
+return IKU_ORDER_SPECIAL[win? "closingWin": "closingLose"][variant];
+}
 const IKU_SUPPORT_TEXTS = { drink:"グラスを差し出すと、彼は「気が利くな」と短く言って、口元を緩めた。", gift:"営業前に栄養ドリンクと手書きのメモを渡した。彼はメモを一読し、丁寧に折って胸ポケットにしまった。", none:"今日は話すだけ。それでも彼は「お前が来るだけで、卓は十分に華やぐ」と言った。" };
 const IKU_SKIP_NIGHT_EVENTS = [
 { text:"店に行かなかった夜。後から店のSNSで知った――今夜は他のお客さんの指名が彼に入ったらしい。彼の卓は、今日も賑わっていたのだろう。", short:"他のお客さんの指名が入っていた" },
@@ -1920,7 +2014,7 @@ qaHistory: [], // 愛那からの質問への回答履歴（{id, day, rank, q, a
 ikuAnswers: {}, // 郁の質問への回答（質問ID→選択肢キー、LIME・アフター参照用）
 ikuQPity: 0, // 郁の質問発生の救済カウンタ
 ikuAskRead: {}, // 姫から郁への質問の既読（回答ID→true）
- ikuSpecialDone: {}, ikuBoredStreak: 0, ikuBoredCountDay: 0, ikuNightJobPending: false, ikuNightJobWorked: false, ikuNightJobWornVisits: 0, ikuNightJobWornDay: 0, // 郁特殊イベント発生済み・退屈継続・夜職発覚待ち（夜職後にメンタル・体力とも低下した来店を累計2回で発火）
+ ikuSpecialDone: {}, ikuOrderSpecialSeen: {}, ikuRankUpOrderPending: 0, ikuBoredStreak: 0, ikuBoredCountDay: 0, ikuNightJobPending: false, ikuNightJobWorked: false, ikuNightJobWornVisits: 0, ikuNightJobWornDay: 0, // 郁特殊イベント発生済み・退屈継続・夜職発覚待ち（夜職後にメンタル・体力とも低下した来店を累計2回で発火）
 limeInbox: [], // 愛那からの受信専用LIME（{id, day, text}）
 afterHistory: [], // アフター履歴（{day, side, success, rank, motive, params}）
 otherNomTonight: false, promiseBroken: false, styleDay: 0, mentalCareDay: 0, hardshipStreak: 0,
@@ -2086,7 +2180,7 @@ return null;
 }
 function pickOrderReaction(opt) {
 if (!S || !S.host) return null;
-if (isIku()) return opt.productId? ikuProductLine(opt.productId): (opt.kind? ikuOrderLine(opt.kind): null); // 郁ルートでは愛那の注文反応を呼ばない
+if (isIku()) { const sp = ikuOrderSpecialLine(opt); if (sp) return sp; return opt.productId? ikuProductLine(opt.productId): (opt.kind? ikuOrderLine(opt.kind): null); } // 郁ルートでは愛那の注文反応を呼ばない。注文特別イベントが通常反応より優先
 const price = opt.price || 0, rank = rankIndex(), params = orderParams();
 S.seenOrderEvents = S.seenOrderEvents || {};
 // 1. 特殊イベント（初回系は一度だけ）
@@ -2128,7 +2222,7 @@ for (const g of groups) { const line = pickFresh(g.rows); if (line) return line;
 return null;
 }
 function champagneReaction(c) {
-if (isIku()) return c.id? ikuProductLine(c.id): "「いい景色だ。俺の仕事を見ていろ。最後の一杯はお前と飲みたい」";
+if (isIku()) { const sp = ikuOrderSpecialLine({ price: c.price, productId: c.id, kind: c.id? "champagne": "tower" }); if (sp) return sp; return c.id? ikuProductLine(c.id): "「いい景色だ。俺の仕事を見ていろ。最後の一杯はお前と飲みたい」"; }
 const picked = pickOrderReaction({ price: c.price, productId: c.id, kind: c.id? "champagne": "tower" });
 if (picked) return picked;
 const h = S.host;
@@ -2345,7 +2439,7 @@ if (typeof s.player.workEndMin !== "number") s.player.workEndMin = (sj.end % 24)
 if (s.hostId !== "iku") s.hostId = "aina";
 ["evaluation", "boredom", "rivalry"].forEach(k => { if (typeof s.host[k] !== "number") s.host[k] = 0; });
 if (typeof s.ikuLimeEventDay !== "number") s.ikuLimeEventDay = 0;
-if (!s.ikuSpecialDone || typeof s.ikuSpecialDone !== "object") s.ikuSpecialDone = {}; if (typeof s.ikuBoredStreak !== "number") s.ikuBoredStreak = 0; if (typeof s.ikuBoredCountDay !== "number") s.ikuBoredCountDay = 0; if (typeof s.ikuNightJobPending !== "boolean") s.ikuNightJobPending = false; if (typeof s.ikuNightJobWorked !== "boolean") s.ikuNightJobWorked = false; if (typeof s.ikuNightJobWornVisits !== "number") s.ikuNightJobWornVisits = 0; if (typeof s.ikuNightJobWornDay !== "number") s.ikuNightJobWornDay = 0;
+if (!s.ikuSpecialDone || typeof s.ikuSpecialDone !== "object") s.ikuSpecialDone = {}; if (!s.ikuOrderSpecialSeen || typeof s.ikuOrderSpecialSeen !== "object") s.ikuOrderSpecialSeen = {}; if (typeof s.ikuRankUpOrderPending !== "number") s.ikuRankUpOrderPending = 0; if (typeof s.ikuBoredStreak !== "number") s.ikuBoredStreak = 0; if (typeof s.ikuBoredCountDay !== "number") s.ikuBoredCountDay = 0; if (typeof s.ikuNightJobPending !== "boolean") s.ikuNightJobPending = false; if (typeof s.ikuNightJobWorked !== "boolean") s.ikuNightJobWorked = false; if (typeof s.ikuNightJobWornVisits !== "number") s.ikuNightJobWornVisits = 0; if (typeof s.ikuNightJobWornDay !== "number") s.ikuNightJobWornDay = 0;
 S = s; syncHostName();
 // 旧セーブ互換：メルレ/チャトレ/愛人活動は JOBS から副業へ移動したため、仕事インデックスを移行する
 if (s.jobVer !== 2) {
@@ -6682,7 +6776,7 @@ saveGame(true);
 return r? r.lines: null;
 }
 
-function backToTalk() { clearNav(); talkMode = true; showNightHud(); updateNightInfo(); $("novel").style.display = "block"; renderBottles(); const fr = takeFirstReact(); if (fr) { playLines(fr, null); return; } const pc = S.night && S.night.pendingChampagneLine; if (pc) { S.night.pendingChampagneLine = null; saveGame(true); playLines([{ name: "愛那", text: pc }], null); return; } if (!novelQueue.length && !typing) { nextLine(); } }
+function backToTalk() { clearNav(); talkMode = true; showNightHud(); updateNightInfo(); $("novel").style.display = "block"; renderBottles(); const fr = takeFirstReact(); if (fr) { playLines(fr, null); return; } const pc = S.night && S.night.pendingChampagneLine; if (pc) { S.night.pendingChampagneLine = null; saveGame(true); playLines([{ name: HOST.name, text: pc }], null); return; } if (!novelQueue.length && !typing) { nextLine(); } }
 /* オープニング（初回）終了時の誘い：会計後、帰り際に愛那が閉店後に会えないか誘う（台詞・数値は仮） */
 function playInviteScene(before) {
   stillForce = rankIndex() < 2 ? "afterCafe" : "casual"; refreshStill(); // 閉店後の誘い（主任前はマスクありカフェ）
@@ -6886,7 +6980,12 @@ function rankUpMsg(beforeRank) {
 if (rankIndex() <= beforeRank) return "";
 applyInner(INNER_RULES.rankUp);
 addMemory(HOST.name + "が「" + rankName() + "」にランクアップした。");
-return "\n―― ランクアップ！　" + HOST.name + " は「" + rankName() + "」になった！";
+let msg = "\n―― ランクアップ！　" + HOST.name + " は「" + rankName() + "」になった！";
+if (isIku()) {
+if (rankIndex() <= 5) { S.ikuRankUpOrderPending = rankIndex(); const l = ikuRankUpLine(rankIndex()); if (l) msg += "\n郁：" + l; }
+else S.ikuRankUpOrderPending = 0; // No.1は専用エンディングへ移行し、通常の注文反応で上書きしない
+}
+return msg;
 }
 
 /* ---------- 会計 ---------- */
@@ -6948,14 +7047,15 @@ ikuOrderFx(c.id);
 if (Math.random() < 0.5) applyInner({ affection: 1});
 if (!isIku() && Math.random() < 0.35) applyInner({ dependence: 1});
 const reaction = champagneReaction(c);
-S.night.pendingChampagneLine = reaction;
+const ikuSpecial = isIku() && S._ikuOrderSpecialJustFired; S._ikuOrderSpecialJustFired = false;
+S.night.pendingChampagneLine = ikuSpecial? null: reaction; // 注文特別イベントはコール画面で表示済みのため、会話に戻った時に繰り返さない
 S.stats.champagnes++;
 S.champagneLog.push({ name: c.name, day: S.day, role: roleName(), line: reaction});
 if (!S.firstChampagne) S.firstChampagne = { name: c.name, day: S.day, role: roleName()};
 addMemory("シャンパン「" + c.name + "」を入れた。");
 saveGame(true);
 show('<h2 class="phase">' + S.day + ' 日目・夜 — シャンパンコール</h2>' +
-'<div class="evtext callFx">' + (isIku()? IKU_CHAMPAGNE_CALL: CHAMPAGNE_CALL) + "\n" + HOST.name + "：" + (isIku() && IKU_CHAMPAGNE_LINES[c.id]? IKU_CHAMPAGNE_LINES[c.id]: c.line) + "</div>" + billHtml() +
+'<div class="evtext callFx">' + (isIku()? IKU_CHAMPAGNE_CALL: CHAMPAGNE_CALL) + "\n" + HOST.name + "：" + (ikuSpecial? reaction: isIku() && IKU_CHAMPAGNE_LINES[c.id]? IKU_CHAMPAGNE_LINES[c.id]: c.line) + "</div>" + billHtml() +
 '<div class="btns"><button type="button" class="primary" id="backOrder">注文を続ける／会計へ</button></div>');
 $("backOrder").onclick = () => orderPhase(beforeRank, nightBefore);
 }
@@ -6969,7 +7069,8 @@ if (!isIku()) h.confidence = clamp(h.confidence + 6, 0, 100);
 if (Math.random() < 0.5) applyInner({ affection: 1 });
 if (!isIku() && Math.random() < 0.35) applyInner({ dependence: 1 });
 const reaction = champagneReaction({ price: TOWER_PRICE });
-S.night.pendingChampagneLine = reaction;
+const ikuSpecial = isIku() && S._ikuOrderSpecialJustFired; S._ikuOrderSpecialJustFired = false;
+S.night.pendingChampagneLine = ikuSpecial? null: reaction;
 S.night.towerTonight = true;
 S.stats.champagnes++;
 S.champagneLog.push({ name: "シャンパンタワー", day: S.day, role: roleName(), line: reaction });
@@ -7496,8 +7597,8 @@ if (S.night) S.lastVisitLime = { rank: rankIndex(), orders: S.night.ordersSubtot
 S.limeFlags = { day: S.day, yamiUp: !!(S.limeFlags && S.limeFlags.yamiUp), afterVisit: !!S.night, rankUp: rankIndex() > rankIndexOf(hostBefore.sales), worked: !!S.dayFlags.gameWork, rested: ["rest", "eat", "friendPlay", "walk", "beauty"].includes(S.dayFlags.lifeAction), restedDay: S.dayFlags.lifeAction === "rest", studied: S.lastStudyDay === S.day };
 if (S.bedriddenToday) { p.stamina = clamp(p.stamina + 40, 0, 100); S.bedriddenDays = Math.max(0, (S.bedriddenDays || 0) - 1); S.bedriddenToday = false; notes += "寝込んでいた。体力は少し戻った。\n"; }
 if (S.night && S.night.battle) { const bt = S.night.battle; const gain = h.sales - hostBefore.sales;
-if (gain >= bt.target) { if (isIku()) { applyInner({ rivalry: 3, evaluation: 2 }); notes += "締め日の売上勝負：今夜の売上 " + yen(gain) + " で、同期の" + (S.rivalSyncName || "愛那") + "（" + yen(bt.target) + "）を上回った。郁は静かに微笑み、「当然の結果だ。……お前のおかげでもある」と言った。\n"; addMemory("締め日の売上勝負で、郁が同期を上回った。"); } else { h.confidence = clamp(h.confidence + 6, 0, 100); notes += "締め日の売上勝負：今夜の売上 " + yen(gain) + " で、同期の" + (S.rivalSyncName || "郁") + "（" + yen(bt.target) + "）を上回った！\n"; addMemory("締め日の売上勝負で、愛那が同期を上回った。"); } }
-else { if (isIku()) { applyInner({ rivalry: 4, boredom: -3 }); notes += "締め日の売上勝負：今夜の売上 " + yen(gain) + " で、同期の" + (S.rivalSyncName || "愛那") + "（" + yen(bt.target) + "）に届かなかった。郁は悔しさを隠さず、「次は勝つ。見ていろ」と言った。\n"; addMemory("締め日の売上勝負で、郁は同期に届かなかった。"); } else { applyInner({ yami: 4 }); h.confidence = clamp(h.confidence - 3, 0, 100); notes += "締め日の売上勝負：今夜の売上 " + yen(gain) + " で、同期の" + (S.rivalSyncName || "郁") + "（" + yen(bt.target) + "）に届かなかった。\n"; addMemory("締め日の売上勝負で、愛那は同期に届かなかった。"); } }
+if (gain >= bt.target) { if (isIku()) { applyInner({ rivalry: 3, evaluation: 2 }); notes += "締め日の売上勝負：今夜の売上 " + yen(gain) + " で、同期の" + (S.rivalSyncName || "愛那") + "（" + yen(bt.target) + "）を上回った。\n郁：" + ikuClosingBattleLine(true) + "\n"; addMemory("締め日の売上勝負で、郁が同期を上回った。"); } else { h.confidence = clamp(h.confidence + 6, 0, 100); notes += "締め日の売上勝負：今夜の売上 " + yen(gain) + " で、同期の" + (S.rivalSyncName || "郁") + "（" + yen(bt.target) + "）を上回った！\n"; addMemory("締め日の売上勝負で、愛那が同期を上回った。"); } }
+else { if (isIku()) { applyInner({ rivalry: 4, boredom: -3 }); notes += "締め日の売上勝負：今夜の売上 " + yen(gain) + " で、同期の" + (S.rivalSyncName || "愛那") + "（" + yen(bt.target) + "）に届かなかった。\n郁：" + ikuClosingBattleLine(false) + "\n"; addMemory("締め日の売上勝負で、郁は同期に届かなかった。"); } else { applyInner({ yami: 4 }); h.confidence = clamp(h.confidence - 3, 0, 100); notes += "締め日の売上勝負：今夜の売上 " + yen(gain) + " で、同期の" + (S.rivalSyncName || "郁") + "（" + yen(bt.target) + "）に届かなかった。\n"; addMemory("締め日の売上勝負で、愛那は同期に届かなかった。"); } }
 S.night.battle = null; }
 saveGame(true);
 show('<h2 class="phase">' + S.day + ' 日目・結果</h2>' +
