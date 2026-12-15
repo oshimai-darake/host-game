@@ -6667,7 +6667,7 @@ saveGame(true);
 show('<h2 class="phase">' + S.day + ' 日目・夜 — 会計</h2>' +
 '<div class="evtext">会計は ' + yen(bill) + " だった（ツケ払いはできないので、その場で払った）。\n" + HOST.name + "：「今日もありがとう。……気をつけて帰れよ」" + topMsg + rankMsg + "</div>" +
 '<div class="btns"><button type="button" class="primary" id="toResult">結果へ</button></div>');
-$("toResult").onclick = () => { if (wasFirst && !S.openingInviteDone) { S.openingInviteDone = true; saveGame(true); playInviteScene(before); } else afterPhase(before); };
+$("toResult").onclick = () => { if (wasFirst && !S.openingInviteDone) { S.openingInviteDone = true; saveGame(true); if (isIku()) afterPhase(before); else playInviteScene(before); } else afterPhase(before); };
 }
 
 /* ---------- シャンパン（専用メニュー） ---------- */
@@ -6861,6 +6861,103 @@ if (oc[0] > 0) return "営業";
 if (r <= 1 && (S.stats.visits || 0) <= 3) return "新規客の定着";
 return "営業";
 }
+
+/* ---------- 永瀬郁アフター判定（案P: 2026-12-15 user設計+検証レポート iku-after-probability-review.md） ----------
+設計案の全補正を採用し、承諾基本値R1-R3を-10、上限 誘う65/承諾85、直近3日以内アフター済 -35/-45。
+愛那の確率・動機・台詞は変更しない。成立後シーン・台詞は既存流用（郁版は次工程）。 */
+const IKU_AFTER_BASE = [{ inv: 6, acc: 50 }, { inv: 10, acc: 45 }, { inv: 12, acc: 35 }, { inv: 10, acc: 35 }, { inv: 6, acc: 25 }, { inv: 4, acc: 15 }]; // R1-R6（R7 No.1は対象外）
+const IKU_AFTER_ORDER_MULT = [1.5, 1.3, 1.0, 0.8, 0.5, 0.3];
+const IKU_AFTER_PARAM = {
+affection: [[-3, -5], [0, 0], [4, 5], [9, 10], [16, 18]],
+trust: [[0, -5], [0, 0], [3, 4], [7, 9], [12, 15]],
+evaluation: [[-5, -8], [0, 0], [5, 6], [10, 12], [16, 20]],
+rivalry: [[0, 0], [2, 2], [4, 4], [7, 7], [10, 10]],
+boredom: [[5, 5], [0, 0], [-8, -10], [-20, -25], [-35, -40]] };
+function ikuAfterComposite(h) { // 重複加算なし。優先順位: 最高の姫>マンネリ>好敵手>知的好奇心>安息>可愛がりたい
+const aff = h.affection || 0, tr = h.trust || 0, ev = h.evaluation || 0, riv = h.rivalry || 0, bor = h.boredom || 0;
+if (aff >= 80 && tr >= 80 && ev >= 80 && riv >= 80 && bor <= 19) return { name: "最高の姫", corr: [15, 15] };
+if (aff >= 80 && bor >= 80) return { name: "マンネリ", corr: [-8, -5] };
+if (ev >= 80 && riv >= 80 && bor <= 39) return { name: "好敵手", corr: [8, 8] };
+if (ev >= 80 && bor <= 19) return { name: "知的好奇心", corr: [10, 8] };
+if (aff >= 80 && tr >= 80 && bor <= 39) return { name: "安息", corr: [8, 10] };
+if (aff >= 80 && bor <= 39) return { name: "可愛がりたい", corr: [5, 5] };
+return { name: null, corr: [0, 0] };
+}
+function ikuAfterOrderCorrection() { // 当夜の最上位カテゴリのみ。価格はTAX前単品小計。100万超も同補正
+const items = (S.night && S.night.items) || [];
+let bottleMax = 0, hasKeep = false;
+items.forEach(it => {
+if (it.name.indexOf("シャンパン") === 0 || it.name.indexOf("飾りボトル") === 0) bottleMax = Math.max(bottleMax, it.subtotal);
+else if (it.name.indexOf("（キープボトル購入）") >= 0) hasKeep = true;
+});
+if (bottleMax >= 500000) return [5, 8]; // 50万・100万以上とも同値（設計案どおり）
+if (bottleMax >= 300000) return [4, 6];
+if (bottleMax >= 100000) return [3, 4];
+if (bottleMax >= 50000) return [2, 3];
+if (hasKeep) return [1, 2]; // 焼酎キープは購入の夜のみ判別可（使用の夜は割りもの扱い=0）
+return [0, 0]; // セットドリンク・割りもの・応援アクションは0
+}
+function ikuAfterChances(before) {
+const h = S.host, r = rankIndex();
+if (r >= 6) return { invite: 0, accept: 0, composite: null, compositeCorr: [0, 0], parts: {}, freq: [0, 0], special: {}, order: [0, 0], orderRaw: [0, 0], rankIndex: r };
+let inv = IKU_AFTER_BASE[r].inv, acc = IKU_AFTER_BASE[r].acc;
+const parts = {};
+["affection", "trust", "evaluation", "rivalry", "boredom"].forEach(k => { const c = IKU_AFTER_PARAM[k][band5(h[k] || 0)]; parts[k] = c; inv += c[0]; acc += c[1]; });
+const days = (S.visitDays || []).filter(d => d < S.day && d >= S.day - 28);
+const cnt = days.length;
+const freq = cnt <= 1? [0, 0]: cnt <= 3? [2, 3]: cnt <= 7? [4, 5]: [6, 6];
+inv += freq[0]; acc += freq[1];
+const prevVisits = (S.visitDays || []).filter(d => d < S.day);
+const prev = prevVisits.length? Math.max.apply(null, prevVisits): null;
+const special = {
+firstNomination: S.firstNominationDay === S.day,
+longAbsence: prev !== null && S.day - prev >= 28 && S.firstNominationDay !== S.day,
+prevDayVisit: prev === S.day - 1,
+rankUp: !!(before && typeof before.sales === "number" && rankIndexOf(before.sales) < r),
+birthday: isBirthdayDay(),
+recentAfter: (S.afterHistory || []).some(x => x.success && x.day >= S.day - 3 && x.day <= S.day) };
+if (special.firstNomination) { inv += 8; acc += 5; }
+if (special.longAbsence) { inv += 8; acc += 5; }
+if (special.prevDayVisit) { inv -= 5; acc -= 5; }
+if (special.rankUp) { inv += 10; acc += 10; }
+if (special.birthday) { inv += 5; acc += 5; }
+if (special.recentAfter) { inv -= 35; acc -= 45; } // 案P: クールダウン強化
+const oc = ikuAfterOrderCorrection(), mult = IKU_AFTER_ORDER_MULT[r];
+const order = [oc[0] * mult, oc[1] * mult];
+inv += order[0]; acc += order[1];
+const comp = ikuAfterComposite(h);
+inv += comp.corr[0]; acc += comp.corr[1];
+const cap = (v, max) => Math.round(Math.min(max, Math.max(0, v)) * 10) / 10;
+return { invite: cap(inv, 65), accept: cap(acc, 85), composite: comp.name, compositeCorr: comp.corr, parts, freq, special, order, orderRaw: oc, rankIndex: r };
+}
+function ikuAfterMotive(ch, side) { // 内部動機8種: スコア比例の重み抽選（検証レポート§6）。プレイヤーには表示しない
+const h = S.host, r = ch.rankIndex, sp = ch.special || {};
+const aff = h.affection || 0, tr = h.trust || 0, ev = h.evaluation || 0, riv = h.rivalry || 0, bor = h.boredom || 0;
+const cand = [
+{ name: "新規客の定着", score: (2 - r) * 8 + (sp.firstNomination? 15: 0) + ((S.stats.visits || 0) <= 3? 10: 0), gate: r <= 1 || sp.firstNomination, sales: true },
+{ name: "営業", score: IKU_AFTER_BASE[r].inv + ch.freq[0], gate: true, sales: true },
+{ name: "感謝", score: ch.order[0] * 2 + (sp.rankUp? 15: 0) + (sp.birthday? 5: 0), gate: ch.orderRaw[0] > 0 || sp.rankUp || sp.birthday },
+{ name: "個人的な好意", score: ch.parts.affection[0] + aff / 10, gate: aff >= 40, personal: true },
+{ name: "気を抜きたい", score: ch.parts.trust[0] + tr / 10, gate: tr >= 40, personal: true },
+{ name: "話をしたい", score: ch.parts.evaluation[0] + (bor <= 19? 10: bor <= 39? 5: 0), gate: ev >= 40, personal: true },
+{ name: "刺激を受けたい", score: ch.parts.rivalry[0] + riv / 10, gate: riv >= 40, personal: true },
+{ name: "一緒にいたい", score: ((ch.composite === "安息" || ch.composite === "最高の姫")? ch.compositeCorr[0]: 0) + (aff + tr) / 20, gate: ch.composite === "安息" || ch.composite === "最高の姫" || (aff >= 60 && tr >= 60), personal: true } ];
+let total = 0;
+cand.forEach(c => { c.weight = c.gate? Math.max(0, c.score): 0; if (bor >= 80 && c.personal) c.weight *= 0.3; if (side === "player" && c.sales) c.weight *= 0.6; total += c.weight; });
+if (total <= 0) return "営業";
+let x = Math.random() * total;
+for (const c of cand) { x -= c.weight; if (x < 0) return c.name; }
+return "営業";
+}
+const IKU_AFTER_SCENE_MAP = { "新規客の定着": "新規客の定着", "営業": "営業", "感謝": "お礼", "個人的な好意": "個人的な好意", "気を抜きたい": "常連との交流", "話をしたい": "常連との交流", "刺激を受けたい": "常連との交流", "一緒にいたい": "個人的な好意" }; // 成立後シーンは既存流用の仮対応（郁版台詞は次工程）
+function ikuAfterSummaryLine() { // zetaまとめ用: 成立回数と動機内訳
+const done = (S.afterHistory || []).filter(x => x.success);
+if (!done.length) return "アフター：まだ店外で二人で過ごしたことはない";
+const counts = {};
+done.forEach(x => { if (x.motive) counts[x.motive] = (counts[x.motive] || 0) + 1; });
+const parts = Object.keys(counts).sort((a, b) => counts[b] - counts[a]).map(k => k + " " + counts[k] + "回");
+return "アフター：店外で二人で過ごしたのは " + done.length + " 回" + (parts.length? "。郁が一緒に過ごした理由の内訳は、" + parts.join("／"): "");
+}
 function afterInviteLine() {
 const h = S.host;
 if (h.trust >= 80 && h.yami >= 80) return "「……コンビニ寄って帰んない？　ちょっと一人になりたくなくて。」";
@@ -6890,13 +6987,13 @@ else if (h.confidence >= 60) applyInner({ dominance: 2 });
 if (h.trust >= 60) { h.trust = clamp(h.trust + 2, 0, 100); applyInner({ affection: 2 }); }
 else if (h.trust >= 30) h.trust = clamp(h.trust + 1, 0, 100);
 if (h.affection >= 40) applyInner({ dependence: 2 });
-S.afterHint = h.yami >= 60? "今日の愛那は、少し余裕がなさそうだった。" : h.dependence >= 60? "今日の愛那は、帰り際まで名残惜しそうだった。" : h.trust >= 60? "今日の愛那は、素の顔を少し見せてくれた気がする。" : h.confidence >= 60? "今日の愛那は、どこか誇らしげだった。" : "今日の愛那の気持ちは、まだよく分からない。";
+S.afterHint = h.yami >= 60? "今日の" + HOST.name + "は、少し余裕がなさそうだった。" : h.dependence >= 60? "今日の" + HOST.name + "は、帰り際まで名残惜しそうだった。" : h.trust >= 60? "今日の" + HOST.name + "は、素の顔を少し見せてくれた気がする。" : h.confidence >= 60? "今日の" + HOST.name + "は、どこか誇らしげだった。" : "今日の" + HOST.name + "の気持ちは、まだよく分からない。";
 saveGame(true);
 }
 function playAfterScene(motive, before) {
 // アフター内容は理由（内部判定）で分岐。スチルはマスクルール適用：主任前=マスクあり（カフェ／メニュー）、主任以降=マスクなし（バー／パスタ）
 const chief = rankIndex() >= 2;
-const pr = rankIndex() >= 3 ? "僕" : "俺";
+const pr = isIku()? "俺": rankIndex() >= 3 ? "僕" : "俺";
 const SC = {
 "営業": { still: chief ? "afterPasta" : "afterMenu", mem: "レストランで食事をした", lines: [
 { name: "", text: "近くのレストランで、遅い夕食をご一緒した。愛那はメニューを開いて、少し考えてからこちらを見た。" },
@@ -6931,10 +7028,10 @@ const SC = {
 { name: "愛那", text: "「次はいつ来れる？　……予定、聞いてもいい？」" },
 { name: "", text: "笑っているのに、少しだけ圧があった。逃がしたくない、という顔だった。" } ] }
 };
-const sc = SC[motive] || SC["営業"];
+const sc = SC[isIku()? (IKU_AFTER_SCENE_MAP[motive] || "営業"): motive] || SC["営業"];
 stillForce = sc.still; refreshStill();
 addMemory("アフターに行った（" + sc.mem + "）。");
-playLines(sc.lines, () => {
+playLines(isIku()? sc.lines.map(l => ({ name: l.name === "愛那"? "郁": l.name, text: l.text.split("愛那").join("郁") })): sc.lines, () => {
 showNovelChoices([
 { label: "今日は楽しかった", _k: "fun" },
 { label: "また来るね", _k: "again" },
@@ -6945,21 +7042,26 @@ if (o._k === "fun") { applyInner({ affection: 2 }); resp = "「……ほんと�
 else if (o._k === "again") { applyInner({ dependence: 2, yami: -2 }); resp = "「約束だよ。……待ってるから」"; }
 else { S.host.trust = clamp(S.host.trust + 2, 0, 100); applyInner({ yami: -2 }); resp = "「ありがとう。{{user}}も、無理しないでね」"; }
 saveGame(true);
-playLines([{ name: "愛那", text: resp }], () => resultPhase(before));
+playLines([{ name: HOST.name, text: resp }], () => resultPhase(before));
 });
 $("novel").style.display = "block";
 });
 }
 function afterPhase(before) {
 if (!S.night || S.afterDoneDay === S.day) { resultPhase(before); return; }
+if (isIku() && (S.ended || rankIndex() >= 6 || debtTotal() >= DEBT_END_THRESHOLD)) { resultPhase(before); return; } // 郁: R7/No.1・エンディング時は抽選しない
 S.afterDoneDay = S.day;
-const ch = afterChances();
-const snap = () => ({ confidence: S.host.confidence, trust: S.host.trust, affection: S.host.affection, dependence: S.host.dependence, yami: S.host.yami, dominance: S.host.dominance });
-const record = (side, success, motive) => { (S.afterHistory = S.afterHistory || []).push({ day: S.day, side, success, rank: rankName(), motive, params: snap() }); saveGame(true); };
+const iku = isIku();
+const ch = iku? ikuAfterChances(before): afterChances();
+const snap = () => iku? { trust: S.host.trust, affection: S.host.affection, dominance: S.host.dominance, evaluation: S.host.evaluation || 0, boredom: S.host.boredom || 0, rivalry: S.host.rivalry || 0 }
+: { confidence: S.host.confidence, trust: S.host.trust, affection: S.host.affection, dependence: S.host.dependence, yami: S.host.yami, dominance: S.host.dominance };
+const record = (side, success, motive) => { const rec = { day: S.day, side, success, rank: rankName(), motive, params: snap() };
+if (iku) { rec.host = "iku"; rec.rankIndex = ch.rankIndex; rec.invite = ch.invite; rec.accept = ch.accept; rec.composite = ch.composite; }
+(S.afterHistory = S.afterHistory || []).push(rec); saveGame(true); };
 if (Math.random() * 100 < ch.invite) {
 S.player.mental = clamp((S.player.mental == null? 100: S.player.mental) + 20, 0, 100); // 誘われたらメンタル回復（user指示）
-const motive = afterMotive();
-playLines([{ name: "愛那", text: afterInviteLine() }], () => {
+const motive = iku? ikuAfterMotive(ch, "host"): afterMotive();
+playLines([{ name: HOST.name, text: afterInviteLine() }], () => {
 showNovelChoices([{ label: "行く", _go: true }, { label: "今日は帰る", _go: false }], o => {
 if (o._go) { record("host", true, motive); afterSuccessEffects("host"); playAfterScene(motive, before); }
 else { record("host", false, motive); resultPhase(before); }
@@ -6973,8 +7075,8 @@ show('<h2 class="phase">' + S.day + ' 日目・夜 — 店の外で</h2>' +
 '<div class="btns"><button type="button" class="primary" id="askAfter">アフターに誘う</button><button type="button" id="noAfter">今日は帰る</button></div>');
 $("noAfter").onclick = () => resultPhase(before);
 $("askAfter").onclick = () => {
-if (Math.random() * 100 < ch.accept) { const motive = afterMotive(); record("player", true, motive); afterSuccessEffects("player"); playAfterScene(motive, before); }
-else { record("player", false, null); playLines([{ name: "愛那", text: afterRefuseLine() }], () => resultPhase(before)); }
+if (Math.random() * 100 < ch.accept) { const motive = iku? ikuAfterMotive(ch, "player"): afterMotive(); record("player", true, motive); afterSuccessEffects("player"); playAfterScene(motive, before); }
+else { record("player", false, null); playLines([{ name: HOST.name, text: afterRefuseLine() }], () => resultPhase(before)); }
 };
 }
 
@@ -7275,6 +7377,7 @@ isIku()? "信頼：" + h.trust + "／評価：" + (h.evaluation || 0) + "／対�
 "■ 二人の関係",
 relationSummary(),
 treatLine,
+...(isIku()? [ikuAfterSummaryLine()]: []),
 "愛那より友人を優先した回数：" + (S.stats.friendPriority || 0) + "回",
 "",
 "■ 彼の内面",
