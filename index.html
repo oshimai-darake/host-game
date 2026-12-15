@@ -1297,6 +1297,203 @@ line: "「天球儀のボトル、500万……店の誰もが息を呑んでた�
 const CHAMPAGNE_CALL = "「シャンパンコール！　○○のお客様より、愛那へ――！」店内に声が響き、グラスが一斉に掲げられた。";
 /* 永瀬郁 未決定台詞（2026-12-15 user編集 iku-drafts-all.md 原文） */
 const IKU_CHAMPAGNE_CALL = "「シャンパンコール！　○○のお客様より、永瀬郁へ――！」店内に声が響き、グラスが一斉に掲げられた。郁は静かに立ち上がり、店内を見渡して微笑んだ。";
+/* シャンパンコール感謝・姫の結び（2026-12-15 司仮案・user承認済み champagne-call-lines.md 原文）
+仕様: 単品小計5万円以上で小さめシャンパンコール、30万円以上でオールコール。成長段階は新人rank0-1／中堅rank2-3／上位rank4-5（No.1は上位）。
+優先順位: 注文特別イベント（愛那の特殊イベント・嗜好開示を含む）＞ コール感謝＋姫の結び。特別イベント発火時は感謝・結びを重ねず、特別台詞をコール画面に表示して会話戻り時の重複も止める。
+対象はシャンパンとシャンパンタワー（既存コール画面）。飾りボトルはシャンパンではないため対象外。MACO・亜夢は台詞データのみ保持し、ルート未実装のため発火経路なし。姫の結びは効果なし。 */
+const CHAMPAGNE_CALL_LINES = {
+ "aina": {
+  "stages": [
+   {
+    "small": [
+     "「いつもお世話になってます」",
+     "「え、俺に……？　ありがとう。大事に飲む」"
+    ],
+    "all": [
+     "「こんなにしてもらって、俺、返せるかな。でも、嬉しい。ありがとう」",
+     "「指名もない俺に、こんな景色見せてくれてありがとう。忘れない」"
+    ]
+   },
+   {
+    "small": [
+     "「ありがとう。{{user}}が来てくれる日は、背筋が伸びる」",
+     "「いつもありがとう。今日も、いい夜にしようね」"
+    ],
+    "all": [
+     "「ここまで来られたのは、{{user}}が隣にいてくれたからだよ。ありがとう」",
+     "「自慢の姫がいるって、こんなに心強いんだね。これからもよろしく」"
+    ]
+   },
+   {
+    "small": [
+     "「ありがとう。{{user}}の応援が、僕の誇りだよ」",
+     "「いつもありがとう。今日の僕も、見ていてね」"
+    ],
+    "all": [
+     "「いつもずっと支えてくれる本当に自慢の姫です。これからも僕をよろしくね」",
+     "「頂点まで、あと少し。{{user}}と一緒に、その景色を見たい。ありがとう」"
+    ]
+   }
+  ],
+  "closing": [
+   "「愛那、頑張ってね」",
+   "「いつも応援してるよ」",
+   "「今日もいい顔してるね」"
+  ]
+ },
+ "iku": {
+  "stages": [
+   {
+    "small": [
+     "「{{user}}がくれた。忘れない」",
+     "「結構。お前の見る目は正しい」"
+    ],
+    "all": [
+     "「新人でこの景色か。お前が選んだ男は、間違っていなかったと証明しよう」",
+     "「受け取った。今日のことは、俺の帳簿に刻んでおく」"
+    ]
+   },
+   {
+    "small": [
+     "「ありがとう。お前がいる卓は、締まるな」",
+     "「いい注文だ。今日も楽しんでいけ」"
+    ],
+    "all": [
+     "「お前が積み重ねてきたものが、今日の俺を作っている。礼を言う」",
+     "「この景色に相応しい男でいる。見ていろ、プリンセス」"
+    ]
+   },
+   {
+    "small": [
+     "「ありがとう。お前は俺の姫だ、と改めて思う」",
+     "「結構。今日も俺を選んで正解だったな」"
+    ],
+    "all": [
+     "「姫がくれた景色で、姫が作った俺だ。こんなにも心強いことはない。いつか2人で飲みに行こう」",
+     "「頂点は近い。お前が咲かせた花が、もうすぐ開く。見届けろ」"
+    ]
+   }
+  ],
+  "closing": [
+   "「郁くん、頑張って」",
+   "「私が選んだ男だもん」",
+   "「いい景色、見せてね」"
+  ]
+ },
+ "maco": {
+  "stages": [
+   {
+    "small": [
+     "「えー！　俺に！？　超嬉しい、ありがとう！」",
+     "「やったー！　{{user}}大好き！　乾杯しよ！」"
+    ],
+    "all": [
+     "「うわあ、こんなの初めて！　{{user}}が俺を選んでくれて、本当に嬉しい！」",
+     "「みんな見てー！　俺の姫、すごいんだよー！　ありがとう！」"
+    ]
+   },
+   {
+    "small": [
+     "「ありがとー！　今日も{{user}}が来てくれて幸せ！」",
+     "「嬉しい！　俺、もっと頑張っちゃうよー！」"
+    ],
+    "all": [
+     "「いつも笑顔にしてくれてありがとう！　俺も{{user}}を笑顔にするからね！」",
+     "「こんなに支えてもらって、俺、幸せ者だなあ。ずっと一緒にいてね！」"
+    ]
+   },
+   {
+    "small": [
+     "「ありがとう！　{{user}}がいるから、俺はここまで来られたよ！」",
+     "「大好き！　今日も最高の夜にしようね！」"
+    ],
+    "all": [
+     "「ここまで一緒にいてくれてありがとう。これからも一緒にいてって、俺からお願いしてもいい？」",
+     "「俺の自慢の姫だよ！　みんなに聞こえるように言っちゃう、ありがとう！」"
+    ]
+   }
+  ],
+  "closing": [
+   "「MACO、頑張ってね」",
+   "「いつも元気もらってるよ」",
+   "「今日も笑顔だね」"
+  ]
+ },
+ "amu": {
+  "stages": [
+   {
+    "small": [
+     "「えーっ！　俺に！？　好き好き、ありがとー！」",
+     "「やば、嬉しすぎ！　今日は帰さないからね？」"
+    ],
+    "all": [
+     "「うわ、こんなのされたら、もっと好きになっちゃうじゃーん？　ありがとう！」",
+     "「みんなー！　俺の姫、最高でしょー！　夢、配っちゃうよー！」"
+    ]
+   },
+   {
+    "small": [
+     "「ありがとー！　{{user}}が来る日は、俺の当たり日！」",
+     "「嬉しいなあ。ねえ、今日も俺だけ見てて？」"
+    ],
+    "all": [
+     "「こんなにしてくれるの、{{user}}だけだよ。俺、取られてもいいの？　なんてね、ありがとう！」",
+     "「自慢の姫に、こんな景色もらっちゃった。今日は特別サービスしちゃう！」"
+    ]
+   },
+   {
+    "small": [
+     "「ありがとう！　{{user}}の応援、俺の原動力！」",
+     "「ねえ、もっと好きになっちゃうよ？　責任取ってね？」"
+    ],
+    "all": [
+     "「ここまで来たのは{{user}}のおかげ！　俺の夢は、{{user}}と見る夢だよ。ありがとう！」",
+     "「みんな聞いてー！　俺はこの姫のものー！　……なんて、言ってみたかっただけ！　ありがとう！」"
+    ]
+   }
+  ],
+  "closing": [
+   "「亜夢くん、頑張ってね」",
+   "「夢、見せてね」",
+   "「今日も楽しみにしてるよ」"
+  ]
+ }
+};
+function champagneCallTier(price) { return price >= 300000? "all": price >= 50000? "small": null; }
+function champagneCallStage() { const r = rankIndex(); return r <= 1? 0: r <= 3? 1: 2; }
+function champagneCallThanks(price) { // 該当すれば {tier, stage, line, closing}。感謝2本から抽選し、直前と同じ台詞は避ける
+if (!S) return null;
+const tier = champagneCallTier(price || 0);
+if (!tier) return null;
+if (S.hostId !== "iku" && S.hostId !== "aina") return null; // MACO・亜夢ルートは未実装のため、データがあってもここでは発火させない
+const hostId = isIku()? "iku": "aina";
+const data = CHAMPAGNE_CALL_LINES[hostId], stage = champagneCallStage();
+const lines = data.stages[stage][tier];
+let cand = lines.filter(x => x !== S.lastChampagneCallLine);
+if (!cand.length) cand = lines;
+const line = pick(cand);
+S.lastChampagneCallLine = line;
+return { tier: tier, stage: stage, line: line, closing: data.closing };
+}
+function champagneCallShout(tier) {
+const base = isIku()? IKU_CHAMPAGNE_CALL: CHAMPAGNE_CALL;
+return tier === "all"? base.replace("シャンパンコール！", "オールコール！"): base;
+}
+function showChampagneCallScreen(opts) { // opts: {price, special, isTower, reactionText, beforeRank, nightBefore}
+const tier = champagneCallTier(opts.price || 0);
+const call = opts.special? null: champagneCallThanks(opts.price); // 特別イベント優先：感謝・結びは重ねない
+if (call) saveGame(true); // 連続回避用の直出台詞を保存する
+const heading = opts.isTower? (tier === "all"? "シャンパンタワー — オールコール": "シャンパンタワー"): (tier === "all"? "オールコール": "シャンパンコール");
+const body = champagneCallShout(tier) + "\n" + HOST.name + "：" + opts.reactionText + (call? "\n" + HOST.name + "：" + call.line: "");
+const render = closingLabel => {
+show('<h2 class="phase">' + S.day + ' 日目・夜 — ' + heading + '</h2>' +
+'<div class="evtext callFx">' + body + (closingLabel? "\n" + escT(S.player.name || "あなた") + "：" + closingLabel: "") + "</div>" + billHtml() +
+(closingLabel || !call? '<div class="btns"><button type="button" class="primary" id="backOrder">注文を続ける／会計へ</button></div>': '<p class="sub">姫の結びの一言を選んでください。</p>' + btnList(call.closing.map(label => ({ label: label, onClick: () => render(label) })) )));
+if (closingLabel || !call) $("backOrder").onclick = () => orderPhase(opts.beforeRank, opts.nightBefore);
+else wireBtns(call.closing.map(label => ({ label: label, onClick: () => render(label) })));
+};
+render(null);
+}
 const IKU_CHAMPAGNE_LINES = {
 "orig-blanc":"「俺の写真入りのボトルか。……最初に開けるのがお前とは、悪くない」",
 "orig-rose":"「ピンクのボトルは店で一番目立つ。お前は目立つことが嫌いではないらしいな」",
@@ -2022,7 +2219,7 @@ afterDoneDay: 0, firstNominationDay: 0,
 startDate: null, princessBirthday: null, princessBirthdayDoneDay: 0, princessBirthdayPending: false, princessBirthdayAskDoneFor: 0, // ゲーム開始日・姫の誕生日（{month, day}、未設定はnull）・誕生日近辺の来店予定確認済み対象日
 limeRead: 0, limeDay: 0, limeFlags: {},
 decorative: [], // 飾りボトルの購入記録（{id, name, day, price, role}）
-firstChampagne: null, // 初めて注文したシャンパン（{name, day, role}）
+firstChampagne: null, lastChampagneCallLine: "", // 初めて注文したシャンパン（{name, day, role}）・シャンパンコール感謝の直出台詞（連続回避用）
 keepBottles: [], // キープボトル（{shochuId, name, type, remaining, boughtDay, tag}）
 firstVisitDone: false, // 初回コースを使い終わったか
 roleAnnounced: 0, // 料金改定を告知済みの役職index
@@ -2180,8 +2377,9 @@ return null;
 }
 function pickOrderReaction(opt) {
 if (!S || !S.host) return null;
-if (isIku()) { const sp = ikuOrderSpecialLine(opt); if (sp) return sp; return opt.productId? ikuProductLine(opt.productId): (opt.kind? ikuOrderLine(opt.kind): null); } // 郁ルートでは愛那の注文反応を呼ばない。注文特別イベントが通常反応より優先
+if (isIku()) { const sp = ikuOrderSpecialLine(opt); S._orderSpecialJustFired = !!sp; if (sp) return sp; return opt.productId? ikuProductLine(opt.productId): (opt.kind? ikuOrderLine(opt.kind): null); } // 郁ルートでは愛那の注文反応を呼ばない。注文特別イベントが通常反応より優先
 const price = opt.price || 0, rank = rankIndex(), params = orderParams();
+S._orderSpecialJustFired = false; // シャンパンコール感謝との優先判定用（特殊イベント・嗜好開示で立てる）
 S.seenOrderEvents = S.seenOrderEvents || {};
 // 1. 特殊イベント（初回系は一度だけ）
 const evIds = orderEventIds(opt).filter(e => [1,2,14].indexOf(e) < 0 || !S.seenOrderEvents[e]);
@@ -2189,17 +2387,17 @@ for (const e of [14,1]) {
 if (evIds.indexOf(e) < 0) continue;
 const rows = ORDER_LINES.filter(x => x[0] === 3 && x[5] === e && rank >= x[1] && rank <= x[2]).map(x => [x[7], x[8]]);
 const line = pickFresh(rows);
-if (line) { S.seenOrderEvents[e] = S.day; if (price > (S.maxOrderPrice || 0)) S.maxOrderPrice = price; return line; }
+if (line) { S.seenOrderEvents[e] = S.day; S._orderSpecialJustFired = true; if (price > (S.maxOrderPrice || 0)) S.maxOrderPrice = price; return line; }
 }
 // 2. 嗜好開示（商品に紐づく開示は汎用イベントより優先）
 const disc = disclosureLine(opt);
-if (disc) { if (price > (S.maxOrderPrice || 0)) S.maxOrderPrice = price; return disc; }
+if (disc) { S._orderSpecialJustFired = true; if (price > (S.maxOrderPrice || 0)) S.maxOrderPrice = price; return disc; }
 // 2.5 その他の特殊イベント
 for (const e of [2,3,11,12,6]) {
 if (evIds.indexOf(e) < 0) continue;
 const rows = ORDER_LINES.filter(x => x[0] === 3 && x[5] === e && rank >= x[1] && rank <= x[2]).map(x => [x[7], x[8]]);
 const line = pickFresh(rows);
-if (line) { S.seenOrderEvents[e] = S.day; if (price > (S.maxOrderPrice || 0)) S.maxOrderPrice = price; return line; }
+if (line) { S.seenOrderEvents[e] = S.day; S._orderSpecialJustFired = true; if (price > (S.maxOrderPrice || 0)) S.maxOrderPrice = price; return line; }
 }
 // 3. 重み抽選: 複合/パラメータ・商品専用・ランク価格帯
 const dists = ORDER_REPS.map(v => v.reduce((a, x, i) => a + Math.abs(x - params[i]), 0) / 6);
@@ -2427,7 +2625,7 @@ if (s.stats && typeof s.stats.friendPriority !== "number") s.stats.friendPriorit
 if (!s.orderCounts || typeof s.orderCounts!== "object") s.orderCounts = {};
 if (!Array.isArray(s.champagneLog)) s.champagneLog = [];
 if (!Array.isArray(s.decorative)) s.decorative = []; // 旧セーブ互換：飾りボトルの購入記録
-if (typeof s.firstChampagne === "undefined") s.firstChampagne = null;
+if (typeof s.firstChampagne === "undefined") s.firstChampagne = null; if (typeof s.lastChampagneCallLine !== "string") s.lastChampagneCallLine = "";
 if (!Array.isArray(s.keepBottles)) s.keepBottles = [];
 if (typeof s.firstVisitDone!== "boolean") s.firstVisitDone = (s.stats && s.stats.visits > 0);
 if (typeof s.night === "undefined") s.night = null;
@@ -7047,17 +7245,14 @@ ikuOrderFx(c.id);
 if (Math.random() < 0.5) applyInner({ affection: 1});
 if (!isIku() && Math.random() < 0.35) applyInner({ dependence: 1});
 const reaction = champagneReaction(c);
-const ikuSpecial = isIku() && S._ikuOrderSpecialJustFired; S._ikuOrderSpecialJustFired = false;
-S.night.pendingChampagneLine = ikuSpecial? null: reaction; // 注文特別イベントはコール画面で表示済みのため、会話に戻った時に繰り返さない
+const special = isIku()? !!S._ikuOrderSpecialJustFired: !!S._orderSpecialJustFired; S._ikuOrderSpecialJustFired = false; S._orderSpecialJustFired = false;
+S.night.pendingChampagneLine = special? null: reaction; // 注文特別イベントはコール画面で表示済みのため、会話に戻った時に繰り返さない
 S.stats.champagnes++;
 S.champagneLog.push({ name: c.name, day: S.day, role: roleName(), line: reaction});
 if (!S.firstChampagne) S.firstChampagne = { name: c.name, day: S.day, role: roleName()};
 addMemory("シャンパン「" + c.name + "」を入れた。");
 saveGame(true);
-show('<h2 class="phase">' + S.day + ' 日目・夜 — シャンパンコール</h2>' +
-'<div class="evtext callFx">' + (isIku()? IKU_CHAMPAGNE_CALL: CHAMPAGNE_CALL) + "\n" + HOST.name + "：" + (ikuSpecial? reaction: isIku() && IKU_CHAMPAGNE_LINES[c.id]? IKU_CHAMPAGNE_LINES[c.id]: c.line) + "</div>" + billHtml() +
-'<div class="btns"><button type="button" class="primary" id="backOrder">注文を続ける／会計へ</button></div>');
-$("backOrder").onclick = () => orderPhase(beforeRank, nightBefore);
+showChampagneCallScreen({ price: c.price, special: special, isTower: false, reactionText: special? reaction: isIku() && IKU_CHAMPAGNE_LINES[c.id]? IKU_CHAMPAGNE_LINES[c.id]: c.line, beforeRank: beforeRank, nightBefore: nightBefore });
 }
 
 function doTower(beforeRank, nightBefore) {
@@ -7069,17 +7264,14 @@ if (!isIku()) h.confidence = clamp(h.confidence + 6, 0, 100);
 if (Math.random() < 0.5) applyInner({ affection: 1 });
 if (!isIku() && Math.random() < 0.35) applyInner({ dependence: 1 });
 const reaction = champagneReaction({ price: TOWER_PRICE });
-const ikuSpecial = isIku() && S._ikuOrderSpecialJustFired; S._ikuOrderSpecialJustFired = false;
-S.night.pendingChampagneLine = ikuSpecial? null: reaction;
+const special = isIku()? !!S._ikuOrderSpecialJustFired: !!S._orderSpecialJustFired; S._ikuOrderSpecialJustFired = false; S._orderSpecialJustFired = false;
+S.night.pendingChampagneLine = null; // タワーの反応はコール画面で表示済みのため、会話に戻った時に繰り返さない
 S.night.towerTonight = true;
 S.stats.champagnes++;
 S.champagneLog.push({ name: "シャンパンタワー", day: S.day, role: roleName(), line: reaction });
 addMemory("シャンパンタワーを立てた。");
 saveGame(true);
-show('<h2 class="phase">' + S.day + ' 日目・夜 — シャンパンタワー</h2>' +
-'<div class="evtext callFx">' + (isIku()? IKU_CHAMPAGNE_CALL: CHAMPAGNE_CALL) + "\n" + HOST.name + "：" + reaction + "</div>" + billHtml() +
-'<div class="btns"><button type="button" class="primary" id="backOrder">注文を続ける／会計へ</button></div>');
-$("backOrder").onclick = () => orderPhase(beforeRank, nightBefore);
+showChampagneCallScreen({ price: TOWER_PRICE, special: special, isTower: true, reactionText: reaction, beforeRank: beforeRank, nightBefore: nightBefore });
 }
 
 /* ---------- 飾りボトル（独立カテゴリー／コレクション） ---------- */
