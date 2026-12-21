@@ -42,7 +42,7 @@ body{font-family:"DotGothic16","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-s
 #title,#loading{font-family:"DotGothic16","Hiragino Kaku Gothic ProN",sans-serif}
 #app{position:relative;min-height:100dvh;width:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column}
 header{position:sticky;top:0;z-index:30;background:rgba(16,12,26,.95);border-bottom:1px solid rgba(255,217,138,.35);padding:5px 8px 6px}
-#backBtn{font-family:"DotGothic16",sans-serif;font-size:12px;font-weight:bold;color:#ffd98a;background:rgba(80,60,20,.85);border:1px solid #ffd98a;border-radius:999px;padding:4px 12px;margin-bottom:5px;cursor:pointer}#dayLine{font-size:12px;letter-spacing:.06em;color:#ffd98a;margin-bottom:2px}#moneyLine{font-size:14px;font-weight:bold;color:#ffe9b0;background:rgba(80,60,20,.55);border:1px solid rgba(255,217,138,.5);border-radius:8px;padding:3px 10px;margin-bottom:5px;display:inline-block}
+#ovBackBtn{position:fixed;top:10px;left:10px;z-index:60;font-family:"DotGothic16",sans-serif;font-size:12px;font-weight:bold;color:#ffd98a;background:rgba(80,60,20,.92);border:1px solid #ffd98a;border-radius:999px;padding:6px 14px;cursor:pointer}#backBtn{font-family:"DotGothic16",sans-serif;font-size:12px;font-weight:bold;color:#ffd98a;background:rgba(80,60,20,.85);border:1px solid #ffd98a;border-radius:999px;padding:4px 12px;margin-bottom:5px;cursor:pointer}#dayLine{font-size:12px;letter-spacing:.06em;color:#ffd98a;margin-bottom:2px}#moneyLine{font-size:14px;font-weight:bold;color:#ffe9b0;background:rgba(80,60,20,.55);border:1px solid rgba(255,217,138,.5);border-radius:8px;padding:3px 10px;margin-bottom:5px;display:inline-block}
 #headBtns{display:flex;gap:6px;flex-wrap:wrap}
 #headBtns button{flex:1;padding:5px 2px;font-size:11px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.06);color:#fff;border-radius:8px;cursor:pointer;white-space:nowrap}
 #headBtns button.end{border-color:#ff9db1;color:#ffc4d1;font-weight:bold}
@@ -158,6 +158,7 @@ p.sub{font-size:12px;opacity:.8;margin-bottom:12px;line-height:1.7}
 #next{position:absolute;right:16px;bottom:12px;font-size:12px;opacity:.8;animation:bob 1.2s infinite}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
 #choices{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));display:none;flex-direction:column;gap:12px;padding:0 24px;z-index:5}
+.princessStatus{font-size:13px;font-weight:normal;color:#d8ccff;margin-left:10px;white-space:nowrap}
 #statBar{font-size:11px;color:#d8ccff;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #novelStatBar{position:absolute;top:calc(54px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:6;background:rgba(5,10,26,.72);border:1px solid rgba(255,217,138,.4);color:#ffe9c4;border-radius:999px;padding:3px 12px;font-size:11px;white-space:nowrap;max-width:96vw;overflow:hidden;text-overflow:ellipsis}
 .miniBar{display:inline-block;width:32px;height:6px;background:rgba(255,255,255,.18);border-radius:3px;vertical-align:middle;overflow:hidden;margin:0 2px}
@@ -279,6 +280,7 @@ input[type="time"]{font-size:17px;padding:10px 12px;border-radius:8px;border:1px
 <div id="app">
 <header>
 <button id="backBtn" type="button" style="display:none">← 戻る</button>
+<button id="ovBackBtn" type="button" style="display:none">← 戻る</button>
 <div id="dayLine">— 日目</div>
 <div id="moneyLine"></div> <div id="statBar"></div>
 <div id="headBtns">
@@ -662,7 +664,7 @@ function macoAskStage(q) { // 姫→MACO回答段階（仮置き閾値。寂し�
   return score >= 220 ? "段階5" : score >= 170 ? "段階4" : score >= 120 ? "段階3" : score >= 70 ? "段階2" : "段階1";
 }
 function openMacoAskTopics() {
-  pushNav(() => backToTalk(), "talk"); $("novel").style.display = "none";
+  talkNav(); // 左上戻る＝店内
   S.macoAskRead = S.macoAskRead || {};
   const items = [{ label:"店内に戻る", note:"MACOとの会話に戻る", onClick:() => backToTalk() }];
   MACO_DATA.playerQuestions.forEach(q => {
@@ -764,7 +766,7 @@ function macoAfterPhase(before) { // 誘いも誘われも完全ランダム（u
     });
     return;
   }
-  show('<h2 class="phase">' + S.day + ' 日目・夜 — 店の外で</h2><div class="evtext">店を出る前に、少しだけ迷う。今夜、このまま帰る？　それとも――</div><div class="btns"><button type="button" class="primary" id="askAfter">アフターに誘う</button><button type="button" id="noAfter">今日は帰る</button></div>');
+  noNav(); show('<h2 class="phase">' + S.day + ' 日目・夜 — 店の外で</h2><div class="evtext">店を出る前に、少しだけ迷う。今夜、このまま帰る？　それとも――</div><div class="btns"><button type="button" class="primary" id="askAfter">アフターに誘う</button><button type="button" id="noAfter">今日は帰る</button></div>');
   $("noAfter").onclick = () => resultPhase(before);
   $("askAfter").onclick = () => {
     if (Math.random() * 100 < 50) { const motive = pick(MACO_DATA.after); record("player", true, motive); afterSuccessEffects("player");
@@ -1063,7 +1065,7 @@ const SKIP_ACTIONS = [
 { id: "study", label: "勉強する", note: "目指す資格がある時だけ進む。お金が足りない日・対象がない日は何もしない" },
 { id: "none", label: "何もしない", note: "昼行動なし（行かない夜の体力回復+15だけ）" }
 ];
-function openSkipDays() { pushNav(() => startDay(), "day");
+function openSkipDays() { dayNav();
 if (!S.firstVisitDone) { dayMsg = "初回の来店が終わるまでは、まだ飛ばせない。"; startDay(); return; }
 const items = SKIP_ACTIONS.map(a => ({ label: a.label, note: a.note, onClick: () => {
 const inp = document.getElementById("skipDaysInput");
@@ -1072,7 +1074,7 @@ if (!n || n < 1) n = 1;
 if (n > 60) n = 60;
 confirmSkipDays(n, a);
 }}));
-show('<h2 class="phase">次の来店日まで飛ばす</h2>' +
+show('<h2 class="phase">' + S.day + ' 日目・昼 — 次の来店日まで飛ばす' + princessStatusHtml() + '</h2>' +
 '<div class="evtext">何日飛ばす？　入力した日数ぶん先の日の昼に着くよ。\nその間、毎日繰り返す昼行動を下から1つ選んでね。\n\n・放置収入は入らない\n・' + HOST.name + 'はその間も自力で売上を立てる（約590日でNo.1になるペース）\n・行かない日が続くので、' + (isIku()? HOST.name + 'の退屈は下がっていく': HOST.name + 'の病み度は上がっていく') + '\n・途中の友人・会社の予定や、' + HOST.name + 'からの連絡イベントは飛ばされる\n・給料日が途中にあれば月収は入り、金融の利子は毎日つく</div>' +
 '<p class="sub">飛ばす日数（1〜60）</p><div class="btns"><input type="number" id="skipDaysInput" min="1" max="60" value="7" style="width:120px;font-size:18px;padding:8px"></div>' +
 btnList(items) +
@@ -1089,7 +1091,7 @@ if (dayOfMonth(d) === HOST_CONTACT.closingDay) evs.push(d + "日目：締め日�
 }
 return evs;
 }
-function confirmSkipDays(n, a, showDetail) {
+function confirmSkipDays(n, a, showDetail) { setNav([{ fn: () => startDay(), tag: "day" }, { fn: () => openSkipDays(), tag: "skip" }]); // 左上戻る＝飛ばす設定へ
 const evs = skipEventsInRange(n);
 const items = [
 { label: n + "日飛ばす（昼行動：" + a.label + "）", note: (S.day + n) + "日目の昼に着く", onClick: () => executeSkipDays(n, a.id) }
@@ -1139,7 +1141,7 @@ if (isQualified(ti)) { tot.notes.push("「" + JOBS[ti].name + "」の資格が�
 }
 }
 }
-function executeSkipDays(n, actionId) {
+function executeSkipDays(n, actionId) { noNav();
 const p = S.player;
 const startDayNo = S.day;
 const beforeMoney = p.money, beforeStamina = p.stamina, beforeMental = p.mental;
@@ -1813,6 +1815,7 @@ const base = isIku()? IKU_CHAMPAGNE_CALL: isMaco()? "「シャンパンコール
 return tier === "all"? base.replace("シャンパンコール！", "オールコール！"): base;
 }
 function showChampagneCallScreen(opts) { // opts: {price, special, isTower, reactionText, beforeRank, nightBefore}
+orderNav(opts.beforeRank, opts.nightBefore, true); // コール/反応画面の左上戻る＝注文画面へ
 const tier = champagneCallTier(opts.price || 0);
 const call = opts.special? null: champagneCallThanks(opts.price); // 特別イベント優先：感謝・結びは重ねない
 if (call) saveGame(true); // 連続回避用の直出台詞を保存する
@@ -3075,8 +3078,34 @@ function show(html) { $("mainArea").innerHTML = subUser(html); renderHeader(); r
 let navStack = [];
 function pushNav(fn, tag) { if (navStack.length && navStack[navStack.length - 1].tag === tag) navStack[navStack.length - 1].fn = fn; else navStack.push({ fn: fn, tag: tag }); updateBackBtn(); }
 function clearNav() { navStack = []; updateBackBtn(); }
-function updateBackBtn() { const b = $("backBtn"); if (b) { b.style.display = navStack.length? "inline-block": "none"; b.onclick = () => goBack(); } }
+function updateBackBtn() { const b = $("backBtn"); if (b) { b.style.display = navStack.length? "inline-block": "none"; b.onclick = () => goBack(); } syncOvBack(); }
+function hideNovel() { const n = $("novel"); if (n) n.style.display = "none"; }
+function setNav(entries) { hideNovel(); navStack = entries; updateBackBtn(); }
+function dayNav() { setNav([{ fn: () => startDay(), tag: "day" }]); } // 昼のサブ画面→昼
+function limeNav() { setNav([{ fn: () => startDay(), tag: "day" }, { fn: () => openLime(), tag: "lime" }]); } // LIME内→LIME→昼
+function talkNav() { setNav([{ fn: () => backToTalk(), tag: "talk" }]); } // 質問→店内
+function noNav() { hideNovel(); clearNav(); } // 進行画面（決定を迂回させない）: 左上戻るは出さない
+/* 状態・思い出・料金・図鑑・セーブ等のオーバーレイ用左上戻る。
+   オーバーレイ(z-index:50)はヘッダー(z-index:30)を覆うため、通常の戻るは押せない。
+   一番上のオーバーレイだけ閉じるボタンを最前面に出す。名前入力(nameOv)は必須なので出さない。 */
+const OVERLAY_IDS = ["statusOv", "hoursOv", "dateOv", "memoryOv", "catalogOv", "priceOv", "logOv", "endOv", "saveOv", "saveTextOv"];
+function syncOvBack() {
+  const b = $("ovBackBtn"); if (!b) return;
+  const open = OVERLAY_IDS.filter(id => { const el = $(id); return el && el.style.display && el.style.display !== "none"; });
+  b.style.display = open.length? "inline-block": "none";
+  b.onclick = () => { const el = $(open[open.length - 1]); if (el) el.style.display = "none"; syncOvBack(); };
+}
+document.addEventListener("click", () => { setTimeout(syncOvBack, 0); }); // オーバーレイ開閉のたびに左上戻るを同期
 function goBack() { const e = navStack.pop(); updateBackBtn(); if (e) e.fn(); }
+/* 注文系画面の左上「戻る」: pushNavの積み重ねだと、カテゴリ→注文画面へ戻った後も
+   スタックに「注文画面へ」が残り、左上を押すと同じ注文画面が再表示されて死んで見える。
+   そのため注文系の各画面は表示のたびに戻り先を確定させる（注文=[店内]、カテゴリ/反応=[店内,注文]）。 */
+function orderNav(beforeRank, nightBefore, backToOrder) {
+const novel = $("novel"); if (novel) novel.style.display = "none"; // ノベル面(z-index上位)がヘッダーを覆って戻るを押せなくする事故防止
+navStack = [{ fn: () => backToTalk(), tag: "talk" }];
+if (backToOrder) navStack.push({ fn: () => orderPhase(beforeRank, nightBefore), tag: "order" });
+updateBackBtn();
+}
 function btnList(items, offset) {
 return '<div class="btns">' + items.map((b, i) =>
 '<button type="button" data-i="' + ((offset || 0) + i) + '"' + (b.cls? ' class="' + b.cls + '"': "") + (b.disabled? " disabled": "") + ">" +
@@ -3104,7 +3133,8 @@ return rows.length? rows.join("\n"): "変動なし";
 
 /* ---------- 1日の流れ ---------- */
 let dayMsg = "";
-function startDay() { setBgmScene("chill"); clearNav();
+function princessStatusHtml(){ if(!S||!S.player) return ""; const p=S.player; return ' <span class="princessStatus">体力 ' + p.stamina + '／メンタル ' + (p.mental==null?100:p.mental) + '</span>'; }
+function startDay() { setBgmScene("chill"); hideNovel(); clearNav();
 checkEndings();
 if (S.player.stamina <= 0 && !(S.bedriddenDays > 0) && !S.bedriddenToday) { S.bedriddenDays = 2; S.faintCount = (S.faintCount || 0) + 1; addMemory("体力が尽きて、寝込んでしまった。"); }
 S.bedriddenToday = (S.bedriddenDays || 0) > 0;
@@ -3146,7 +3176,7 @@ if (S.day % PAYDAY_INTERVAL === 0) {
 flavor += '<div class="evtext">' + (S.day % PAYDAY_INTERVAL === 0? "今日は給料日。夜の結果で " + yen(effSalary()) + " が入る予定。": "次の給料日まであと " + (PAYDAY_INTERVAL - (S.day % PAYDAY_INTERVAL)) + " 日（" + yen(effSalary()) + " 入る予定）。") + '</div>';
 }
 const j = job();
-show('<h2 class="phase">' + S.day + ' 日目・昼</h2>' +
+show('<h2 class="phase">' + S.day + ' 日目・昼' + princessStatusHtml() + '</h2>' +
 '<p class="sub">生活の時間。スマホのアイコンを選んでね。お仕事は各1日1回まで。生活行動を1つ選ぶと夜に進みます。</p>' +
 flavor + (dayMsg ? '<div class="evtext">' + dayMsg + "</div>" : "") +
 ((S.pendingBack && S.pendingBack.day <= S.day && !S.syncSkip) ? '<div class="btns"><button type="button" class="primary" id="backstageBtn">昨夜のバックヤードを読む</button></div>' : "") +
@@ -3186,7 +3216,7 @@ const slideCls = (typeof lastPhoneDay !== "undefined" && lastPhoneDay !== S.day)
 if (typeof lastPhoneDay !== "undefined") lastPhoneDay = S.day;
 let h = '<div class="phone' + slideCls + '"><span class="phBtn bL1"></span><span class="phBtn bL2"></span><span class="phBtn bR"></span><div class="phoneScreen">' +
 '<div class="phoneBar"><span class="phTime">9:00</span><span class="phIsland"><span class="phCam"></span></span><span class="phRight"><span class="phSig"><i></i><i></i><i></i><i></i></span><span class="phBat"><i></i></span></span></div>' +
-'<div class="phoneDay">' + S.day + '日目 ・ 昼</div><div class="apps">';
+'<div class="phoneDay">' + S.day + '日目 ・ 昼' + princessStatusHtml() + '</div><div class="apps">';
 h += appIcon("idle", APP_ICONS.clock, "放置分", "linear-gradient(145deg,#4a90d9,#2b5ea7)", { off: S.dayFlags.idle, dot: !S.dayFlags.idle && pend.amount > 0 });
 h += appIcon("gwork", APP_ICONS.bag, "お仕事", "linear-gradient(145deg,#d9904a,#a75e2b)", { off: S.dayFlags.gameWork, dot: !S.dayFlags.gameWork });
 h += appIcon("lime", APP_ICONS.lime, "LIME", "#06C755", { off: S.day <= 1, dot: limeN > 0 });
@@ -3313,7 +3343,7 @@ const inc = (S.stats && typeof S.stats.income === "number") ? S.stats.income : (
 return !!S.nightUnlocked || (spent >= 50000 && spent > inc);
 }
 function openRecoveryMenu() {
-pushNav(() => startDay(), "day");
+dayNav();
 const p = S.player;
 const byId = id => DAY_ACTIONS.find(a => a.id === id);
 const mk = (id, disabled, why) => { const a = byId(id); return { label: a.label, note: a.note + (why? "（" + why + "）": ""), disabled: !!disabled, onClick: () => doDayAction(a) }; };
@@ -3324,11 +3354,11 @@ mk("friendPlay", (p.friends || 0) <= 0 || p.money < 2000, (p.friends || 0) <= 0?
 mk("walk", false),
 mk("beauty", p.money < 5000, p.money < 5000? "お金が足りない": "")
 ];
-show('<h2 class="phase">休む・回復</h2><p class="sub">昼の生活アクションを1つ使う。体力 ' + p.stamina + '／メンタル ' + (p.mental == null? 100: p.mental) + '</p>' + btnList(items) + '<div class="btns" style="margin-top:14px"><button type="button" id="recBack">やめておく</button></div>');
+show('<h2 class="phase">' + S.day + ' 日目・昼 — 休む・回復' + princessStatusHtml() + '</h2><p class="sub">昼の生活アクションを1つ使う。体力 ' + p.stamina + '／メンタル ' + (p.mental == null? 100: p.mental) + '</p>' + btnList(items) + '<div class="btns" style="margin-top:14px"><button type="button" id="recBack">やめておく</button></div>');
 wireBtns(items);
 $("recBack").onclick = () => startDay();
 }
-function openJobList() { S.nightUnlockSeen = true; pushNav(() => startDay(), "day");
+function openJobList() { S.nightUnlockSeen = true; dayNav();
 const cur = S.player.jobIndex;
 const mk = (j, i) => {
 const isCur = i === cur;
@@ -3351,7 +3381,7 @@ return { label, note, disabled, onClick };
 };
 const pro = [], night = [];
 JOBS.forEach((j, i) => { (j.route === "night" ? night : pro).push(mk(j, i)); });
-let jobHtml = '<h2 class="phase">転職する</h2>' +
+let jobHtml = '<h2 class="phase">' + S.day + ' 日目・昼 — 転職する' + princessStatusHtml() + '</h2>' +
 '<p class="sub">夜の仕事は決めたら即。資格の仕事は、勉強とお金がかかる。勤務時間の設定は今のまま引き継がれる。</p>' +
 '<p class="sub">―― 昼の仕事</p>' + btnList(pro, 0);
 if (S.nightJobsRevealed) jobHtml += '<p class="sub" style="margin-top:14px">―― 夜の仕事</p>' + btnList(night, pro.length);
@@ -3373,17 +3403,39 @@ dayMsg = "「" + JOBS[i].name + "」を目指して勉強をはじめる。あ�
 saveGame(true);
 startDay();
 }
-function doStudy() {
+const STUDY_STAMINA_COST = 12; // 勉強1回の体力消費（既存値）
+function doStudy() { // 勉強タップ時はまず確認画面を開く（所持金・現在の体力・体力消費を表示）
+dayNav();
+const t = studyTarget(), p = S.player;
+const j = (t >= 0 && JOBS[t] && JOBS[t].studySessions) ? JOBS[t] : null;
+let reason = "";
+if (!j) reason = "目指す資格がまだない。転職画面で資格の仕事を選ぶと、勉強をはじめられる。";
+else if (isQualified(t)) reason = "「" + j.name + "」の勉強はもう完了している。転職画面から就ける。";
+else if (p.money < j.studyCost) reason = "勉強のお金が足りない（1回 " + yen(j.studyCost) + "）。";
+const canStudy = !!j && !reason;
+let html = '<h2 class="phase">' + S.day + ' 日目・昼 — 勉強' + princessStatusHtml() + '</h2>' +
+(j ? '<p class="sub">「' + j.name + '」の資格まで、あと' + Math.max(0, j.studySessions - studyProg(t)) + '回（' + studyProg(t) + '／' + j.studySessions + '回）</p>' : '') +
+'<div class="evtext">所持金：' + yen(p.money) + '\n現在の体力：' + p.stamina + '／100\n体力消費：-' + STUDY_STAMINA_COST + '（勉強1回）' +
+(j ? '\n受講料：' + yen(j.studyCost) + '（勉強1回）' : '') + '</div>' +
+(reason ? '<div class="evtext">' + reason + '</div>' : '') +
+'<div class="btns" style="margin-top:14px">' +
+(canStudy ? '<button type="button" class="primary" id="studyGo">勉強する</button>' : '') +
+'<button type="button" id="studyBack">やめておく</button></div>';
+show(html);
+if (canStudy) $("studyGo").onclick = () => executeStudy();
+$("studyBack").onclick = () => startDay();
+}
+function executeStudy() {
 const t = studyTarget();
 if (t < 0 || !JOBS[t] || !JOBS[t].studySessions) { dayMsg = "目指す資格がまだない。転職画面で資格の仕事を選ぶと、勉強をはじめられる。"; startDay(); return; }
 const j = JOBS[t], p = S.player;
 if (isQualified(t)) { dayMsg = "「" + j.name + "」の勉強はもう完了している。転職画面から就ける。"; startDay(); return; }
 if (p.money < j.studyCost) { dayMsg = "勉強のお金が足りない（1回 " + yen(j.studyCost) + "）。"; startDay(); return; }
 p.money -= j.studyCost;
-p.stamina = clamp(p.stamina - 12, 0, 100);
+p.stamina = clamp(p.stamina - STUDY_STAMINA_COST, 0, 100);
 if (!S.studyProgress) S.studyProgress = {};
 S.studyProgress[t] = studyProg(t) + 1;
-let msg = "「" + j.name + "」の勉強をした。（教材・講座代 -" + yen(j.studyCost) + "／体力 -12）";
+let msg = "「" + j.name + "」の勉強をした。（教材・講座代 -" + yen(j.studyCost) + "／体力 -" + STUDY_STAMINA_COST + "）";
 if (isQualified(t)) {
 msg += "\nついに資格が取れた！　転職画面から「" + j.name + "」に就ける。";
 addMemory("勉強を終えて「" + j.name + "」の資格を取った。");
@@ -3440,6 +3492,7 @@ saveGame(true);
 return (S.papaMail && !S.papaMail.none && !S.papaMail.read)? S.papaMail: null;
 }
 function openPapaMail() {
+limeNav(); // 左上戻る＝LIMEへ
 const mail = limePapaMail(); if (!mail) { openLime(); return; }
 const papa = S.papas.find(x => x.id === mail.papaId) || { name: "パパ", age: "" };
 mail.read = true; saveGame(true);
@@ -3450,7 +3503,7 @@ $("papaMailBack").onclick = () => openLime();
 }
 /* 副業・パパ活は、通い始めてからLIMEの広告経由でしか始められない（user指定） */
 function openGigStart(kind) {
-pushNav(() => startDay(), "day");
+dayNav(); // 広告画面の左上戻る＝昼（画面内の「やめておく」と同じ）
 if (kind === "care") {
 const back2 = '<div class="btns"><button type="button" id="gigBackBtn">やめておく</button></div>';
 show('<h2 class="phase">心のケア・カウンセリング</h2><div class="evtext">無理が続いているあなたへ。心療内科とカウンセリングの案内。\n治療を受けるとメンタルが85まで回復する（費用 20,000 C）。</div>' +
@@ -3477,7 +3530,7 @@ show('<h2 class="phase">' + g.name + '（広告）</h2><div class="evtext">' + g
 $("gigStartBtn").onclick = () => { setGig(kind, true); addMemory("LIMEの広告から、副業「" + g.name + "」をはじめた。"); saveGame(true); dayMsg = "副業「" + g.name + "」をはじめた。お仕事をした日に収入がその場で即金で入る。……職場にだけは、バレないように。"; startDay(); };
 $("gigBackBtn").onclick = () => startDay();
 }
-function openLime() { pushNav(() => startDay(), "day");
+function openLime() { dayNav(); // LIMEトップの左上戻る＝昼
 const list = limePending();
 let rows = "";
 if (!list.length) rows = '<div class="evtext">新しいメッセージはない。</div>';
@@ -3502,7 +3555,7 @@ const pm = limePapaMail();
 if (pm) { const papa = S.papas.find(x => x.id === pm.papaId) || { name: "パパ", age: "" };
 rows += '<button type="button" class="limeRow" data-papa="1"><span class="limeAva" style="background:#e08a3c">' + papa.name.charAt(0) + '</span>' +
 '<span class="limeBody"><span class="limeName">' + papa.name + "（" + papa.age + "）" + '</span><br><span class="limePrev">' + pm.text + '</span></span><span class="limeDot"></span></button>'; }
-show('<h2 class="phase">LIME</h2>' + rows +
+show('<h2 class="phase">' + S.day + ' 日目・昼 — LIME' + princessStatusHtml() + '</h2>' + rows +
 '<div class="btns"><button type="button" id="limeBack">もどる</button></div>');
 document.querySelectorAll("[data-ad]").forEach(btn => { btn.onclick = () => openGigStart(ads[Number(btn.dataset.ad)].kind); });
 document.querySelectorAll("[data-papa]").forEach(btn => { btn.onclick = () => openPapaMail(); });
@@ -3511,15 +3564,16 @@ $("limeBack").onclick = () => startDay();
 document.querySelectorAll("[data-lime]").forEach(btn => {
 btn.onclick = () => {
 const m = list[Number(btn.dataset.lime)];
-if (m.type === "booking") showBooking(m.bk);
-else if (m.type === "lunch") showCompanyEvent(COMPANY_EVENTS.lunch, false);
-else if (m.type === "drink") { S.limeReturn = true; showCompanyEvent(COMPANY_EVENTS.drink, true); }
-else if (m.type === "friend") { const ev = friendEventToday(); S.lastFriendEventDay = S.day; S.limeReturn = true; saveGame(true); showFriendEvent(ev); }
+if (m.type === "booking") showBooking(m.bk, true);
+else if (m.type === "lunch") showCompanyEvent(COMPANY_EVENTS.lunch, false, true);
+else if (m.type === "drink") { S.limeReturn = true; showCompanyEvent(COMPANY_EVENTS.drink, true, true); }
+else if (m.type === "friend") { const ev = friendEventToday(); S.lastFriendEventDay = S.day; S.limeReturn = true; saveGame(true); showFriendEvent(ev, true); }
 else if (m.type === "host") limeHostView(m.contact);
 };
 });
 }
 function limeHostView(contact) {
+limeNav(); // 左上戻る＝LIMEへ（連絡は未読のまま残る）
 show('<h2 class="phase">LIME — ' + HOST.name + '</h2>' +
 '<div class="evtext">' + contact.data.contact + "</div>" +
 '<div class="btns"><button type="button" class="primary" id="limeAck">わかった</button></div>');
@@ -3627,7 +3681,7 @@ else if (a.id === "friendPlay") { p.money -= 2000; d.money = -2000; const before
 else if (a.id === "walk") { const before = p.stamina; p.stamina = clamp(p.stamina + 10, 0, 100); d.stamina = p.stamina - before; p.mental = clamp((p.mental == null? 100: p.mental) + 18, 0, 100); extra += "\n（メンタル+18）"; }
 else if (a.id === "beauty") { p.money -= 5000; d.money = -5000; p.mental = clamp((p.mental == null? 100: p.mental) + 30, 0, 100); extra += "\n（メンタル+30）"; }
 saveGame(true);
-show('<h2 class="phase">' + S.day + ' 日目・昼</h2>' +
+show('<h2 class="phase">' + S.day + ' 日目・昼' + princessStatusHtml() + '</h2>' +
 '<div class="evtext">' + pick(a.texts) + extra + "</div>" +
 '<div class="delta">' + deltaHtml(d) + "</div>" +
 btnList([{ label: "夜へ進む", note: "", onClick: toNight}]));
@@ -3700,7 +3754,8 @@ if (!S.companyDays.includes(S.day)) return null;
 return S.companyKinds[S.day] || null;
 }
 // 会社の付き合いの画面（isNight=true の飲み会は、行くとその夜が終わる）
-function showCompanyEvent(ev, isNight) {
+function showCompanyEvent(ev, isNight, fromLime) {
+if (fromLime) limeNav(); else noNav();
 const p = S.player;
 const canPay = p.money >= ev.cost;
 const items = [
@@ -3725,7 +3780,7 @@ if (isNight) {
 let text = ev.goText;
 if (hostContactFor() && S.bookingDay !== S.day) { applyInner(INNER_RULES.bookingPrivate); text += "\n" + hostMissText(); addMemory("ブッキング：私生活（会社の飲み会）を優先し、彼の大事な夜を逃した。");}
 text += "\n" + applySelfSales();
-show('<h2 class="phase">' + S.day + ' 日目・夜</h2>' +
+noNav(); show('<h2 class="phase">' + S.day + ' 日目・夜</h2>' +
 '<div class="evtext">' + text + "</div>" +
 '<div class="delta">' + deltaHtml({ money: -ev.cost, raise: ev.raiseGain }) + "</div>" +
 '<div class="btns"><button type="button" class="primary" id="toResult">結果へ</button></div>');
@@ -3762,6 +3817,7 @@ return "彼は「" + c.data.label + "」の夜に、あなたが来るのを待�
 }
 // 連絡の表示。進むと（イベント日・締め日なら）専用シーンと売上ブーストをその夜にセットする
 function showHostContact(contact, done) {
+noNav();
 show('<h2 class="phase">' + S.day + ' 日目・夕方 — 彼からの連絡</h2>' +
 '<div class="evtext">' + contact.data.contact + "</div>" +
 '<div class="btns"><button type="button" class="primary" id="toNight2">夜へ進む</button></div>');
@@ -3791,7 +3847,8 @@ else { const fe = friendEventToday(); if (fe) priv = { type: "friend", ev: fe };
 if (!priv) return null;
 return { contact, priv };
 }
-function showBooking(bk) {
+function showBooking(bk, fromLime) {
+if (fromLime) limeNav(); else noNav();
 const contact = bk.contact, priv = bk.priv, p = S.player;
 const privText = priv.type === "company" ? priv.ev.invite : priv.ev.text;
 const privName = priv.type === "company" ? "会社の飲み会" : priv.ev.friend + "の誘い";
@@ -3881,7 +3938,8 @@ const contact = hostContactFor();
 if (contact && S.hostContactDay !== S.day) { showHostContact(contact); return;}
 nightPhase();
 }
-function showFriendEvent(ev) {
+function showFriendEvent(ev, fromLime) {
+if (fromLime) limeNav(); else noNav();
 const items = [
 { label: "遊びに行く", note: "遊び代 " + yen(-ev.playMoney) + "／体力+" + ev.playStamina + "／友達との関係+" + ev.playRel + "（今夜は店に行けない）",
 onClick: () => doFriendPlay(ev)},
@@ -3904,7 +3962,7 @@ changeFriendRel(ev.playRel);
 const d = { money: -spend, stamina: p.stamina - beforeStamina, friendRel: ev.playRel };
 addMemory(ev.friend + "と遊びに行った。その夜は店に行かなかった。");
 saveGame(true);
-show('<h2 class="phase">' + S.day + ' 日目・夜</h2>' +
+noNav(); show('<h2 class="phase">' + S.day + ' 日目・夜</h2>' +
 '<div class="evtext">' + ev.playText + "\n" + applySelfSales() + "</div>" +
 '<div class="delta">' + deltaHtml(d) + "</div>" +
 '<div class="btns"><button type="button" class="primary" id="toResult">結果へ</button></div>');
@@ -3988,6 +4046,7 @@ papaNightState = { before: JSON.parse(JSON.stringify(S.host)), meets: 0, dated: 
 papaNightScreen("今夜は店には行かず、パパ活に時間を使う。");
 }
 function papaNightScreen(msg) {
+noNav();
 const p = S.player, ns = papaNightState;
 const names = S.papas.length? S.papas.map(x => { const r = papaRosterEntry(x.id); return x.name + "（" + x.age + (r? "・" + r.job: "") + "）"; }).join("、"): "（まだいない）";
 const items = [];
@@ -4029,6 +4088,7 @@ saveGame(true);
 papaNightScreen(text);
 }
 function papaDateMenu(papa) {
+setNav([{ fn: () => papaNightScreen("誰とどう過ごす？"), tag: "papa" }]); // 左上戻る＝パパ活トップへ
 ensurePapaState(papa);
 const r = papaRosterEntry(papa.id);
 const d = r? r.drain: 1;
@@ -4114,7 +4174,7 @@ if (kind === "overnight") { papaNightFinish(text); return; }
 papaNightScreen(text);
 }
 
-function papaNightFinish(extraText) {
+function papaNightFinish(extraText) { noNav();
 const ns = papaNightState; const before = ns.before; const p = S.player;
 S.absentStreak = (S.absentStreak || 0) + 1;
 applyAbsentNight();
@@ -4151,6 +4211,7 @@ $("toResult").onclick = () => resultPhase(before);
 
 /* ---------- 夜：今日はお店に行くかどうか ---------- */
 function nightPhase() {
+noNav();
 const p = S.player;
 if (S.day === 1 && !S.firstVisitDone) { goClub(); return; } // 1日目の夜は問答無用で初回（user決定）
 setBgmScene("chill"); // 店に入る前（行くかどうかを選ぶ画面）はチル
@@ -4167,7 +4228,7 @@ show('<h2 class="phase">' + S.day + ' 日目・夜 — 今日はお店に行く�
 wireBtns(items);
 }
 
-function skipNight() {
+function skipNight() { noNav();
 const before = JSON.parse(JSON.stringify(S.host)); // 行かない日は売上などの数値は動かない
 const p = S.player;
 const ev = pick(isIku()? IKU_SKIP_NIGHT_EVENTS: SKIP_NIGHT_EVENTS);
@@ -4183,7 +4244,7 @@ if (S.nightSceneId) { text += "\n" + hostMissText(); applyInner({ trust: -2, yam
 text += "\n" + applySelfSales();
 addMemory("店に行かなかった（彼の様子：" + ev.short + "）");
 saveGame(true);
-show('<h2 class="phase">' + S.day + ' 日目・夜</h2>' +
+noNav(); show('<h2 class="phase">' + S.day + ' 日目・夜</h2>' +
 '<div class="evtext">' + text + "</div>" +
 '<div class="delta">' + deltaHtml({ stamina: p.stamina - beforeStamina }) + "</div>" +
 '<div class="btns"><button type="button" class="primary" id="toResult">結果へ</button></div>');
@@ -4318,8 +4379,9 @@ case "champagne": case "bottle": { const r = goalMoneyRemaining(g); if (r === nu
 }
 return "";
 }
-function openGoals(intro) { pushNav(() => startDay(), "day"); renderGoals(intro, null); }
+function openGoals(intro) { renderGoals(intro, null); }
 function renderGoals(intro, picker) {
+if (picker) setNav([{ fn: () => startDay(), tag: "day" }, { fn: () => renderGoals(intro, null), tag: "goals" }]); else dayNav();
 let items = [], html = "";
 if (!picker) {
 html = '<h2 class="phase">目標</h2>' +
@@ -6482,7 +6544,7 @@ courseSelectPhase(beforeRank, nightBefore);
 }
 
 // 入店時のコース選択（料金とTAXの扱いを、選ぶ前に確認できるようにする）
-function courseSelectPhase(beforeRank, nightBefore) {
+function courseSelectPhase(beforeRank, nightBefore) { noNav();
 if (S.stats.visits === 2 && !S.visitStyle) { playStyleScene(beforeRank, nightBefore); return; } // 2回目の来店で通い方を決める（user指定）
 const p = S.player, r = role();
 const items = [];
@@ -6529,8 +6591,8 @@ return;
 }
 startNightScene(beforeRank, nightBefore, intro);
 }
-function chooseFirstWarimono(beforeRank, nightBefore, intro) {
-const items = WARIMONO.map(w => ({ label: w.name, note: "初回セットで無料", onClick: () => confirmOrder({ title: w.name + "（初回セット）", subtotal: 0, onCancel: () => chooseFirstWarimono(beforeRank, nightBefore, intro), onConfirm: () => {
+function chooseFirstWarimono(beforeRank, nightBefore, intro) { noNav();
+const items = WARIMONO.map(w => ({ label: w.name, note: "初回セットで無料", onClick: () => confirmOrder({ title: w.name + "（初回セット）", subtotal: 0, noTalk: true, onCancel: () => chooseFirstWarimono(beforeRank, nightBefore, intro), onConfirm: () => {
 S.firstWarimono = w.name;
 addOrder(w.name + "（初回セット）", 0, w.name);
 addMemory("初回来店で、割りものに「" + w.name + "」を選んだ。");
@@ -7004,7 +7066,7 @@ const firstStop = isIku()? { name: "郁", text: "「注文、か。そう関係�
 playLines([firstStop], () => { openOrders(); });
 return;
 }
-pushNav(() => backToTalk(), "talk"); $("novel").style.display = "none"; orderPhase(nightCtx.beforeRank, nightCtx.nightBefore); }
+orderPhase(nightCtx.beforeRank, nightCtx.nightBefore); }
 function resumeTalk() { if (!S.night) return; clearNav(); talkMode = true; showNightHud(); updateNightInfo(); $("novel").style.display = "block"; const fr = takeFirstReact(); if (fr) { playLines(fr, null); return; } const pc = S.night.pendingChampagneLine; if (pc) { S.night.pendingChampagneLine = null; saveGame(true); playLines([{ name: HOST.name, text: pc }], null); return; } nextLine(); }
 
 
@@ -7284,8 +7346,7 @@ resumeTalk();
 });
 }
 function openIkuAskTopics() {
-pushNav(() => backToTalk(), "talk");
-$("novel").style.display = "none";
+talkNav(); // 左上戻る＝店内
 const bored = (S.host.boredom || 0) >= 60;
 const items = [{ label: "店内に戻る", note: "郁との会話に戻る", onClick: () => backToTalk() }];
 Object.keys(IKU_ASK).forEach(qid => {
@@ -7306,8 +7367,7 @@ function openAskTopics() {
 if (!S.night || !nightCtx) return;
 if (isIku()) return openIkuAskTopics();
 if (isMaco()) return openMacoAskTopics();
-pushNav(() => backToTalk(), "talk");
-$("novel").style.display = "none";
+talkNav(); // 左上戻る＝店内
 const asked = S.askedTopics || [];
 const items = [{ label: "店内に戻る", note: HOST.name + "との会話に戻る", onClick: () => backToTalk() }];
 ASK_TOPICS.forEach(tp => {
@@ -7432,19 +7492,23 @@ function playIkuInviteScene(before) { setBgmScene("chill"); // 会計後・店�
 }
 /* 注文確認（2026-12-21 user指示）: 商品タップで即確定せず、確認ボタンを挟む。全注文カテゴリ共通。 */
 function confirmOrder(opts) { // opts: {title, subtotal, note, img, onConfirm, onCancel}
+const novel = $("novel"); if (novel) novel.style.display = "none";
+while (navStack.length && navStack[navStack.length - 1].tag === "order-confirm") navStack.pop();
+navStack.push({ fn: () => opts.onCancel(), tag: "order-confirm" }); updateBackBtn(); // 左上戻る＝前の画面（カテゴリ/注文）へ
 const sub = opts.subtotal || 0;
 const priceLine = sub > 0? "小計 " + yen(sub) + "／TAX込み " + yen(taxIncl(sub)) + "／注文後の会計総額 " + yen(projectedBill(sub)): "無料（コースに含まれます）";
 const items = [
 { label: "注文する", note: opts.title, onClick: () => opts.onConfirm() },
-{ label: "やめる", note: "注文せずに戻る", onClick: () => opts.onCancel() },
-{ label: "店内に戻る", note: HOST.name + "との会話に戻る", onClick: () => backToTalk() }
+{ label: "やめる", note: "注文せずに戻る", onClick: () => opts.onCancel() }
 ];
+if (!opts.noTalk) items.push({ label: "店内に戻る", note: HOST.name + "との会話に戻る", onClick: () => backToTalk() });
 show('<h2 class="phase">' + S.day + ' 日目・夜 — 注文の確認</h2>' +
 '<div class="evtext">' + (opts.img? '<img class="buyImg" src="' + opts.img + '" alt="">': "") + opts.title + "\n" + priceLine + (opts.note? "\n" + opts.note: "") + "</div>" +
 billHtml() + btnList(items));
 wireBtns(items);
 }
 function orderPhase(beforeRank, nightBefore) {
+orderNav(beforeRank, nightBefore, false); // 左上戻る＝店内へ
 const p = S.player, n = S.night;
 const items = [
 { label: "シャンパンを入れる", note: "銘柄を選んで注文する（シャンパンコールの演出あり）",
@@ -7481,6 +7545,7 @@ function orderSupportItem(a, beforeRank, nightBefore) {
 const h = S.host;
 if (projectedBill(a.cost) > S.player.money) { orderPhase(beforeRank, nightBefore); return;} // 所持金不足は注文確定前に止める
 addOrder(a.label, a.cost);
+orderNav(beforeRank, nightBefore, true); // 反応画面の左上戻る＝注文画面へ
 h.confidence = clamp(h.confidence + a.confidence, 0, 100);
 h.trust = clamp(h.trust + a.trust, 0, 100);
 saveGame(true);
@@ -7491,14 +7556,14 @@ $("backOrder").onclick = () => orderPhase(beforeRank, nightBefore); $("backTalk"
 }
 
 /* ---------- 割りもの ---------- */
-function warimonoPhase(beforeRank, nightBefore) { pushNav(() => orderPhase(beforeRank, nightBefore), "order");
+function warimonoPhase(beforeRank, nightBefore) { orderNav(beforeRank, nightBefore, true); // 左上戻る＝注文画面へ
 const free = S.night.courseId === "first"; // 初回コースでは割りものが無料でセットになる
 const items = WARIMONO.map(w => {
 const over =!free && projectedBill(w.price) > S.player.money;
 return { label: w.name,
 note: free? "初回セットで無料（通常は小計 " + yen(w.price) + "）": "小計 " + yen(w.price) + "／TAX込み " + yen(taxIncl(w.price)) + (over? "（お金が足りない）": ""),
 disabled: over,
-onClick: () => confirmOrder({ title: w.name + (free? "（初回セット）": ""), subtotal: free? 0: w.price, onCancel: () => warimonoPhase(beforeRank, nightBefore), onConfirm: () => { addOrder(w.name + (free? "（初回セット）": ""), free? 0: w.price, w.name); const rl = free? null: pickOrderReaction({ price: w.price, kind: "warimono" }); saveGame(true); if (rl) { show('<h2 class="phase">' + S.day + ' 日目・夜 — 注文</h2><div class="evtext">' + HOST.name + "：" + quoteLine(rl) + '</div>' + billHtml() + '<div class="btns"><button type="button" class="primary" id="backOrder">注文を続ける／会計へ</button><button type="button" id="backTalk">店内に戻る</button></div>'); $("backOrder").onclick = () => orderPhase(beforeRank, nightBefore); $("backTalk").onclick = () => backToTalk(); } else orderPhase(beforeRank, nightBefore); } })};
+onClick: () => confirmOrder({ title: w.name + (free? "（初回セット）": ""), subtotal: free? 0: w.price, onCancel: () => warimonoPhase(beforeRank, nightBefore), onConfirm: () => { addOrder(w.name + (free? "（初回セット）": ""), free? 0: w.price, w.name); const rl = free? null: pickOrderReaction({ price: w.price, kind: "warimono" }); saveGame(true); if (rl) { orderNav(beforeRank, nightBefore, true); show('<h2 class="phase">' + S.day + ' 日目・夜 — 注文</h2><div class="evtext">' + HOST.name + "：" + quoteLine(rl) + '</div>' + billHtml() + '<div class="btns"><button type="button" class="primary" id="backOrder">注文を続ける／会計へ</button><button type="button" id="backTalk">店内に戻る</button></div>'); $("backOrder").onclick = () => orderPhase(beforeRank, nightBefore); $("backTalk").onclick = () => backToTalk(); } else orderPhase(beforeRank, nightBefore); } })};
 });
 items.push({ label: "戻る", note: "", onClick: () => orderPhase(beforeRank, nightBefore)});
 items.push({ label: "店内に戻る", note: HOST.name + "との会話に戻る", onClick: () => backToTalk() });
@@ -7509,7 +7574,7 @@ wireBtns(items);
 }
 
 /* ---------- セットドリンク（コース込み・無料） ---------- */
-function setDrinkPhase(beforeRank, nightBefore) { pushNav(() => orderPhase(beforeRank, nightBefore), "order");
+function setDrinkPhase(beforeRank, nightBefore) { orderNav(beforeRank, nightBefore, true); // 左上戻る＝注文画面へ
 const items = SET_DRINKS.map(d => ({ label: d.name, note: "コースに含まれます（無料）",
 onClick: () => confirmOrder({ title: d.name + "（セット）", subtotal: 0, onCancel: () => setDrinkPhase(beforeRank, nightBefore), onConfirm: () => { addOrder(d.name + "（セット）", 0, d.name); saveGame(true); orderPhase(beforeRank, nightBefore); } })}));
 items.push({ label: "戻る", note: "", onClick: () => orderPhase(beforeRank, nightBefore)});
@@ -7521,7 +7586,7 @@ wireBtns(items);
 }
 
 /* ---------- 焼酎・ボトルキープ ---------- */
-function shochuPhase(beforeRank, nightBefore) { pushNav(() => orderPhase(beforeRank, nightBefore), "order");
+function shochuPhase(beforeRank, nightBefore) { orderNav(beforeRank, nightBefore, true); // 左上戻る＝注文画面へ
 const items = SHOCHU.map(s => {
 const kept = S.keepBottles.find(b => b.shochuId === s.id && b.remaining > 0);
 const over = projectedBill(s.price) > S.player.money;
@@ -7543,7 +7608,7 @@ if (projectedBill(s.price) > S.player.money) { shochuPhase(beforeRank, nightBefo
 addOrder("焼酎「" + s.name + "」（キープボトル購入）", s.price, "焼酎「" + s.name + "」");
 S.keepBottles.push({ shochuId: s.id, name: s.name, type: s.type, remaining: 100, boughtDay: S.day, tag: "あなた"});
 addMemory("焼酎「" + s.name + "」を買って、キープボトルにした。");
-saveGame(true);
+saveGame(true); orderNav(beforeRank, nightBefore, true);
 show('<h2 class="phase">' + S.day + ' 日目・夜 — キープボトル</h2>' +
 '<div class="evtext">ボトルにあなたの名札が付けられ、店の棚にしまわれた。次に来た時も、このボトルが待っている。\n' + HOST.name + "：" + quoteLine(pickOrderReaction({ price: s.price, kind: "shochu" }) || "「{{user}}のボトル、俺がちゃんと見てるから」") + "</div>" + billHtml() +
 '<div class="btns"><button type="button" class="primary" id="backOrder">注文を続ける／会計へ</button><button type="button" id="backTalk">店内に戻る</button></div>');
@@ -7551,6 +7616,7 @@ $("backOrder").onclick = () => orderPhase(beforeRank, nightBefore); $("backTalk"
 }
 function useKeepBottle(b, beforeRank, nightBefore) {
 if (S.night.keepUsed || b.remaining <= 0) { orderPhase(beforeRank, nightBefore); return;}
+orderNav(beforeRank, nightBefore, true); // 左上戻る＝注文画面へ
 // キープボトルを使う時は割りものを購入する（2026-12-11 user指示）
 const free = S.night.courseId === "first";
 const items = WARIMONO.map(w => {
@@ -7561,7 +7627,7 @@ addOrder(w.name + (free? "（初回セット）": ""), free? 0: w.price, w.name)
 b.remaining = Math.max(0, b.remaining - KEEP_CONSUME_PER_VISIT);
 S.night.keepUsed = true;
 addMemory("キープボトル「" + b.name + "」を" + w.name + "で割って飲んだ（残量 " + b.remaining + "%）。");
-saveGame(true);
+saveGame(true); orderNav(beforeRank, nightBefore, true);
 show('<h2 class="phase">' + S.day + ' 日目・夜 — キープボトル</h2>' +
 '<div class="evtext">キープしていた「' + b.name + "」が出てきた。名札には「" + b.tag + "」と書かれている。" + w.name + "で割って、残量は " + b.remaining + "% になった。" + (isIku()? "\n郁：" + quoteLine(ikuOrderLine("keepUse")): "") + "</div>" + billHtml() +
 '<div class="btns"><button type="button" class="primary" id="backOrder">注文を続ける／会計へ</button><button type="button" id="backTalk">店内に戻る</button></div>');
@@ -7633,7 +7699,7 @@ $("toResult").onclick = () => { if (wasFirst && !S.openingInviteDone) { S.openin
 }
 
 /* ---------- シャンパン（専用メニュー） ---------- */
-function champagnePhase(beforeRank, nightBefore) { pushNav(() => orderPhase(beforeRank, nightBefore), "order");
+function champagnePhase(beforeRank, nightBefore) { orderNav(beforeRank, nightBefore, true); // 左上戻る＝注文画面へ
 const items = CHAMPAGNES.map(c => {
 const over = projectedBill(c.price) > S.player.money;
 return { label: c.name, img: imgUrl(c.image),
@@ -7694,7 +7760,7 @@ showChampagneCallScreen({ price: TOWER_PRICE, special: special, isTower: true, r
 }
 
 /* ---------- 飾りボトル（独立カテゴリー／コレクション） ---------- */
-function decorativePhase(beforeRank, nightBefore) { pushNav(() => orderPhase(beforeRank, nightBefore), "order");
+function decorativePhase(beforeRank, nightBefore) { orderNav(beforeRank, nightBefore, true); // 左上戻る＝注文画面へ
 const items = DECORATIVE_BOTTLES.map(d => {
 const over = projectedBill(d.price) > S.player.money;
 const cnt = (S.decorative || []).filter(x => x.id === d.id).length;
@@ -7717,7 +7783,7 @@ if (projectedBill(d.price) > p.money) { decorativePhase(beforeRank, nightBefore)
 addOrder("飾りボトル「" + d.name + "」", d.price); ikuOrderFx(d.id); // 売上には会計時に小計を反映（共通会計を通す）
 S.decorative.push({ id: d.id, name: d.name, day: S.day, price: d.price, role: roleName()}); // 購入日・金額・当時の役職を記録
 addMemory("飾りボトル「" + d.name + "」を買った。店の棚に飾られた。");
-saveGame(true);
+saveGame(true); orderNav(beforeRank, nightBefore, true);
 show('<h2 class="phase">' + S.day + ' 日目・夜 — 飾りボトル</h2>' +
 '<div class="evtext"><img class="buyImg" src="' + imgUrl(d.image) + '" alt="">' + "「" + d.name + "」が店の棚に飾られた。\n" + HOST.name + "：" + quoteLine(pickOrderReaction({ price: d.price, productId: d.id, kind: "decorative" }) || d.line) + "</div>" + billHtml() +
 '<div class="btns"><button type="button" class="primary" id="backOrder">注文を続ける／会計へ</button><button type="button" id="backTalk">店内に戻る</button></div>');
@@ -8116,7 +8182,7 @@ const SC = {
 { name: "", text: "笑っているのに、少しだけ圧があった。逃がしたくない、という顔だった。" } ] }
 };
 const ikuSc = isIku()? (IKU_AFTER_LINES[motive] || IKU_AFTER_LINES["営業"]): null;
-const sc = ikuSc? { still: ikuSc.still, mem: ikuSc.mem, lines: ikuSc.during.map(text => ({ name: "郁", text })) }: (SC[motive] || SC["営業"]);
+const sc = ikuSc? { still: ikuSc.still, mem: ikuSc.mem, lines: [{ name: "郁", text: ikuSc.during.join("\n") }] }: (SC[motive] || SC["営業"]); // 郁アフター中3本は改行でつないで一セリフ表示（タップ回数削減、2026-12-21 user指示）
 stillForce = sc.still; refreshStill();
 addMemory("アフターに行った（" + sc.mem + "）。");
 playLines(sc.lines, () => {
@@ -8163,7 +8229,7 @@ $("novel").style.display = "block";
 });
 return;
 }
-show('<h2 class="phase">' + S.day + ' 日目・夜 — 店の外で</h2>' +
+noNav(); show('<h2 class="phase">' + S.day + ' 日目・夜 — 店の外で</h2>' +
 '<div class="evtext">店を出る前に、少しだけ迷う。今夜、このまま帰る？　それとも――</div>' +
 '<div class="btns"><button type="button" class="primary" id="askAfter">アフターに誘う</button><button type="button" id="noAfter">今日は帰る</button></div>');
 $("noAfter").onclick = () => resultPhase(before);
@@ -8174,7 +8240,7 @@ else { record("player", false, null); playLines([{ name: HOST.name, text: iku? i
 }
 
 /* ---------- 結果 ---------- */
-function resultPhase(hostBefore) {
+function resultPhase(hostBefore) { noNav();
 setBgmScene("chill");
 stillForce = null; const _se = $("stillEl"); if (_se) _se.style.display = "none";
 const p = S.player, h = S.host;
@@ -8401,7 +8467,7 @@ S.limeInbox.push({ id: chosen.id, day: S.day, text: chosen.text });
 if (S.limeInbox.length > 200) S.limeInbox = S.limeInbox.slice(-200);
 }
 function openAinaLime() {
-pushNav(() => openLime(), "lime");
+limeNav(); // 左上戻る＝LIME→昼
 const msgs = S.limeInbox || [];
 let rows = msgs.length? "": '<div class="evtext">まだメッセージはない。</div>';
 msgs.slice(-50).reverse().forEach(m => { rows += '<div class="evtext" style="text-align:left">【' + m.day + '日目】' + m.text + '</div>'; });
@@ -8895,7 +8961,7 @@ addPage(0, false); typeStep();
 }
 
 /* ---------- 担当選択（NEW GAME時） ---------- */
-function showHostSelect() {
+function showHostSelect() { noNav();
 const items = [
 { label: "速水愛那（はやみ いとな）", note: "駆け出しホスト。必要とされたい男", onClick: () => chooseHost("aina") },
 { label: "永瀬郁（ながせ いく）", note: "自分の人生に夢中な男。評価・退屈・対抗心で動く", onClick: () => chooseHost("iku") },
@@ -8971,7 +9037,7 @@ const TUTORIAL_PAGES = [
 { title: "いつでもエンド", text: "「いつでもエンド＆zetaへ引っ越し」を押すと、ここまでのまとめテキストが出てくる。zetaに貼れば、この続きを会話で遊べる。\n押してもゲームは終わらないので、戻って続きを遊ぶこともできる。\n愛那がNo.1になったら強制エンディング、借金が合計1,000,000 Cに達したらバッドエンドになる。" },
 { title: "1日の流れ", text: "「放置分」と「お仕事」は、それぞれ1日1回まで。生活の行動（転職・勉強・食費を削る・借りる・休む）から1つ選ぶと、その日の昼は終わって、夕方になる。\n最後に、勤務時間（端末を触れない時間）を設定しよう。" }
 ];
-function showTutorialChoice() {
+function showTutorialChoice() { noNav();
 show('<h2 class="phase">チュートリアル</h2>' +
 '<p class="sub" style="white-space:pre-wrap">初めての夜が終わった。ここからは、昼に生活して、夜に彼を応援する毎日が始まる。\n昼の過ごし方と画面上のボタンの説明（チュートリアル）を受ける？</p>' +
 '<div class="btns"><button type="button" class="primary" id="tutYes">チュートリアルを受ける</button>' +
@@ -8993,6 +9059,7 @@ function showDayTutorial() {
 const pages = tutorialPagesForHost();
 let i = 0;
 function render() {
+if (i > 0) setNav([{ fn: () => { i--; render(); }, tag: "tut" }]); else noNav(); // 左上戻る＝前のページ
 const pg0 = pages[i]; const pg = Object.assign({}, pg0, { title: String(pg0.title).replace(/愛那/g, HOST.name), text: String(pg0.text).replace(/愛那/g, HOST.name) }); // チュートリアルも担当名連動
 const last = i === pages.length - 1;
 let h = '<h2 class="phase">' + pg.title + '（' + (i + 1) + '/' + pages.length + '）</h2>';
@@ -9008,7 +9075,7 @@ else { i++; render(); }
 render();
 }
 
-function showSetup() {
+function showSetup() { noNav();
 // 最初の仕事は事務職で固定（選ぶのは勤務時間＝リアルで端末を触れない時間だけ）
 const j = JOBS[0];
 S.player.jobIndex = 0;
@@ -9030,7 +9097,7 @@ showWorkHoursSetup();
 };
 }
 
-function showWorkHoursSetup() {
+function showWorkHoursSetup() { noNav();
 const j = job();
 show('<h2 class="phase">端末を触れない時間を設定してください</h2>' +
 '<p class="sub">リアルで端末を触れない時間帯（学校・仕事・寝ている間など）を設定してください。その時間帯にスマホを放置していると、勤務したことになってクレジット（C）が貯まります（上限は1日1シフト分）。事務職の目安（' + jobHoursText(j) + '）をプリセットしています。そのままでも、自分の生活に合わせてもOK。日付をまたぐ設定（例：22:00〜翌6:00）もできます。あとから「状態」画面でも変更できます。</p>' +
