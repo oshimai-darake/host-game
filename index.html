@@ -1817,7 +1817,7 @@ const tier = champagneCallTier(opts.price || 0);
 const call = opts.special? null: champagneCallThanks(opts.price); // 特別イベント優先：感謝・結びは重ねない
 if (call) saveGame(true); // 連続回避用の直出台詞を保存する
 const heading = opts.isTower? (tier === "all"? "シャンパンタワー — オールコール": "シャンパンタワー"): (tier === "all"? "オールコール": "シャンパンコール");
-const body = champagneCallShout(tier) + "\n" + HOST.name + "：" + opts.reactionText + (call? "\n" + HOST.name + "：" + call.line: "");
+const body = champagneCallShout(tier) + "\n" + HOST.name + "：" + quoteLine(opts.reactionText) + (call? "\n" + HOST.name + "：" + quoteLine(call.line): "");
 const render = closingLabel => {
 show('<h2 class="phase">' + S.day + ' 日目・夜 — ' + heading + '</h2>' +
 '<div class="evtext callFx">' + body + (closingLabel? "\n" + escT(S.player.name || "あなた") + "：" + closingLabel: "") + "</div>" + billHtml() +
@@ -4351,6 +4351,19 @@ if (gd) gd.onclick = () => { S.goalsChosen = true; saveGame(true); startDay(); }
 /* ---------- ノベル画面 ---------- */
 let novelQueue = [], novelDone = null, typing = null, fullText = "", novelBusy = false;
 /* 表情差分は2026-12-09に廃止（user決定）。台詞データの expr 指定は無効。 */
+/* ホスト台詞の鉤括弧統一（2026-12-21 user指示）: データ原文は変えず、表示時に外側の「」を正規化して必ず1組付ける。
+   地の文（name空）・姫の選択肢・他キャラの台詞は対象外。 */
+const HOST_LINE_NAMES = ["愛那", "郁", "MACO", "亜夢", "速水愛那", "永瀬郁", "紗雪亜夢", "唯世誠"];
+function quoteLine(text) {
+let s = String(text == null? "": text).trim();
+if (!s) return s;
+while (s.length >= 2 && s.startsWith("「") && s.endsWith("」")) s = s.slice(1, -1).trim();
+return "「" + s + "」";
+}
+function hostLineText(line) {
+const text = line && line.text || "";
+return (line && HOST_LINE_NAMES.includes(line.name))? quoteLine(text): text;
+}
 function playLines(lines, done) {
 $("novel").style.display = "block";
 renderBottles();
@@ -4374,7 +4387,7 @@ return;
 }
 $("name").textContent = line.name || "";
 if (typeof applyStillMood === "function") applyStillMood(line);
-fullText = subUser(line.text || "");
+fullText = subUser(hostLineText(line));
 backlog.push((line.name? line.name + "：": "") + fullText);
 const textEl = $("text");
 textEl.textContent = "";
@@ -6517,13 +6530,13 @@ return;
 startNightScene(beforeRank, nightBefore, intro);
 }
 function chooseFirstWarimono(beforeRank, nightBefore, intro) {
-const items = WARIMONO.map(w => ({ label: w.name, note: "初回セットで無料", onClick: () => {
+const items = WARIMONO.map(w => ({ label: w.name, note: "初回セットで無料", onClick: () => confirmOrder({ title: w.name + "（初回セット）", subtotal: 0, onCancel: () => chooseFirstWarimono(beforeRank, nightBefore, intro), onConfirm: () => {
 S.firstWarimono = w.name;
 addOrder(w.name + "（初回セット）", 0, w.name);
 addMemory("初回来店で、割りものに「" + w.name + "」を選んだ。");
 saveGame(true);
 startNightScene(beforeRank, nightBefore, intro);
-}}));
+} })}));
 show('<h2 class="phase">' + S.day + ' 日目・夜 — 割りものを選ぶ</h2>' +
 '<p class="sub">初回コースは焼酎と割りものがセット。割りものは無料です。何で割る？</p>' + btnList(items));
 wireBtns(items);
@@ -6983,11 +6996,12 @@ function advanceNightTime(min) { if (!S.night) return; S.night.minutes = (S.nigh
 function endNightToCheckout() { if (!S.night || !nightCtx) return; talkMode = false; hideNightHud(); $("novel").style.display = "none"; doCheckout(nightCtx.beforeRank, nightCtx.nightBefore); }
 function openOrders() { if (!S.night || !nightCtx) return;
 if (S.night.courseId === "first" && !S.firstOrderReactDone) {
-// 初回だけ：注文ボタンを初めて触ると、愛那が1回だけ反応してから注文画面を開く（2026-12-09 user台詞）
+// 初回だけ：注文ボタンを初めて触ると、担当が1回だけ止めてから注文画面を開く（愛那2026-12-09／郁・MACO 2026-12-21 user台詞）
 S.firstOrderReactDone = true; saveGame(true);
 $("orderBtn").classList.remove("blink");
 talkMode = false;
-playLines([{ name: "愛那", text: "「いいよ、今日は注文なんて。お試しだから。無理しないで？」" }], () => { openOrders(); });
+const firstStop = isIku()? { name: "郁", text: "「注文、か。そう関係を急がずとも、今日はまだこのボトルで飲めるが」" }: isMaco()? { name: "MACO", text: "「あっ！　注文？　俺に？　やったー！　あっ注文しなくてもまだ飲めるからね！」" }: { name: "愛那", text: "「いいよ、今日は注文なんて。お試しだから。無理しないで？」" };
+playLines([firstStop], () => { openOrders(); });
 return;
 }
 pushNav(() => backToTalk(), "talk"); $("novel").style.display = "none"; orderPhase(nightCtx.beforeRank, nightCtx.nightBefore); }
@@ -7416,6 +7430,19 @@ function playIkuInviteScene(before) { setBgmScene("chill"); // 会計後・店�
     $("novel").style.display = "block";
   });
 }
+/* 注文確認（2026-12-21 user指示）: 商品タップで即確定せず、確認ボタンを挟む。全注文カテゴリ共通。 */
+function confirmOrder(opts) { // opts: {title, subtotal, note, img, onConfirm, onCancel}
+const sub = opts.subtotal || 0;
+const priceLine = sub > 0? "小計 " + yen(sub) + "／TAX込み " + yen(taxIncl(sub)) + "／注文後の会計総額 " + yen(projectedBill(sub)): "無料（コースに含まれます）";
+const items = [
+{ label: "注文する", note: opts.title, onClick: () => opts.onConfirm() },
+{ label: "やめる", note: "注文せずに戻る", onClick: () => opts.onCancel() }
+];
+show('<h2 class="phase">' + S.day + ' 日目・夜 — 注文の確認</h2>' +
+'<div class="evtext">' + (opts.img? '<img class="buyImg" src="' + opts.img + '" alt="">': "") + opts.title + "\n" + priceLine + (opts.note? "\n" + opts.note: "") + "</div>" +
+billHtml() + btnList(items));
+wireBtns(items);
+}
 function orderPhase(beforeRank, nightBefore) {
 const p = S.player, n = S.night;
 const items = [
@@ -7435,7 +7462,7 @@ SUPPORT_ACTIONS.filter(a => a.id!== "none").forEach(a => {
 const over = projectedBill(a.cost) > p.money;
 items.push({ label: a.label, note: "小計 " + yen(a.cost) + (over? "（お金が足りない）": ""),
 disabled: over,
-onClick: () => orderSupportItem(a, beforeRank, nightBefore)});
+onClick: () => confirmOrder({ title: a.label, subtotal: a.cost, onConfirm: () => orderSupportItem(a, beforeRank, nightBefore), onCancel: () => orderPhase(beforeRank, nightBefore) })});
 });
 items.push({ label: "会計する", note: "今夜の会計総額 " + yen(currentBill()) + " を払って店を出る（ツケ払いはできません）",
 onClick: () => doCheckout(beforeRank, nightBefore)});
@@ -7470,7 +7497,7 @@ const over =!free && projectedBill(w.price) > S.player.money;
 return { label: w.name,
 note: free? "初回セットで無料（通常は小計 " + yen(w.price) + "）": "小計 " + yen(w.price) + "／TAX込み " + yen(taxIncl(w.price)) + (over? "（お金が足りない）": ""),
 disabled: over,
-onClick: () => { addOrder(w.name + (free? "（初回セット）": ""), free? 0: w.price, w.name); const rl = free? null: pickOrderReaction({ price: w.price, kind: "warimono" }); saveGame(true); if (rl) { show('<h2 class="phase">' + S.day + ' 日目・夜 — 注文</h2><div class="evtext">' + HOST.name + "：" + rl + '</div>' + billHtml() + '<div class="btns"><button type="button" class="primary" id="backOrder">注文を続ける／会計へ</button></div>'); $("backOrder").onclick = () => orderPhase(beforeRank, nightBefore); } else orderPhase(beforeRank, nightBefore); }};
+onClick: () => confirmOrder({ title: w.name + (free? "（初回セット）": ""), subtotal: free? 0: w.price, onCancel: () => warimonoPhase(beforeRank, nightBefore), onConfirm: () => { addOrder(w.name + (free? "（初回セット）": ""), free? 0: w.price, w.name); const rl = free? null: pickOrderReaction({ price: w.price, kind: "warimono" }); saveGame(true); if (rl) { show('<h2 class="phase">' + S.day + ' 日目・夜 — 注文</h2><div class="evtext">' + HOST.name + "：" + quoteLine(rl) + '</div>' + billHtml() + '<div class="btns"><button type="button" class="primary" id="backOrder">注文を続ける／会計へ</button></div>'); $("backOrder").onclick = () => orderPhase(beforeRank, nightBefore); } else orderPhase(beforeRank, nightBefore); } })};
 });
 items.push({ label: "戻る", note: "", onClick: () => orderPhase(beforeRank, nightBefore)});
 show('<h2 class="phase">' + S.day + ' 日目・夜 — 割りもの</h2>' +
@@ -7482,7 +7509,7 @@ wireBtns(items);
 /* ---------- セットドリンク（コース込み・無料） ---------- */
 function setDrinkPhase(beforeRank, nightBefore) { pushNav(() => orderPhase(beforeRank, nightBefore), "order");
 const items = SET_DRINKS.map(d => ({ label: d.name, note: "コースに含まれます（無料）",
-onClick: () => { addOrder(d.name + "（セット）", 0, d.name); saveGame(true); orderPhase(beforeRank, nightBefore);}}));
+onClick: () => confirmOrder({ title: d.name + "（セット）", subtotal: 0, onCancel: () => setDrinkPhase(beforeRank, nightBefore), onConfirm: () => { addOrder(d.name + "（セット）", 0, d.name); saveGame(true); orderPhase(beforeRank, nightBefore); } })}));
 items.push({ label: "戻る", note: "", onClick: () => orderPhase(beforeRank, nightBefore)});
 show('<h2 class="phase">' + S.day + ' 日目・夜 — セットドリンク</h2>' +
 '<p class="sub">コースに含まれる缶ドリンクです。料金はかかりません。</p>' +
@@ -7498,7 +7525,7 @@ const over = projectedBill(s.price) > S.player.money;
 return { label: s.name + "（" + s.type + "）",
 note: kept? "キープ中（残量 " + kept.remaining + "%）。使い切ると再購入できます": "小計 " + yen(s.price) + "／TAX込み " + yen(taxIncl(s.price)) + "／買うとキープボトルになる" + (over? "（お金が足りない）": ""),
 disabled:!!kept || over,
-onClick: () => buyShochu(s, beforeRank, nightBefore)};
+onClick: () => confirmOrder({ title: "焼酎「" + s.name + "」（キープボトル購入）", subtotal: s.price, onConfirm: () => buyShochu(s, beforeRank, nightBefore), onCancel: () => shochuPhase(beforeRank, nightBefore) })};
 });
 items.push({ label: "戻る", note: "", onClick: () => orderPhase(beforeRank, nightBefore)});
 show('<h2 class="phase">' + S.day + ' 日目・夜 — 焼酎（キープボトル）</h2>' +
@@ -7514,7 +7541,7 @@ S.keepBottles.push({ shochuId: s.id, name: s.name, type: s.type, remaining: 100,
 addMemory("焼酎「" + s.name + "」を買って、キープボトルにした。");
 saveGame(true);
 show('<h2 class="phase">' + S.day + ' 日目・夜 — キープボトル</h2>' +
-'<div class="evtext">ボトルにあなたの名札が付けられ、店の棚にしまわれた。次に来た時も、このボトルが待っている。\n' + HOST.name + "：" + (pickOrderReaction({ price: s.price, kind: "shochu" }) || "「{{user}}のボトル、俺がちゃんと見てるから」") + "</div>" + billHtml() +
+'<div class="evtext">ボトルにあなたの名札が付けられ、店の棚にしまわれた。次に来た時も、このボトルが待っている。\n' + HOST.name + "：" + quoteLine(pickOrderReaction({ price: s.price, kind: "shochu" }) || "「{{user}}のボトル、俺がちゃんと見てるから」") + "</div>" + billHtml() +
 '<div class="btns"><button type="button" class="primary" id="backOrder">注文を続ける／会計へ</button></div>');
 $("backOrder").onclick = () => orderPhase(beforeRank, nightBefore);
 }
@@ -7525,17 +7552,17 @@ const free = S.night.courseId === "first";
 const items = WARIMONO.map(w => {
 const over = !free && projectedBill(w.price) > S.player.money;
 return { label: w.name, note: free? "初回セットで無料": "小計 " + yen(w.price) + "／TAX込み " + yen(taxIncl(w.price)) + (over? "（お金が足りない）": ""), disabled: over,
-onClick: () => {
+onClick: () => confirmOrder({ title: "キープボトル「" + b.name + "」を" + w.name + "で割る", subtotal: free? 0: w.price, onCancel: () => useKeepBottle(b, beforeRank, nightBefore), onConfirm: () => {
 addOrder(w.name + (free? "（初回セット）": ""), free? 0: w.price, w.name);
 b.remaining = Math.max(0, b.remaining - KEEP_CONSUME_PER_VISIT);
 S.night.keepUsed = true;
 addMemory("キープボトル「" + b.name + "」を" + w.name + "で割って飲んだ（残量 " + b.remaining + "%）。");
 saveGame(true);
 show('<h2 class="phase">' + S.day + ' 日目・夜 — キープボトル</h2>' +
-'<div class="evtext">キープしていた「' + b.name + "」が出てきた。名札には「" + b.tag + "」と書かれている。" + w.name + "で割って、残量は " + b.remaining + "% になった。" + (isIku()? "\n郁：" + ikuOrderLine("keepUse"): "") + "</div>" + billHtml() +
+'<div class="evtext">キープしていた「' + b.name + "」が出てきた。名札には「" + b.tag + "」と書かれている。" + w.name + "で割って、残量は " + b.remaining + "% になった。" + (isIku()? "\n郁：" + quoteLine(ikuOrderLine("keepUse")): "") + "</div>" + billHtml() +
 '<div class="btns"><button type="button" class="primary" id="backOrder">注文を続ける／会計へ</button></div>');
 $("backOrder").onclick = () => orderPhase(beforeRank, nightBefore);
-}};
+} })};
 });
 items.push({ label: "やめる", note: "注文画面に戻る", onClick: () => orderPhase(beforeRank, nightBefore) });
 show('<h2 class="phase">' + S.day + ' 日目・夜 — キープボトル「' + b.name + '」</h2>' +
@@ -7565,7 +7592,7 @@ applyInner(INNER_RULES.rankUp);
 addMemory(HOST.name + "が「" + rankName() + "」にランクアップした。");
 let msg = "\n―― ランクアップ！　" + HOST.name + " は「" + rankName() + "」になった！";
 if (isIku()) {
-if (rankIndex() <= 5) { S.ikuRankUpOrderPending = rankIndex(); const l = ikuRankUpLine(rankIndex()); if (l) msg += "\n郁：" + l; }
+if (rankIndex() <= 5) { S.ikuRankUpOrderPending = rankIndex(); const l = ikuRankUpLine(rankIndex()); if (l) msg += "\n郁：" + quoteLine(l); }
 else S.ikuRankUpOrderPending = 0; // No.1は専用エンディングへ移行し、通常の注文反応で上書きしない
 }
 if (isMaco()) S.macoRankUpOrderPending = rankIndex() <= 5? rankIndex(): 0;
@@ -7595,7 +7622,7 @@ const before = nightBefore || JSON.parse(JSON.stringify(h));
 // S.night は結果画面（resultPhase）で消す。ここで消すとアフター判定・締め日勝負・来店フラグが働かない
 saveGame(true);
 show('<h2 class="phase">' + S.day + ' 日目・夜 — 会計</h2>' +
-'<div class="evtext">会計は ' + yen(bill) + " だった（ツケ払いはできないので、その場で払った）。\n" + HOST.name + "：" + (isMaco()? macoCheckoutLine(): isIku()? (rankIndex() >= 5? "「今日も{{user}}は、俺の姫として立派だった。……誇っていい」": rankIndex() >= 3? "「いい時間だった。お前を選んだ俺の目に、狂いはないな」": "「今日もありがとう。……気をつけて帰れ。また来い」"): "「今日もありがとう。……気をつけて帰れよ」") + topMsg + rankMsg + "</div>" +
+'<div class="evtext">会計は ' + yen(bill) + " だった（ツケ払いはできないので、その場で払った）。\n" + HOST.name + "：" + quoteLine(isMaco()? macoCheckoutLine(): isIku()? (rankIndex() >= 5? "「今日も{{user}}は、俺の姫として立派だった。……誇っていい」": rankIndex() >= 3? "「いい時間だった。お前を選んだ俺の目に、狂いはないな」": "「今日もありがとう。……気をつけて帰れ。また来い」"): "「今日もありがとう。……気をつけて帰れよ」") + topMsg + rankMsg + "</div>" +
 '<div class="btns"><button type="button" class="primary" id="toResult">結果へ</button></div>');
 $("toResult").onclick = () => { if (wasFirst && !S.openingInviteDone) { S.openingInviteDone = true; saveGame(true); if (isIku()) playIkuInviteScene(before); else if (isMaco()) playMacoInviteScene(before); else playInviteScene(before); } else afterPhase(before); };
 }
@@ -7607,14 +7634,14 @@ const over = projectedBill(c.price) > S.player.money;
 return { label: c.name, img: imgUrl(c.image),
 note: c.brand + "｜小計 " + yen(c.price) + "／TAX込み " + yen(taxIncl(c.price)) + "｜" + c.design + (over? "（お金が足りない）": ""),
 disabled: over,
-onClick: () => doChampagne(c, beforeRank, nightBefore)};
+onClick: () => confirmOrder({ title: "シャンパン「" + c.name + "」", subtotal: c.price, img: imgUrl(c.image), onConfirm: () => doChampagne(c, beforeRank, nightBefore), onCancel: () => champagnePhase(beforeRank, nightBefore) })};
 });
 const TOWER_PRICE = 1000000;
 const towerOver = projectedBill(TOWER_PRICE) > S.player.money;
-items.unshift({ label: "シャンパンタワーを立てる", note: "店内中央にそびえるタワー｜小計 " + yen(TOWER_PRICE) + "／TAX込み " + yen(taxIncl(TOWER_PRICE)) + (towerOver? "（お金が足りない）": ""), disabled: towerOver, onClick: () => doTower(beforeRank, nightBefore)});
+items.unshift({ label: "シャンパンタワーを立てる", note: "店内中央にそびえるタワー｜小計 " + yen(TOWER_PRICE) + "／TAX込み " + yen(taxIncl(TOWER_PRICE)) + (towerOver? "（お金が足りない）": ""), disabled: towerOver, onClick: () => confirmOrder({ title: "シャンパンタワー", subtotal: TOWER_PRICE, onConfirm: () => doTower(beforeRank, nightBefore), onCancel: () => champagnePhase(beforeRank, nightBefore) })});
 items.push({ label: "やっぱりやめる", note: "注文画面に戻る", onClick: () => orderPhase(beforeRank, nightBefore)});
 show('<h2 class="phase">' + S.day + ' 日目・夜 — シャンパンを選ぶ</h2>' +
-'<p class="sub">シャンパンはすべてTAX別です。価格は小計とTAX込みの両方を表示しています。ボトルをタップすると注文します。</p>' +
+'<p class="sub">シャンパンはすべてTAX別です。価格は小計とTAX込みの両方を表示しています。ボトルをタップすると確認画面が出ます。</p>' +
 billHtml() + btnList(items));
 wireBtns(items);
 }
@@ -7668,7 +7695,7 @@ const cnt = (S.decorative || []).filter(x => x.id === d.id).length;
 return { label: d.name + "（" + d.category + "）", img: imgUrl(d.image),
 note: d.en + "｜" + d.content + "｜小計 " + yen(d.price) + "／TAX込み " + yen(taxIncl(d.price)) + (cnt? "｜所持 ×" + cnt: "") + "｜" + d.desc + (over? "（お金が足りない）": ""),
 disabled: over,
-onClick: () => doDecorative(d, beforeRank, nightBefore)};
+onClick: () => confirmOrder({ title: "飾りボトル「" + d.name + "」", subtotal: d.price, img: imgUrl(d.image), onConfirm: () => doDecorative(d, beforeRank, nightBefore), onCancel: () => decorativePhase(beforeRank, nightBefore) })};
 });
 items.push({ label: "やっぱりやめる", note: "注文画面に戻る", onClick: () => orderPhase(beforeRank, nightBefore)});
 show('<h2 class="phase">' + S.day + ' 日目・夜 — 飾りボトル</h2>' +
@@ -7685,7 +7712,7 @@ S.decorative.push({ id: d.id, name: d.name, day: S.day, price: d.price, role: ro
 addMemory("飾りボトル「" + d.name + "」を買った。店の棚に飾られた。");
 saveGame(true);
 show('<h2 class="phase">' + S.day + ' 日目・夜 — 飾りボトル</h2>' +
-'<div class="evtext"><img class="buyImg" src="' + imgUrl(d.image) + '" alt="">' + "「" + d.name + "」が店の棚に飾られた。\n" + HOST.name + "：" + (pickOrderReaction({ price: d.price, productId: d.id, kind: "decorative" }) || d.line) + "</div>" + billHtml() +
+'<div class="evtext"><img class="buyImg" src="' + imgUrl(d.image) + '" alt="">' + "「" + d.name + "」が店の棚に飾られた。\n" + HOST.name + "：" + quoteLine(pickOrderReaction({ price: d.price, productId: d.id, kind: "decorative" }) || d.line) + "</div>" + billHtml() +
 '<div class="btns"><button type="button" class="primary" id="backOrder">注文を続ける／会計へ</button></div>');
 $("backOrder").onclick = () => orderPhase(beforeRank, nightBefore);
 }
