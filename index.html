@@ -1228,10 +1228,50 @@ texts: [
 // ★ここを差し替え：朝の小イベント（たまに表示されるだけの味付け）
 const DAYS_EVENTS = [
 "彼のSNSが更新されていた。昨日の営業後の自撮り。いいねを押しておいた。",
-"店の公式アカウントがランキングを投稿していた。彼の名前は、まだ一番下だ。",
 "給料日まで、あと少し。財布の中身を数えてしまった。",
 "友達から「最近、顔色悪いよ」とメッセージが来た。……気のせいだと言っておいた。"
 ];
+// 店の公式アカウントのランキング投稿文（2026-12-21 user指示でランク・イベント別に変化。文面は司作成・仮置き）
+// 通常はランク7段階ごと、イベント日は種別×段階（新人0-1／中堅2-3／上位4-6）で出し分ける
+const RANKING_POST_NORMAL = [
+"店の公式アカウントがランキングを投稿していた。彼の名前は、まだ一番下だ。",
+"店の公式アカウントがランキングを投稿していた。彼の名前が、下の方に小さく載っていた。少しだけ嬉しい。",
+"店の公式アカウントがランキングを投稿していた。彼の名前が真ん中あたりまで上がってきている。",
+"店の公式アカウントがランキングを投稿していた。彼の名前が上位に並んでいる。指名の力ってすごい。",
+"店の公式アカウントがランキングを投稿していた。彼の名前は上から数えた方が早い位置にあった。",
+"店の公式アカウントがランキングを投稿していた。彼の名前は二番目。一番上まで、あと少しだ。",
+"店の公式アカウントがランキングを投稿していた。彼の名前が一番上にあった。……ここまで来たんだ。"
+];
+const RANKING_POST_EVENT = {
+closing: [
+"店の公式アカウントが締め日のランキングを投稿していた。彼の名前はまだ下の方。今月も、ここからだ。",
+"店の公式アカウントが締め日のランキングを投稿していた。彼の順位が先月より上がっている。今夜が勝負だ。",
+"店の公式アカウントが締め日のランキングを投稿していた。彼の名前は上位。今夜の結果で、順位が決まる。"
+],
+event: [
+"店の公式アカウントがイベント日のランキングを投稿していた。彼の名前を探すのに少し時間がかかった。",
+"店の公式アカウントがイベント日のランキングを投稿していた。彼の名前が目立つ位置にあった。今夜は賑わいそうだ。",
+"店の公式アカウントがイベント日のランキングを投稿していた。彼の名前が大きく載っていた。店の顔になってきたんだな。"
+],
+top: [
+"店の公式アカウントがランキングを投稿していた。彼の名前はまだ下の方だけど、今日は伸びそうな気がする。",
+"店の公式アカウントがランキングを投稿していた。彼の順位が一位に届きそうな位置にある。今日がチャンスだ。",
+"店の公式アカウントがランキングを投稿していた。彼の名前が一位のすぐ下にあった。今日、届くかもしれない。"
+],
+birthday: [
+"店の公式アカウントがランキングと一緒に、彼の誕生日を告知していた。お祝いの言葉がたくさん並んでいた。",
+"店の公式アカウントがランキングと一緒に、彼の誕生日を大きく告知していた。今日は特別な日だ。",
+"店の公式アカウントがランキングと一緒に、彼の誕生日を告知していた。上位の名前と並ぶ告知に、胸が熱くなる。"
+]
+};
+function rankingPostText() {
+  const r = rankIndex(), tier = r <= 1 ? 0 : r <= 3 ? 1 : 2, dom = dayOfMonth(S.day);
+  if (isMaco() ? macoBirthdayToday() : isBirthdayDay()) return RANKING_POST_EVENT.birthday[tier];
+  if (dom === HOST_CONTACT.closingDay) return RANKING_POST_EVENT.closing[tier];
+  if (HOST_CONTACT.eventDays.includes(dom)) return RANKING_POST_EVENT.event[tier];
+  if (S.topDay && r >= 3) return RANKING_POST_EVENT.top[tier];
+  return RANKING_POST_NORMAL[Math.min(r, 6)];
+}
 
 // ★ここを差し替え：店に行かなかった日の「彼の様子」（仮パターン）
 // text はその夜に見せる文、short は思い出ログ用の短い形
@@ -2495,7 +2535,7 @@ const $ = id => document.getElementById(id);
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const yen = n => Math.round(n).toLocaleString("ja-JP") + " C"; // ゲーム内専用通貨「C」で表示する（円表記・リアルマネー交換はなし）
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
-/* 愛那の二人称は {{user}}（zeta準拠）。表示時にプレイヤーの「呼ばれたい名前」へ置換する */
+/* 二人称は {{user}}（zeta準拠）。表示時はどの画面でも必ず「呼ばれたい名前」へ置換する。例外はzeta引き継ぎ文（buildSummary）のみ {{user}} のまま */
 function addIncome(n) { if (!S || !S.stats) return; if (typeof S.stats.income !== "number") S.stats.income = S.stats.idleEarned || 0; if (n > 0) S.stats.income += n; }
 const userRef = () => (S && S.player && (S.player.callName || S.player.name)) || "あなた";
 const subUser = s => String(s == null? "": s).split("{{user}}").join(userRef());
@@ -2529,6 +2569,7 @@ companyDoneDay: 0, // 会社の付き合いを処理済みの日
 raiseMonth: 0, // 昇給判定済みの月
 topDay: false, // 今日が「一位いけそう」な日かどうか
 topDayDay: 0, // topDay を抽選した日
+lastTopDay: 0, // 最後に一位見込みが発生した日（翌日から3日間は抽選なし、4日目から再抽選）
 topAchieved: false, // 一位見込みの日に応援して一位を取れたか
 lateNight: false, // ブッキング両立で遅れて行った日（一位は取れない）
 hostContactDay: 0, // ホストからの連絡を表示済みの日
@@ -2648,7 +2689,7 @@ const who = S.player.callName || S.player.name || "あなた";
 addMemory(kind === "no1"? HOST.name + "がNo.1になった。物語は一つの到達点に辿り着いた。": kind === "quit"? HOST.name + "はホストを辞めた。物語は一つの終わりを迎えた。": "借金が " + yen(DEBT_END_THRESHOLD) + " に達し、物語はバッドエンドを迎えた。");
 saveGame(true);
 $("endTitle").textContent = kind === "no1"? "エンディング ― No.1": kind === "quit"? "エンディング ― 退職": "バッドエンド ― 借金";
-$("endMsg").innerHTML = kind === "no1" && isMaco()
+$("endMsg").innerHTML = subUser(kind === "no1" && isMaco()
 ? "<div>―― MACOが、店のNo.1になった。</div><div>MACO「ここまで一緒にいてくれてありがとう。これからも一緒にいてって俺からお願いしてもいい？」</div><div>物語はここで一区切りです。まとめをzetaに貼れば、この先の二人の話を続けられます。</div>"
 : kind === "no1" && isIku()
 ? "<div>店内で、永瀬郁の名前が呼ばれた。<br><br>あの日、新人の彼が口にした言葉は、<br>いつの間にか大言壮語ではなくなっていた。<br><br>郁：……当然の結果だ。<br><br>郁はそう言って笑った。<br><br>郁：{{user}}。<br><br>郁：こっちに来い。<br><br>郁：ここに{{user}}がいることが、<br>永瀬郁の成功の何よりの象徴だ。<br><br>{{user}}がここにいることが誇らしい。<br>ありがとう。<br><br>郁は姫を真っ直ぐに見つめた。<br><br>郁：……ここからだ。<br>まだ行くぞ。着いて来れるか。<br><br>郁：あの日は{{user}}が俺を選んだな。<br><br>郁：今選ぶ。<br><br>これから先着いてくるなら{{user}}がいい。<br><br><br>―― END ――<br><br>永瀬郁の最古参姫</div><div>郁：誇れ、お前が咲かせた花だ。</div><div>物語はここで一区切りです。まとめをzetaに貼れば、この先の二人の話を続けられます。</div>"
@@ -2656,8 +2697,8 @@ $("endMsg").innerHTML = kind === "no1" && isMaco()
 ? "<div>―― " + HOST.name + "が、店のNo.1になった。</div><div>愛那「……全部、" + who + "のおかげだよ。ほんとに。……あー、うん。俺からも、ありがとう」</div><div>物語はここで一区切りです。まとめをzetaに貼れば、この先の二人の話を続けられます。</div>"
 : kind === "quit"
 ? "<div>―― " + HOST.name + "は、ホストを辞めた。</div><div>愛那「……最後まで、ありがとう。……俺、ちゃんとした人生、探してみる」</div><div>物語はここで終わります。まとめをzetaに貼れば、別の形で二人の話を続けられます。</div>"
-: "<div>―― 借金が " + yen(DEBT_END_THRESHOLD) + " に達した。</div><div>応援のための借金は、いつしか生活そのものを追い詰めていた。物語はここで終わります。</div><div>まとめをzetaに貼れば、別の形で二人の話を続けられます。</div>";
-$("endText").value = buildSummary();
+: "<div>―― 借金が " + yen(DEBT_END_THRESHOLD) + " に達した。</div><div>応援のための借金は、いつしか生活そのものを追い詰めていた。物語はここで終わります。</div><div>まとめをzetaに貼れば、別の形で二人の話を続けられます。</div>");
+$("endText").value = buildSummary(); // zeta引き継ぎ文は{{user}}のまま（例外）
 $("endOv").style.display = "flex";
 }
 function checkEndings() {
@@ -2958,6 +2999,7 @@ if (typeof s.limeRead !== "number") s.limeRead = 0;
 if (typeof s.limeDay !== "number") s.limeDay = 0;
 if (!s.limeFlags) s.limeFlags = {};
 s.topDay = !!s.topDay; s.topDayDay = s.topDayDay || 0; s.topAchieved = !!s.topAchieved; s.lateNight = !!s.lateNight;
+if (typeof s.lastTopDay !== "number") s.lastTopDay = s.topDay ? (s.topDayDay || s.day || 0) : 0; // 旧セーブ互換：発生中の日はクールダウン起点にする
 s.hostContactDay = s.hostContactDay || 0;
 if (typeof s.nightBoost !== "number") s.nightBoost = 1;
 if (typeof s.nightSceneId === "undefined") s.nightSceneId = null;
@@ -3060,8 +3102,8 @@ const html = isMaco()
 : "愛那 " + rankName() + " 売上" + yen(h.sales) + " 指名" + h.nominations + " 病み" + mb(h.yami, "#c792ff") + (h.yami || 0) + " ｜ あなた " + yen(p.money) + " 体力" + mb(p.stamina, "#7ee787") + p.stamina + " メンタル" + mb(p.mental == null? 100: p.mental, "#8ab8ff") + (p.mental == null? 100: p.mental);
 const novelEl = document.getElementById("novel");
 const inStill = novelEl && novelEl.style.display === "block"; // 接客中（スチル表示中）は状態バーを消す（2026-12-11 user指示）
-if (bar) { bar.style.display = inStill? "none": ""; bar.innerHTML = html; }
-if (nbar) { nbar.style.display = "none"; nbar.innerHTML = html; }
+if (bar) { bar.style.display = inStill? "none": ""; bar.innerHTML = subUser(html); }
+if (nbar) { nbar.style.display = "none"; nbar.innerHTML = subUser(html); }
 }
 function renderHeader() {
 const visitedClub = !!(S && S.stats && S.stats.visits > 0);
@@ -3069,9 +3111,9 @@ const visitedClub = !!(S && S.stats && S.stats.visits > 0);
 const sb = document.getElementById("statusBtn"); if (sb) sb.style.display = (S && S.started)? "": "none";
 renderStatBar();
 if (!S) { $("dayLine").textContent = "駆け出しホスト応援ゲーム（試作）"; $("moneyLine").textContent = ""; return; } const mg = (S.goals || []).filter(g => !goalDone(g)).map(g => ({ g, rem: goalMoneyRemaining(g) })).filter(x => x.rem !== null && x.rem > 0).sort((a, b) => a.rem - b.rem)[0];
-$("moneyLine").textContent = "所持金 " + yen(S.player.money) + (mg ? "（あと " + yen(mg.rem) + "）" : "");
+$("moneyLine").textContent = subUser("所持金 " + yen(S.player.money) + (mg ? "（あと " + yen(mg.rem) + "）" : ""));
 const p = S.player, h = S.host;
-$("dayLine").textContent = S.day + "日目／" + HOST.name + "（" + HOST.reading + "）" + rankName().replace(/（[^）]*）/g, "");
+$("dayLine").textContent = subUser(S.day + "日目／" + HOST.name + "（" + HOST.reading + "）" + rankName().replace(/（[^）]*）/g, ""));
 }
 function show(html) { $("mainArea").innerHTML = subUser(html); renderHeader(); renderBottles();}
 /* 左上の「戻る」ボタン用ナビ履歴：別ページへ飛んだら pushNav で戻り先を積む */
@@ -3160,7 +3202,7 @@ if (S.goalsPending && !S.goalsChosen) { S.goalsPending = false; saveGame(true); 
 ensureFriendDays();
 ensureCompanyDays();
 // 今日が「一位いけそう」な日か抽選（topDayDay でガード）
-if (S.topDayDay !== S.day) { S.topDayDay = S.day; S.topDay = rankIndex() >= 3 && Math.random() < TOP_CHANCE;
+if (S.topDayDay !== S.day) { S.topDayDay = S.day; S.topDay = rankIndex() >= 3 && (!S.lastTopDay || S.day - S.lastTopDay >= 4) && Math.random() < TOP_CHANCE; if (S.topDay) S.lastTopDay = S.day;
 rollOtherNomTonight();
 S.topAchieved = false; S.lateNight = false;
 const hardshipNow = S.player.money < 5000 && (S.player.mental <= 30 || S.player.stamina <= 30);
@@ -3169,7 +3211,7 @@ if (isIku()) generateIkuLimeEvents(); // 郁のイベント告知LIME（別枠�
 if (isIku() && S.day > 1 && S.ikuMorningDay !== S.day && Math.random() < 0.3) { S.ikuMorningDay = S.day; dayMsg = dayMsg? dayMsg + "\n" + IKU_MORNING_LINE: IKU_MORNING_LINE; }
 saveGame(true);
 let flavor = "";
-if (S.day > 1 && Math.random() < 0.45) flavor = '<div class="evtext">' + pick(DAYS_EVENTS) + "</div>";
+if (S.day > 1 && Math.random() < 0.45) flavor = '<div class="evtext">' + pick(DAYS_EVENTS.concat([rankingPostText()])) + "</div>";
 if (studyTarget() >= 0 && JOBS[studyTarget()]) flavor += '<div class="evtext">勉強中：「' + JOBS[studyTarget()].name + '」の資格まで、あと' + (JOBS[studyTarget()].studySessions - studyProg(studyTarget())) + '回。</div>';
 if (S.firstVisitDone && gigActive("mail") && !gigActive("chat")) flavor += '<div class="evtext" id="chatAdBanner" style="cursor:pointer;border:1px solid #ff8ac2">【広告】チャットレディ大募集！　メルレ経験者、優遇。在宅OKで月収35万円クラス → タップで見る</div>';
 if (S.day % PAYDAY_INTERVAL === 0) {
@@ -4449,7 +4491,7 @@ if (cb) cb();
 return;
 }
 $("novel").style.display = "block"; // 台詞表示時は必ずノベル面を出す（下に残ったコース選択等の画面を露出させない）
-$("name").textContent = line.name || "";
+$("name").textContent = subUser(line.name || "");
 if (typeof applyStillMood === "function") applyStillMood(line);
 fullText = subUser(hostLineText(line));
 backlog.push((line.name? line.name + "：": "") + fullText);
@@ -4477,7 +4519,7 @@ box.innerHTML = "";
 $("textbox").style.visibility = "hidden";
 options.forEach(o => {
 const b = document.createElement("button");
-b.type = "button"; b.textContent = o.label;
+b.type = "button"; b.textContent = subUser(o.label);
 b.onclick = e => {
 e.stopPropagation();
 box.style.display = "none";
@@ -7048,7 +7090,7 @@ function showNightHud() { $("nightInfo").style.display = "block"; $("novelBtns")
 function hideNightHud() { $("nightInfo").style.display = "none"; $("novelBtns").style.display = "none"; $("actionPieWrap").style.display = "none"; }
 const TALK_LIMIT = 5; // 2日目以降、クイックでもフリータイムでも自由会話は5回まで（user指定）
 function talkLimitActive() { return !!(S.night && S.firstVisitDone && (S.night.courseId === "quick" || S.night.courseId === "free")); }
-function updateNightInfo() { if (!S.night) return; const limit = COURSE_MINUTES[S.night.courseId]; const min = S.night.minutes || 0; $("nightInfo").textContent = "経過 " + min + "分" + (limit === Infinity ? "（フリータイム）" : "／残り " + Math.max(0, limit - min) + "分") + (talkLimitActive() ? "／会話あと " + Math.max(0, TALK_LIMIT - (S.night.talkCount || 0)) + "回" : "") + "／所持金 " + yen(S.player.money); updateActionPie(); }
+function updateNightInfo() { if (!S.night) return; const limit = COURSE_MINUTES[S.night.courseId]; const min = S.night.minutes || 0; $("nightInfo").textContent = subUser("経過 " + min + "分" + (limit === Infinity ? "（フリータイム）" : "／残り " + Math.max(0, limit - min) + "分") + (talkLimitActive() ? "／会話あと " + Math.max(0, TALK_LIMIT - (S.night.talkCount || 0)) + "回" : "") + "／所持金 " + yen(S.player.money)); updateActionPie(); }
 function actionCounts() {
 if (!S.night) return null;
 if (talkLimitActive()) return { remain: Math.max(0, TALK_LIMIT - (S.night.talkCount || 0)), total: TALK_LIMIT };
@@ -8592,7 +8634,7 @@ return "<div>" + label + "：" + v + '<div class="bar"><i style="width:' + clamp
 }
 $("statusBtn").onclick = () => {
 const p = S.player, h = S.host;
-$("statusBody").innerHTML =
+$("statusBody").innerHTML = subUser(
 "<div><b>" + S.day + " 日目</b></div>" +
 (S.cheat? "<div><b>チートモード</b>（最初から金持ち）</div>": "") +
 "<div class='statPanel host'><h3>" + HOST.name + "の状態（彼）</h3>" +
@@ -8630,7 +8672,7 @@ barHtml("友達との関係", p.friendRel || 0, "#ffb86b") + "<div>友達：" + 
 "<div>今の記録を全部テキストにできます。ブラウザの記録が消えてしまっても、このテキストを取っておけば、読み込ませて進めた時点に戻れます。</div>" +
 "<div><button type='button' class='ovBtn' id='saveExportBtn'>セーブデータをテキストで出す</button></div>" +
 "<textarea class='saveTextArea' id='saveTextArea' placeholder='ここにセーブデータのテキストが出ます。読み込む時は、取っておいたテキストをここに貼ってください'></textarea>" +
-"<div><button type='button' class='ovBtn' id='saveImportBtn'>このテキストを読み込む</button></div>";
+"<div><button type='button' class='ovBtn' id='saveImportBtn'>このテキストを読み込む</button></div>");
 $("saveExportBtn").onclick = () => {
 const ta = $("saveTextArea");
 ta.value = encodeSaveText();
@@ -8675,10 +8717,10 @@ $("statusBtn").onclick(); // 状態表示を新しい設定で描き直す
 };
 $("editHoursBtn").onclick = () => {
 ensureWorkHours();
-$("hoursJobName").textContent = job().name;
+$("hoursJobName").textContent = subUser(job().name);
 $("editStart").value = minToTimeValue(S.player.workStartMin);
 $("editEnd").value = minToTimeValue(S.player.workEndMin);
-$("hoursNote").textContent = "この仕事の目安は " + jobHoursText(job()) + " です。今の設定：" + workHoursText() + "（" + fmtDuration(workDurationMin()) + "）";
+$("hoursNote").textContent = subUser("この仕事の目安は " + jobHoursText(job()) + " です。今の設定：" + workHoursText() + "（" + fmtDuration(workDurationMin()) + "）");
 $("hoursOv").style.display = "flex";
 };
 $("hoursSaveBtn").onclick = () => {
@@ -8695,7 +8737,7 @@ $("statusBtn").onclick(); // 状態表示を新しい勤務時間で描き直す
 let catMode = "history", catDetail = null;
 function escT(t) { return String(t).replace(/</g, "&lt;"); }
 function renderCatalog() {
-$("catalogTitle").textContent = catMode === "history"? "注文履歴": "図鑑";
+$("catalogTitle").textContent = subUser(catMode === "history"? "注文履歴": "図鑑");
 $("catalogModeBtn").textContent = catMode === "history"? "図鑑": "履歴";
 let html = "";
 if (catMode === "history") {
@@ -8720,7 +8762,7 @@ html += "<div class='thumb" + (mine.length? "": " unowned") + "' data-kind='deco
 html += "</div>";
 html += catDetail? "<div class='catDetail'>" + catDetail + "</div>": "<div class='histLine'>サムネイルをタップすると詳細が出ます。まだ買っていないものは、値段しかわかりません。</div>";
 }
-$("catalogBody").innerHTML = html;
+$("catalogBody").innerHTML = subUser(html);
 document.querySelectorAll("#catalogBody .thumb").forEach(el => { el.onclick = () => showCatDetail(el.dataset.kind, Number(el.dataset.i)); });
 }
 function showCatDetail(kind, i) {
@@ -8832,9 +8874,9 @@ const PRICE_PAGES = [
 let pricePage = 0;
 function showPricePage(i) {
 pricePage = clamp(i, 0, PRICE_PAGES.length - 1);
-$("priceBody").innerHTML = PRICE_PAGES[pricePage].render();
+$("priceBody").innerHTML = subUser(PRICE_PAGES[pricePage].render());
 $("priceBody").scrollTop = 0;
-$("pricePageNo").textContent = (pricePage + 1) + " / " + PRICE_PAGES.length + "　" + PRICE_PAGES[pricePage].title;
+$("pricePageNo").textContent = (pricePage + 1) + " / " + PRICE_PAGES.length + "　" + subUser(PRICE_PAGES[pricePage].title);
 $("pricePrev").disabled = pricePage === 0;
 $("priceNext").disabled = pricePage === PRICE_PAGES.length - 1;
 }
@@ -8856,9 +8898,9 @@ showPricePage(pricePage + (dx < 0? 1: -1));
 }, { passive: true });
 
 $("memoryBtn").onclick = () => {
-$("memoryBody").innerHTML = S.memories.length
+$("memoryBody").innerHTML = subUser(S.memories.length
 ? S.memories.map(m => "<div><b>" + m.day + "日目</b>　" + m.text.replace(/</g, "&lt;") + "</div>").join("")
-: "<div>まだ思い出はありません。</div>";
+: "<div>まだ思い出はありません。</div>");
 $("memoryOv").style.display = "flex";
 };
 $("saveBtn").onclick = () => { saveGame(true); $("saveOutText").value = encodeSaveText(); $("saveOv").style.display = "flex"; };
@@ -8930,8 +8972,8 @@ function typeStep() {
 typing = true; setNext();
 timer = setInterval(() => {
 shown++;
-if (shown >= INTRO_PAGES[page].length) { clearInterval(timer); timer = null; typing = false; }
-curEl.textContent = INTRO_PAGES[page].slice(0, shown); setNext();
+if (shown >= subUser(INTRO_PAGES[page]).length) { clearInterval(timer); timer = null; typing = false; }
+curEl.textContent = subUser(INTRO_PAGES[page]).slice(0, shown); setNext();
 }, 45);
 }
 function addPage(idx, animate) {
@@ -8940,7 +8982,7 @@ const beforeH = stack.offsetHeight;
 const el = document.createElement("div");
 el.className = "introPage";
 el.style.visibility = "hidden";
-el.textContent = INTRO_PAGES[idx];
+el.textContent = subUser(INTRO_PAGES[idx]);
 stack.appendChild(el);
 const shift = stack.offsetHeight - beforeH;
 el.textContent = "";
@@ -8959,7 +9001,7 @@ if (timer) { clearInterval(timer); timer = null; }
 typing = false;
 if (page < 0) addPage(0, false);
 for (let i = page + 1; i < INTRO_PAGES.length; i++) addPage(i, false);
-stack.querySelectorAll(".introPage").forEach((el, i) => { el.textContent = INTRO_PAGES[i]; });
+stack.querySelectorAll(".introPage").forEach((el, i) => { el.textContent = subUser(INTRO_PAGES[i]); });
 full = true; setNext();
 }
 function finish() { title.onclick = null; showHostSelect(); }
@@ -8968,7 +9010,7 @@ const now = Date.now();
 if (!full && now - lastTap < 320) { lastTap = now; showFull(); return; }
 lastTap = now;
 if (full) { finish(); return; }
-if (typing) { if (timer) { clearInterval(timer); timer = null; } shown = INTRO_PAGES[page].length; typing = false; curEl.textContent = INTRO_PAGES[page]; setNext(); return; }
+if (typing) { if (timer) { clearInterval(timer); timer = null; } shown = INTRO_PAGES[page].length; typing = false; curEl.textContent = subUser(INTRO_PAGES[page]); setNext(); return; }
 if (page < INTRO_PAGES.length - 1) { addPage(page + 1, true); typeStep(); }
 else finish();
 };
