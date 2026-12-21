@@ -711,7 +711,7 @@ function playMacoStyleScene(beforeRank, nightBefore) { // 2回目「通い方」
         { name:"MACO", text:"「来店の形は二つあるんだよ！」" },
         { name:"MACO", text:"「一つはクイック。1時間こっきり、缶チューハイ4本付き！　追加注文もOK！」" },
         { name:"MACO", text:"「もう一つはフリータイム。時間制限なし！　でもドリンクは付いてないから気をつけてね」" },
-        { name:"MACO", text:"「フリータイムは基本料金にTAXがかかって、大体30000円くらいって覚えといて！」" }
+        { name:"MACO", text:"「フリータイムは基本料金にTAXがかかって、大体30,000Cくらいって覚えといて！」" }
       ]), () => courseSelectPhase(beforeRank, nightBefore));
     });
     $("novel").style.display = "block";
@@ -4222,7 +4222,7 @@ playLines((o.response || []).concat([
 { name: "愛那", text: "「もう一つはフリータイム。時間制限なしね。」" },
 { name: "愛那", text: "「こっちにはドリンクが付いてないから気をつけて。」" },
 { name: "愛那", text: "「フリータイムは20000円なんだけど、TAXっていうのと指名料が別にかかってきて……」" },
-{ name: "愛那", text: "「いいや、今はフリータイムは30000円なんだなって覚えといて」" }
+{ name: "愛那", text: "「いいや、今はフリータイムは30,000Cなんだなって覚えといて」" }
 ]), () => courseSelectPhase(beforeRank, nightBefore));
 });
 $("novel").style.display = "block";
@@ -8945,12 +8945,23 @@ show('<h2 class="phase">チュートリアル</h2>' +
 $("tutYes").onclick = () => showDayTutorial();
 $("tutSkip").onclick = () => { S.tutorialDone = true; saveGame(true); showWorkHoursSetup(); };
 }
+function tutorialPagesForHost() {
+// 状態・接し方の2ページは担当ごとのパラメータで出し分ける（他ページは共通）
+return TUTORIAL_PAGES.map(pg => {
+if (pg.title === "状態" && isMaco()) return { title: "状態", text: "画面上の「状態」ボタンで、MACOとあなたの今の様子が見られる。\nMACO：ランク・売上・指名の本数、信頼、そして内面（親愛・寂しさ・依存・危うさ・学び）。\nあなた：体力・メンタル・仕事・所持金・借金など。\nセーブデータの書き出し・読み込みも、この画面にある。" };
+if (pg.title === "状態" && isIku()) return { title: "状態", text: "画面上の「状態」ボタンで、郁とあなたの今の様子が見られる。\n郁：ランク・売上・指名の本数、信頼、そして内面（好感度・支配欲・評価・退屈・対抗心）。\nあなた：体力・メンタル・仕事・所持金・借金など。\nセーブデータの書き出し・読み込みも、この画面にある。" };
+if (pg.title === "接し方で変わる愛那" && isMaco()) return { title: "接し方で変わるMACO", text: "夜の会話の選択肢には「接し方」の軸がある。選び方でMACOの内面が育ち、台詞や態度が変わっていく。\n・甘やかす選択 → 親愛と依存が上がり、寂しさが下がる。ただし場面によっては危うさも育つ。\n・対等に接する選択 → 信頼と親愛が上がり、学びも少し増える。\n・厳しくする（止める）選択 → 学びと信頼が上がり、依存が下がる。寂しさは少し上がることもある。\n寂しさは、来ない夜に上がり、来店で下がる。学びが増えても危うさ自体は消えない。境界線を引くのは、あなただ。" };
+if (pg.title === "接し方で変わる愛那" && isIku()) return { title: "接し方で変わる郁", text: "夜の会話の選択肢には「接し方」の軸がある。選び方で郁の内面が育ち、台詞や態度が変わっていく。\n・甘やかす選択 → 好感度が上がる。ただし同じ接し方が続くと、退屈も上がっていく。\n・対等に接する選択 → 評価と信頼が上がり、退屈が下がる。対等ばかり続けても、やがて退屈する。\n・厳しくする選択 → あなたが頑張っている時ほど評価と対抗心が上がる。そうでない時は、退屈が上がる。\n退屈はマンネリで上がり、新しい行動や、来店の間隔が空くと下がる。対抗心は、健やかで勉強するあなたに燃える。" };
+return pg;
+});
+}
 function showDayTutorial() {
+const pages = tutorialPagesForHost();
 let i = 0;
 function render() {
-const pg0 = TUTORIAL_PAGES[i]; const pg = Object.assign({}, pg0, { title: String(pg0.title).replace(/愛那/g, HOST.name), text: String(pg0.text).replace(/愛那/g, HOST.name) }); // チュートリアルも担当名連動
-const last = i === TUTORIAL_PAGES.length - 1;
-let h = '<h2 class="phase">' + pg.title + '（' + (i + 1) + '/' + TUTORIAL_PAGES.length + '）</h2>';
+const pg0 = pages[i]; const pg = Object.assign({}, pg0, { title: String(pg0.title).replace(/愛那/g, HOST.name), text: String(pg0.text).replace(/愛那/g, HOST.name) }); // チュートリアルも担当名連動
+const last = i === pages.length - 1;
+let h = '<h2 class="phase">' + pg.title + '（' + (i + 1) + '/' + pages.length + '）</h2>';
 if (pg.icon) h += '<div class="tutIcon">' + appIcon("tut", pg.icon === "cfin" ? '<span class="cLetter">C</span>' : APP_ICONS[pg.icon], pg.label, pg.bg, {}) + '</div>';
 h += '<p class="sub" style="white-space:pre-wrap">' + pg.text + '</p>';
 h += '<div class="btns"><button type="button" class="primary" id="tutNext">' + (last ? "勤務時間を設定する" : "つぎへ") + '</button></div>';
