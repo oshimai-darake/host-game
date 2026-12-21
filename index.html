@@ -3179,7 +3179,7 @@ const j = job();
 show('<h2 class="phase">' + S.day + ' 日目・昼' + princessStatusHtml() + '</h2>' +
 '<p class="sub">生活の時間。スマホのアイコンを選んでね。お仕事は各1日1回まで。生活行動を1つ選ぶと夜に進みます。</p>' +
 flavor + (dayMsg ? '<div class="evtext">' + dayMsg + "</div>" : "") +
-((S.pendingBack && S.pendingBack.day <= S.day && !S.syncSkip) ? '<div class="btns"><button type="button" class="primary" id="backstageBtn">昨夜のバックヤードを読む</button></div>' : "") +
+((S.pendingBack && S.pendingBack.day <= S.day) ? '<div class="btns"><button type="button" class="primary" id="backstageBtn">昨夜のバックヤードを読む</button></div>' : "") +
 phoneHtml() +
 '<div class="btns"><button type="button" id="skipDaysBtn">次の来店日まで飛ばす（放置収入なし）</button></div>' +
 (S.visitStyle ? '<div class="evtext">通い方：「' + S.visitStyle + '」' + ((S.goals && S.goals.length) ? "\n目標：\n" + S.goals.map(g => "・" + goalLabel(g) + "（" + goalStatusText(g) + "）").join("\n") : "\n目標：まだ決めていない") + '</div><div class="btns"><button type="button" id="goalsBtn">目標を確認・変更する</button></div>' : "") +
@@ -4428,6 +4428,7 @@ return (line && HOST_LINE_NAMES.includes(line.name))? quoteLine(text): text;
 }
 function playLines(lines, done) {
 $("novel").style.display = "block";
+$("choices").style.display = "none"; $("textbox").style.visibility = "visible"; // 前画面の選択肢残留で本文が隠れる事故防止
 renderBottles();
 novelQueue = lines.slice();
 novelDone = done;
@@ -4447,6 +4448,7 @@ const cb = novelDone; novelDone = null;
 if (cb) cb();
 return;
 }
+$("novel").style.display = "block"; // 台詞表示時は必ずノベル面を出す（下に残ったコース選択等の画面を露出させない）
 $("name").textContent = line.name || "";
 if (typeof applyStillMood === "function") applyStillMood(line);
 fullText = subUser(hostLineText(line));
@@ -4468,6 +4470,7 @@ if (talkMode && S.night) advanceNightTime(5);
 nextLine();
 });
 function showNovelChoices(options, onPick) {
+$("novel").style.display = "block"; // 選択肢の間もノベル面を維持し、下の画面（コース選択等）を露出させない
 const box = $("choices");
 box.style.display = "flex";
 box.innerHTML = "";
@@ -7006,13 +7009,15 @@ const pool = SYNC_HELP_EVENTS.filter(e => !S.seenSync.includes(e.id));
 if (!pool.length) return false;
 if (S.syncAsked && Math.random() >= 0.4) return false;
 const ev = macoSyncSwap(ikuSyncSwap(pool[Math.floor(Math.random() * pool.length)], false), false);
+const courseId = S.night.courseId; // 選択済みコースを保持（ヘルプ出入りでコース選択をやり直させない）
+const resumeTalkAfterSync = () => { if (S.night && courseId) S.night.courseId = courseId; talkMode = true; showNightHud(); updateNightInfo(); $("novel").style.display = "block"; nextLine(); };
 const play = () => { S.night.syncDone = true; S.seenSync.push(ev.id); S.pendingBack = { help: ev.help, day: S.day + 1 }; saveGame(true);
-playLines([{ name: "", text: "ヘルプに同期の" + SYNC_NAMES[ev.help] + "が付いた。" }].concat(ev.lines), () => { talkMode = true; showNightHud(); nextLine(); }); };
+playLines([{ name: "", text: "ヘルプに同期の" + SYNC_NAMES[ev.help] + "が付いた。" }].concat(ev.lines), resumeTalkAfterSync); };
 if (!S.syncAsked) {
 S.syncAsked = true; saveGame(true); talkMode = false;
 playLines([{ name: "", text: "人気ホストになると、同期がヘルプに付くことがある。同期イベントは会話回数を消費しない。" }], () => {
 showNovelChoices([{ label: "同期イベントを見る", skip: false }, { label: "今後、同期イベントを一括スキップする", skip: true }], o => {
-if (o.skip) { S.syncSkip = true; S.night.syncDone = true; saveGame(true); talkMode = true; showNightHud(); nextLine(); }
+if (o.skip) { S.syncSkip = true; S.night.syncDone = true; saveGame(true); resumeTalkAfterSync(); }
 else play();
 }); });
 return true;
@@ -7024,14 +7029,21 @@ const BACK_EVENTS = [{"id": "back_001", "pair": "iku", "title": "お礼", "lines
 
 function openBackstage() {
 const pb = S.pendingBack; if (!pb) return;
+talkMode = false; hideNightHud(); clearNav();
 S.pendingBack = null; S.seenBack = S.seenBack || [];
-const pool = BACK_EVENTS.filter(e => ((isIku() || isMaco()) && pb.help === "aina"? e.pair === (isMaco() ? "maco" : "iku"): e.pair === pb.help) && !S.seenBack.includes(e.id));
-if (!pool.length) { saveGame(true); startDay(); return; }
+const pairKey = (isIku() || isMaco()) && pb.help === "aina"? (isMaco() ? "maco" : "iku"): pb.help;
+let poolAll = BACK_EVENTS.filter(e => e.pair === pairKey);
+if (!poolAll.length) poolAll = BACK_EVENTS; // 旧セーブ等でhelpが想定外でも読めるように
+let pool = poolAll.filter(e => !S.seenBack.includes(e.id));
+if (!pool.length) { // そのペアを全部読み終えたら既読をリセットして再読できるようにする（ボタンだけ出て無言で閉じる事故防止）
+S.seenBack = S.seenBack.filter(id => !poolAll.some(e => e.id === id));
+pool = poolAll;
+}
 const ev = macoSyncSwap(ikuSyncSwap(pool[Math.floor(Math.random() * pool.length)], true), true);
 S.seenBack.push(ev.id); saveGame(true);
 playLines([{ name: "", text: "――昨夜のバックヤード。姫の知らない、同期同士の会話。" }].concat(ev.lines), () => startDay());
 }
-function beginFreeTalk() { if (!S.night) return; clearNav(); talkMode = true; showNightHud(); if (S.night.courseId === "first" && !S.firstOrderReactDone) $("orderBtn").classList.add("blink"); else $("orderBtn").classList.remove("blink"); updateNightInfo(); $("novel").style.display = "block"; if (!maybeSyncHelp()) nextLine(); }
+function beginFreeTalk() { if (!S.night) return; clearNav(); $("mainArea").innerHTML = ""; talkMode = true; showNightHud(); if (S.night.courseId === "first" && !S.firstOrderReactDone) $("orderBtn").classList.add("blink"); else $("orderBtn").classList.remove("blink"); updateNightInfo(); $("novel").style.display = "block"; if (!maybeSyncHelp()) nextLine(); }
 function showNightHud() { $("nightInfo").style.display = "block"; $("novelBtns").style.display = "flex"; const nb = $("novelStatBar"); if (nb) nb.style.display = "none"; renderStatBar(); }
 function hideNightHud() { $("nightInfo").style.display = "none"; $("novelBtns").style.display = "none"; $("actionPieWrap").style.display = "none"; }
 const TALK_LIMIT = 5; // 2日目以降、クイックでもフリータイムでも自由会話は5回まで（user指定）
@@ -8182,7 +8194,7 @@ const SC = {
 { name: "", text: "笑っているのに、少しだけ圧があった。逃がしたくない、という顔だった。" } ] }
 };
 const ikuSc = isIku()? (IKU_AFTER_LINES[motive] || IKU_AFTER_LINES["営業"]): null;
-const sc = ikuSc? { still: ikuSc.still, mem: ikuSc.mem, lines: [{ name: "郁", text: ikuSc.during.join("\n") }] }: (SC[motive] || SC["営業"]); // 郁アフター中3本は改行でつないで一セリフ表示（タップ回数削減、2026-12-21 user指示）
+const sc = ikuSc? { still: ikuSc.still, mem: ikuSc.mem, lines: [{ name: "郁", text: pick(ikuSc.during) }] }: (SC[motive] || SC["営業"]); // 郁アフター中01-03はランダムで1本だけ表示（2026-12-21 user指示、改行結合は撤回）
 stillForce = sc.still; refreshStill();
 addMemory("アフターに行った（" + sc.mem + "）。");
 playLines(sc.lines, () => {
@@ -8466,13 +8478,17 @@ S.limeInbox.push({ id: chosen.id, day: S.day, text: chosen.text });
 }
 if (S.limeInbox.length > 200) S.limeInbox = S.limeInbox.slice(-200);
 }
-function openAinaLime() {
+function openAinaLime(expanded) {
 limeNav(); // 左上戻る＝LIME→昼
 const msgs = S.limeInbox || [];
+const all = msgs.slice(-50).reverse(); // 最新が先頭、最大50件
+const shown = expanded? all: all.slice(0, 5); // 既定は最新5件だけ表示し、もどるまでの距離を短くする
 let rows = msgs.length? "": '<div class="evtext">まだメッセージはない。</div>';
-msgs.slice(-50).reverse().forEach(m => { rows += '<div class="evtext" style="text-align:left">【' + m.day + '日目】' + m.text + '</div>'; });
+shown.forEach(m => { rows += '<div class="evtext" style="text-align:left">【' + m.day + '日目】' + m.text + '</div>'; });
 S.limeRead = msgs.length; saveGame(true);
-show('<h2 class="phase">LIME — ' + HOST.name + '（日常）</h2>' + rows + '<div class="btns"><button type="button" id="ainaLimeBack">もどる</button></div>');
+const toggle = all.length > 5? '<div class="btns" style="margin-bottom:14px"><button type="button" id="ainaLimeToggle">' + (expanded? "過去のメッセージを折りたたむ": "過去のメッセージを開く（残り " + (all.length - 5) + " 件）") + '</button></div>': "";
+show('<h2 class="phase">LIME — ' + HOST.name + '（日常）</h2>' + rows + toggle + '<div class="btns"><button type="button" id="ainaLimeBack">もどる</button></div>');
+if ($("ainaLimeToggle")) $("ainaLimeToggle").onclick = () => openAinaLime(!expanded);
 $("ainaLimeBack").onclick = () => openLime();
 }
 
