@@ -8788,7 +8788,7 @@ setTimeout(() => { $("copyBtn").textContent = "まとめをコピーする";}, 2
 /* ---------- 初期設定（仕事選び→勤務時間の設定） ---------- */
 /* ---------- 導入文（NEW GAME後に1文字ずつ表示） ---------- */
 const INTRO_PAGES = [
-"気まぐれに訪れたホストクラブ「pick me」。",
+"気まぐれに訪れたホストクラブ\n「pick me」。",
 "社会経験として来たのだろうか。",
 "1人で飲むのが寂しかったのかもしれない。",
 "初回料金は安くて、\n焼酎割りが飲み放題で。\nそして男がとにかく何人も挨拶に来た。",
@@ -8863,7 +8863,7 @@ addPage(0, false); typeStep();
 /* ---------- 担当選択（NEW GAME時） ---------- */
 function showHostSelect() {
 const items = [
-{ label: "愛那（いとな）", note: "駆け出しホスト。必要とされたい男", onClick: () => chooseHost("aina") },
+{ label: "速水愛那（はやみ いとな）", note: "駆け出しホスト。必要とされたい男", onClick: () => chooseHost("aina") },
 { label: "永瀬郁（ながせ いく）", note: "自分の人生に夢中な男。評価・退屈・対抗心で動く", onClick: () => chooseHost("iku") },
 { label: "MACO（まこ）", note: "人懐っこくて寂しがり屋。親愛・寂しさ・危うさ・学びで動く", onClick: () => chooseHost("maco") }
 ];
