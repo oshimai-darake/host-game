@@ -615,8 +615,8 @@ function macoSyncSwap(ev, isBack) { // 同期ヘルプ流用: 担当をMACOに�
   if (!isMaco()) return ev;
   const helpKey = isBack ? ev.pair : ev.help;
   const newHelp = helpKey === "maco" ? "aina" : helpKey;
-  const swapName = n => n === "愛那" ? "MACO" : n === "MACO" ? "愛那" : n;
-  const swapText = t => t.split("愛那").join("\u0001").split("MACO").join("愛那").split("\u0001").join("MACO");
+  const swapName = n => n === "愛那" ? "MACO" : (n === "MACO" || n === "誠") ? "愛那" : n; // 同期データのMACO話者名は「誠」。漏らすとヘルプの台詞が攻略中キャラ（誠＝MACO）の台詞として再生される
+  const swapText = t => t.split("愛那").join("\u0001").split("誠").join("愛那").split("MACO").join("愛那").split("\u0001").join("MACO");
   const out = Object.assign({}, ev, { lines: ev.lines.map(l => ({ name: swapName(l.name), text: swapText(l.text) })) });
   if (isBack) out.pair = newHelp; else out.help = newHelp;
   return out;
@@ -4415,7 +4415,7 @@ let novelQueue = [], novelDone = null, typing = null, fullText = "", novelBusy =
 /* 表情差分は2026-12-09に廃止（user決定）。台詞データの expr 指定は無効。 */
 /* ホスト台詞の鉤括弧統一（2026-12-21 user指示）: データ原文は変えず、表示時に外側の「」を正規化して必ず1組付ける。
    地の文（name空）・姫の選択肢・他キャラの台詞は対象外。 */
-const HOST_LINE_NAMES = ["愛那", "郁", "MACO", "亜夢", "速水愛那", "永瀬郁", "紗雪亜夢", "唯世誠"];
+const HOST_LINE_NAMES = ["愛那", "郁", "MACO", "誠", "亜夢", "速水愛那", "永瀬郁", "紗雪亜夢", "唯世誠"];
 function quoteLine(text) {
 let s = String(text == null? "": text).trim();
 if (!s) return s;
