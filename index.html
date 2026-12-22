@@ -11,7 +11,7 @@
 ★ 差し替えはこのファイル上部の <script> 内「データ定義」だけ触ればOK。
 - HOST ………… ホストの名前・初期ステータス
 - PLAYER_INIT … プレイヤーの初期状態（所持金・仕事など）
-- JOBS ………… 仕事（目安の勤務時間・時給・月収）。開始時に選び、転職で次へ進む。勤務時間そのものはユーザーが設定し、state（player.workStartMin/workEndMin）に保持される
+- JOBS ………… 仕事（目安の勤務時間・時給・給料）。開始時に選び、転職で次へ進む。勤務時間そのものはユーザーが設定し、state（player.workStartMin/workEndMin）に保持される
 - DAY_ACTIONS … 昼パートの行動と効果・イベント文
 - DAYS_EVENTS … 朝にたまに起きる小イベント
 - SKIP_NIGHT_EVENTS … 店に行かなかった日の「彼の様子」
@@ -837,7 +837,12 @@ jobHunt: 0, // 転職活動の進捗
 friendRel: 80, // 友達との関係 0-100（借りると冷える）
 friends: 5, // 友達の人数（開始時5人、行動で増減する）
 raisePoints: 0, // 昇給ポイント（会社の付き合いで貯まる。月替わりの昇給判定に使う）
-raiseCount: 0, // 昇給した回数（時給・月収に倍率がかかる）
+raiseCount: 0, // 昇給した回数（昼職の時給・給料に倍率がかかる）
+nightRaise: { // 夜職ごとの昇給記録（職種を変えても保持。数値は仮置き）
+cabaret: { points: 0, stage: 0, shifts: 0 },
+deriheru: { points: 0, stage: 0, shifts: 0 },
+soap: { points: 0, stage: 0, shifts: 0 }
+},
 name: "", // プレイヤーの名前（導入のポップアップで入力）
 callName: "" // 彼に呼ばれたい名前
 };
@@ -848,49 +853,49 @@ const CHEAT_START_MONEY = 100000000;
 // ★ここを差し替え：仕事（開始時の設定画面で選ぶ。転職成功で次の段へ）
 // start/end は「目安」の勤務時間（表示専用。end が24を超えると翌日扱い。例：22〜30 = 22:00〜翌6:00）
 // 実際の勤務時間はユーザーが設定し、state（player.workStartMin/workEndMin）に保持される
-// wage は時給（放置収入の計算に使う）、salary は月収（給料日用）
-// gameGain/gameCost は「ゲーム上でお仕事する」の即時収入と体力消費、texts はそのイベント文
+// wage は時給（放置収入の計算に使う）、salary は7日ごとの給料（月手取り−生活費13万を4等分した額。2026-12-22 user指示で現実的に調整）
+// gameGain/gameCost は「ゲーム上でお仕事する」の即時収入と体力消費、texts はそのイベント文。夜職は id ごとに昇給段階を持ち、実効値は effNightGain/effJobStaminaCost/effJobMentalCost で求める
 const JOBS = [
-{ name: "事務職", start: 9, end: 17, wage: 1250, salary: 80000, gameGain: 8000, gameCost: 8, route: "normal", starter: true,
+{ name: "事務職", start: 9, end: 17, wage: 1250, salary: 20000, gameGain: 8000, gameCost: 8, route: "normal", starter: true,
 texts: [
 "書類の山を片付けた。地味だけど、確実にお金になる。",
 "会議で意見が通った。小さな達成感と一緒に、今日の稼ぎも確定した。"
 ]},
-{ name: "接客業（アパレル店員）", start: 10, end: 19, wage: 1350, salary: 95000, gameGain: 10000, gameCost: 10, route: "normal", starter: true,
+{ name: "接客業（アパレル店員）", start: 10, end: 19, wage: 1350, salary: 22500, gameGain: 10000, gameCost: 10, route: "normal", starter: true,
 texts: [
 "常連のお客さんにコーデを褒められた。接客は嫌いじゃない。",
 "セールの初日で店内は戦場だった。足が棒だけど、稼ぎもそれなりになった。"
 ]},
-{ name: "夜勤（コールセンター）", start: 22, end: 30, wage: 1600, salary: 115000, gameGain: 13000, gameCost: 14, route: "normal", starter: true,
+{ name: "夜勤（コールセンター）", start: 22, end: 30, wage: 1600, salary: 32500, gameGain: 13000, gameCost: 14, route: "normal", starter: true,
 texts: [
 "深夜の問い合わせ対応をこなした。夜勤手当は、やっぱり大きい。",
 "眠気と戦いながら朝まで働いた。空が白む頃、財布は重くなっていた。"
 ]},
-{ name: "SE（システムエンジニア）", start: 9, end: 18, wage: 1900, salary: 145000, gameGain: 16000, gameCost: 12, route: "pro", studySessions: 10, studyCost: 8000,
+{ name: "SE（システムエンジニア）", start: 9, end: 18, wage: 1900, salary: 52500, gameGain: 16000, gameCost: 12, route: "pro", studySessions: 10, studyCost: 8000,
 desc: "資格と実務で食う高収入職。",
 texts: [
 "障害対応を片付けた。画面の向こうの誰かの日常を、今日も守った。",
 "レビューが一発で通った。技術は、裏切らない。"
 ]},
-{ name: "薬剤師", start: 9, end: 18, wage: 2100, salary: 160000, gameGain: 18000, gameCost: 10, route: "pro", studySessions: 20, studyCost: 25000,
+{ name: "薬剤師", start: 9, end: 18, wage: 2100, salary: 62500, gameGain: 18000, gameCost: 10, route: "pro", studySessions: 20, studyCost: 25000,
 desc: "国家資格の安定職。白衣の清潔感も込み。",
 texts: [
 "調剤と服薬指導をこなした。患者さんの「ありがとう」が、地味に沁みる。",
 "今日もミスなく一日が終わった。正確さが、私の価値だ。"
 ]},
-{ name: "キャバクラ", start: 20, end: 27, wage: 2600, salary: 0, gameGain: 26000, gameCost: 20, mentalCost: 8, route: "night", risk: 8,
+{ id: "cabaret", name: "キャバクラ", start: 20, end: 27, wage: 4000, salary: 0, gameGain: 40000, gameCost: 20, mentalCost: 8, route: "night", risk: 8,
 desc: "ドレスと笑顔で夜に立つ。彼の店と地続きの世界に、足を踏み入れる。",
 texts: [
 "指名のお客さんと笑い合った。同じ夜の商売でも、立つ側が違えば景色は違った。",
 "ドレスの肩紐を直しながら思った。彼の苦労が、少しだけ分かった気がした。"
 ]},
-{ name: "デリヘル", start: 18, end: 28, wage: 3200, salary: 0, gameGain: 34000, gameCost: 24, mentalCost: 14, route: "night", risk: 10,
+{ id: "deriheru", name: "デリヘル", start: 18, end: 28, wage: 4700, salary: 0, gameGain: 50000, gameCost: 24, mentalCost: 14, route: "night", risk: 10,
 desc: "稼ぎは跳ね上がる。心と体の消耗も、跳ね上がる。",
 texts: [
 "ホテルの部屋を出た。エレベーターの鏡の中の自分に、小さく「お疲れ」と言った。",
 "今日の稼ぎは大きい。シャワーを長く浴びたくなった。"
 ]},
-{ name: "ソープ", start: 18, end: 28, wage: 3800, salary: 0, gameGain: 42000, gameCost: 28, mentalCost: 20, route: "night", risk: 12,
+{ id: "soap", name: "ソープ", start: 18, end: 28, wage: 5500, salary: 0, gameGain: 60000, gameCost: 28, mentalCost: 20, route: "night", risk: 12,
 desc: "夜の世界の最深部。一番稼げて、一番削れる。",
 texts: [
 "個室の明かりは柔らかかった。稼ぎは過去最高。帰り道、足が少し重かった。",
@@ -1075,7 +1080,7 @@ if (n > 60) n = 60;
 confirmSkipDays(n, a);
 }}));
 show('<h2 class="phase">' + S.day + ' 日目・昼 — 次の来店日まで飛ばす' + princessStatusHtml() + '</h2>' +
-'<div class="evtext">何日飛ばす？　入力した日数ぶん先の日の昼に着くよ。\nその間、毎日繰り返す昼行動を下から1つ選んでね。\n\n・放置収入は入らない\n・' + HOST.name + 'はその間も自力で売上を立てる（約590日でNo.1になるペース）\n・行かない日が続くので、' + (isIku()? HOST.name + 'の退屈は下がっていく': HOST.name + 'の病み度は上がっていく') + '\n・途中の友人・会社の予定や、' + HOST.name + 'からの連絡イベントは飛ばされる\n・給料日が途中にあれば月収は入り、金融の利子は毎日つく</div>' +
+'<div class="evtext">何日飛ばす？　入力した日数ぶん先の日の昼に着くよ。\nその間、毎日繰り返す昼行動を下から1つ選んでね。\n\n・放置収入は入らない\n・' + HOST.name + 'はその間も自力で売上を立てる（約590日でNo.1になるペース）\n・行かない日が続くので、' + (isIku()? HOST.name + 'の退屈は下がっていく': HOST.name + 'の病み度は上がっていく') + '\n・途中の友人・会社の予定や、' + HOST.name + 'からの連絡イベントは飛ばされる\n・給料日が途中にあれば給料は入り、金融の利子は毎日つく</div>' +
 '<p class="sub">飛ばす日数（1〜60）</p><div class="btns"><input type="number" id="skipDaysInput" min="1" max="60" value="7" style="width:120px;font-size:18px;padding:8px"></div>' +
 btnList(items) +
 '<div class="btns"><button type="button" id="skipBack">やめる（昼に戻る）</button></div>');
@@ -1108,12 +1113,19 @@ function skipDaytimeAction(id, tot) {
 const p = S.player;
 if (id === "work") {
 const j = job();
-const g = j.route === "night"? j.gameGain: 0;
+const baseG = effNightGain(j);
+const bonus = j.route === "night" ? rollNightBonuses(j, baseG) : { items: [], total: 0 };
+const g = baseG + bonus.total;
 p.money += g; tot.money += g; tot.workDays++;
-p.stamina = clamp(p.stamina - j.gameCost, 0, 100);
-if (j.mentalCost) p.mental = clamp(p.mental - j.mentalCost, 0, 100);
+if (bonus.total) { tot.nightBonus = (tot.nightBonus || 0) + bonus.total; tot.nightBonusCount = (tot.nightBonusCount || 0) + bonus.items.length; }
+p.stamina = clamp(p.stamina - effJobStaminaCost(j), 0, 100);
+if (j.mentalCost) p.mental = clamp(p.mental - effJobMentalCost(j), 0, 100);
 S.stats.workCount++;
-if (j.route === "night") S.ikuNightJobWorked = true; // 郁の夜職バレ条件用（夜職を行った事実）
+if (j.route === "night") {
+S.ikuNightJobWorked = true; // 郁の夜職バレ条件用（夜職を行った事実）
+const nightRaiseMsg = gainNightRaisePoint(j);
+if (nightRaiseMsg) tot.notes.push(nightRaiseMsg + "（" + S.day + "日目）");
+}
 if (j.route === "night" && Math.random() * 100 < (j.risk || 0)) p.stamina = clamp(p.stamina - 10, 0, 100);
 const activeGigs = SIDE_GIGS.filter(g => gigActive(g.id));
 let skipGsum = 0;
@@ -1170,6 +1182,7 @@ addMemory(startDayNo + "日目から " + n + "日間を飛ばした（昼行動�
 saveGame(true);
 let lines = startDayNo + "日目 → " + S.day + "日目（" + n + "日ぶん）\n昼行動：" + aLabel + "\n";
 lines += "所持金：" + yen(beforeMoney) + " → " + yen(p.money) + "（昼行動 " + (tot.money >= 0 ? "+" : "") + yen(tot.money) + (tot.payday ? "／給料日 +" + yen(tot.payday) : "") + (tot.interest ? "／金融の利子 +" + yen(tot.interest) + "（借金）" : "") + ")\n";
+if (tot.nightBonus) lines += "夜職ボーナス：+" + yen(tot.nightBonus) + "（" + tot.nightBonusCount + "件／基本給に上乗せ済み）\n";
 lines += "体力：" + beforeStamina + " → " + p.stamina + "\n";
 lines += "メンタル：" + beforeMental + " → " + p.mental + "\n";
 lines += HOST.name + "の自力売上：+" + yen(tot.selfSales) + "（累計 " + yen(S.host.sales) + "／ランク " + rankName() + ")" + (tot.rankUps.length ? "\n―― ランクアップ！　" + tot.rankUps.join(" → ") : "") + "\n";
@@ -1183,7 +1196,7 @@ $("skipDone").onclick = () => { dayMsg = ""; startDay(); };
 
 // ★ここを差し替え：昼パートの行動（effects の数値も仮）
 const DAY_ACTIONS = [
-{ id: "hunt", label: "転職活動する", note: "進捗が貯まる／数回で転職成功（月収UP・忙しくなる）",
+{ id: "hunt", label: "転職活動する", note: "進捗が貯まる／数回で転職成功（給料UP・忙しくなる）",
 texts: [
 "求人を見比べて、履歴書を書き直した。未来の自分のための時間。",
 "オンライン面接を受けた。手応えは悪くない。受かれば、もっと応援できる。"
@@ -1327,7 +1340,34 @@ const RAISE_POINT_MAX = 100; // 昇給ポイントの上限
 const RAISE_CHANCE_BASE = 0.15; // ポイント0でもある基礎確率
 const RAISE_CHANCE_PER_POINT = 0.008; // ポイント1ごとの上乗せ
 const RAISE_CHANCE_CAP = 0.85; // 確率の上限
-const RAISE_STEP = 0.05; // 昇給1回で時給・月収が上がる倍率（+5%）
+const RAISE_STEP = 0.05; // 昼職：昇給1回で時給・給料が上がる倍率（+5%）
+// 夜職の昇給（2026-12-22 user指示、数値は仮置き）：勤務1回で10ポイント。段階ごとに単価・時給+8%（基礎額への加算式）、体力消費-1、メンタル消費-1（下限あり）
+const NIGHT_RAISE_MAX_STAGE = 5;
+const NIGHT_RAISE_POINT_PER_SHIFT = 10;
+const NIGHT_RAISE_NEXT_POINTS = [30, 40, 50, 60, 70]; // 段階0→1、1→2、2→3、3→4、4→5に必要なポイント（累計勤務3/7/12/18/25回）
+const NIGHT_RAISE_GAIN_STEP = 0.08;
+const NIGHT_RAISE_STAGE_NAMES = ["新人", "慣れてきた", "指名がつく", "人気キャスト", "店の顔", "トップキャスト"];
+// 夜職ボーナス抽選（仮置き・2026-12-22 user指示）: 現行単価（昇給込み）を基本給とし、勤務ごとに各項目を独立抽選して上乗せする。
+// chance は段階0の確率(%)、chancePerStage は昇給段階ごとの加算(%)。金額は基本給に対する割合 minRate〜maxRate の一様乱数（100C単位に丸め）で、
+// 基本給自体が段階で上がるのに加え、割合自体も段階ごとに増える（NIGHT_BONUS_RATE_STEP）ため、上乗せ金額は段階が上がるほど大きくなる。放置収入にはボーナスは付かない。
+const NIGHT_BONUS_RATE_STEP = 0.10; // 昇給段階ごとにボーナス割合へ +10%（段階5で割合が1.5倍）
+const NIGHT_BONUSES = {
+cabaret: [
+{ label: "指名ボーナス", chance: 45, chancePerStage: 3, minRate: 0.15, maxRate: 0.30 },
+{ label: "シャンパン抜きボーナス", chance: 12, chancePerStage: 2, minRate: 0.50, maxRate: 1.20 },
+{ label: "チップ", chance: 30, chancePerStage: 2, minRate: 0.05, maxRate: 0.125 }
+],
+deriheru: [
+{ label: "指名ボーナス", chance: 35, chancePerStage: 3, minRate: 0.16, maxRate: 0.36 },
+{ label: "チップ", chance: 40, chancePerStage: 2, minRate: 0.06, maxRate: 0.20 },
+{ label: "延長ボーナス", chance: 15, chancePerStage: 2, minRate: 0.30, maxRate: 0.60 }
+],
+soap: [
+{ label: "指名ボーナス", chance: 30, chancePerStage: 3, minRate: 0.167, maxRate: 0.367 },
+{ label: "チップ", chance: 35, chancePerStage: 2, minRate: 0.083, maxRate: 0.25 },
+{ label: "VIP・延長ボーナス", chance: 10, chancePerStage: 2, minRate: 0.417, maxRate: 0.833 }
+]
+};
 
 // ★ここを差し替え：ホストからの連絡イベント（イベント日／締め日／一位見込みの日）
 // eventDays は「月内の日付」。closingDay は月の締め日（＝MONTH_DAYS と同じ日）
@@ -2899,9 +2939,96 @@ if (S.night.courseId === "first") { const total = S.night.ordersSubtotal; const 
 function monthOf(day) { return Math.floor((day - 1) / MONTH_DAYS);}
 function dayOfMonth(day) { return ((day - 1) % MONTH_DAYS) + 1;}
 function weekOf(day) { return Math.floor((day - 1) / WEEK_DAYS);}
-/* ----- 昇給（時給・月収の実効値） ----- */
+/* ----- 昇給（時給・給料・夜職単価の実効値） ----- */
 function raiseMul() { return 1 + RAISE_STEP * (S.player.raiseCount || 0);}
-function effWage() { return Math.round(job().wage * raiseMul());}
+// 夜職の昇給記録を職種ごとに補完・正常化する（旧セーブでは全職種 段階0 から開始）
+function normalizeNightRaiseState(player) {
+if (!player || typeof player !== "object") return {};
+if (!player.nightRaise || typeof player.nightRaise !== "object" || Array.isArray(player.nightRaise)) player.nightRaise = {};
+JOBS.filter(j => j.route === "night" && j.id).forEach(j => {
+const cur = player.nightRaise[j.id];
+const rec = (cur && typeof cur === "object" && !Array.isArray(cur)) ? cur : {};
+rec.stage = Math.max(0, Math.min(NIGHT_RAISE_MAX_STAGE, Math.floor(Number(rec.stage) || 0)));
+rec.points = rec.stage >= NIGHT_RAISE_MAX_STAGE ? 0 : Math.max(0, Math.min(999, Math.floor(Number(rec.points) || 0)));
+rec.shifts = Math.max(0, Math.floor(Number(rec.shifts) || 0));
+player.nightRaise[j.id] = rec;
+});
+return player.nightRaise;
+}
+function nightRaiseRecord(j, player) {
+if (!j || j.route !== "night" || !j.id) return null;
+const p = player || (S && S.player);
+if (!p) return { points: 0, stage: 0, shifts: 0 };
+return normalizeNightRaiseState(p)[j.id];
+}
+function nightStage(j, player) { const rec = nightRaiseRecord(j, player); return rec ? rec.stage : 0;}
+function nightRaiseMul(j, player) { return j && j.route === "night" ? 1 + NIGHT_RAISE_GAIN_STEP * nightStage(j, player) : 1;}
+function effNightGain(j, player) { const target = j || job(); return target.route === "night" ? Math.round(target.gameGain * nightRaiseMul(target, player)) : 0;}
+// 夜職ボーナス抽選。基本給 baseGain に対して各項目を独立に抽選し、{ items:[{label,amount}], total } を返す（昇給前の段階で呼ぶこと）
+function rollNightBonuses(j, baseGain, player, rng) {
+const rand = rng || Math.random;
+const defs = (j && j.route === "night" && NIGHT_BONUSES[j.id]) || [];
+const stage = nightStage(j, player);
+const items = [];
+defs.forEach(d => {
+const chance = Math.min(95, d.chance + d.chancePerStage * stage);
+if (rand() * 100 < chance) {
+const rateMul = 1 + NIGHT_BONUS_RATE_STEP * stage;
+const rate = (d.minRate + rand() * (d.maxRate - d.minRate)) * rateMul;
+const amount = Math.max(100, Math.round(baseGain * rate / 100) * 100);
+items.push({ label: d.label, amount });
+}
+});
+return { items, total: items.reduce((a, x) => a + x.amount, 0) };
+}
+function nightBonusText(bonus) {
+return bonus && bonus.items.length ? bonus.items.map(x => x.label + " +" + yen(x.amount)).join("／") : "ボーナスなし";
+}
+// ボーナスの期待値（基本給に対する割合）。表示・検証用
+function nightBonusExpectedRate(j, player) {
+const defs = (j && j.route === "night" && NIGHT_BONUSES[j.id]) || [];
+const stage = nightStage(j, player);
+return defs.reduce((a, d) => a + Math.min(95, d.chance + d.chancePerStage * stage) / 100 * (d.minRate + d.maxRate) / 2, 0) * (1 + NIGHT_BONUS_RATE_STEP * stage);
+}
+function effJobStaminaCost(j, player) {
+const target = j || job();
+if (target.route !== "night") return target.gameCost;
+return Math.max(Math.ceil(target.gameCost * 0.75), target.gameCost - nightStage(target, player));
+}
+function effJobMentalCost(j, player) {
+const target = j || job();
+if (!target.mentalCost) return 0;
+if (target.route !== "night") return target.mentalCost;
+return Math.max(Math.ceil(target.mentalCost * 0.7), target.mentalCost - nightStage(target, player));
+}
+function nightRaiseProgressText(j, player) {
+const rec = nightRaiseRecord(j, player);
+if (!rec) return "";
+const stageText = "昇給段階 " + rec.stage + "「" + NIGHT_RAISE_STAGE_NAMES[rec.stage] + "」";
+return rec.stage >= NIGHT_RAISE_MAX_STAGE
+? stageText + "（最高段階／勤務 " + rec.shifts + " 回）"
+: stageText + "（昇給ポイント " + rec.points + "／" + NIGHT_RAISE_NEXT_POINTS[rec.stage] + "・勤務 " + rec.shifts + " 回）";
+}
+// 夜職を1回行った時の昇給ポイント加算。昇給したら結果文を返す（その回の収入・消費は昇給前の段階で確定済み）
+function gainNightRaisePoint(j) {
+const rec = nightRaiseRecord(j);
+if (!rec) return "";
+rec.shifts++;
+if (rec.stage >= NIGHT_RAISE_MAX_STAGE) { rec.points = 0; return "";}
+rec.points += NIGHT_RAISE_POINT_PER_SHIFT;
+const promoted = [];
+while (rec.stage < NIGHT_RAISE_MAX_STAGE && rec.points >= NIGHT_RAISE_NEXT_POINTS[rec.stage]) {
+rec.points -= NIGHT_RAISE_NEXT_POINTS[rec.stage];
+rec.stage++;
+promoted.push(rec.stage);
+if (rec.stage >= NIGHT_RAISE_MAX_STAGE) rec.points = 0;
+}
+if (!promoted.length) return "";
+const msg = "―― 「" + j.name + "」で昇給した！　" + nightRaiseProgressText(j) + "。次回から基本給 " + yen(effNightGain(j)) + "／時給 " + yen(Math.round(j.wage * nightRaiseMul(j))) + "、体力-" + effJobStaminaCost(j) + "／メンタル-" + effJobMentalCost(j) + " になる。";
+addMemory("「" + j.name + "」で昇給した（段階" + rec.stage + "「" + NIGHT_RAISE_STAGE_NAMES[rec.stage] + "」）。");
+return msg;
+}
+function effWage() { const j = job(); return Math.round(j.wage * (j.route === "night" ? nightRaiseMul(j) : raiseMul()));}
 function effSalary() { return Math.round(job().salary * raiseMul());}
 // 月替わりの昇給判定（判定済みの月は raiseMonth でガード。結果文を返す）
 function raiseCheckIfNeeded() {
@@ -2909,13 +3036,14 @@ const m = monthOf(S.day);
 if (S.day <= 1) { S.raiseMonth = m; return "";}
 if (S.raiseMonth === m) return "";
 S.raiseMonth = m;
+if (job().route === "night") return ""; // 夜職の昇給は勤務ポイント制。昼職の月替わり判定とポイント半減は行わない
 const pts = S.player.raisePoints || 0;
 const chance = Math.min(RAISE_CHANCE_CAP, RAISE_CHANCE_BASE + pts * RAISE_CHANCE_PER_POINT);
 let msg = "";
 if (Math.random() < chance) {
 S.player.raiseCount = (S.player.raiseCount || 0) + 1;
-msg = "―― 昇給した！　時給は " + yen(effWage()) + "、月収は " + yen(effSalary()) + " になった（昇給 " + S.player.raiseCount + " 回目）。";
-addMemory("昇給した（" + S.player.raiseCount + "回目）。時給 " + yen(effWage()) + "／月収 " + yen(effSalary()) + "。");
+msg = "―― 昇給した！　時給は " + yen(effWage()) + "、給料は7日ごとに " + yen(effSalary()) + " になった（昇給 " + S.player.raiseCount + " 回目）。";
+addMemory("昇給した（" + S.player.raiseCount + "回目）。時給 " + yen(effWage()) + "／給料 " + yen(effSalary()) + "（7日ごと）" + "。");
 } else {
 msg = "―― 今月は昇給ならず。会社の付き合いに出ると、昇給ポイントが貯まって確率が上がる。";
 }
@@ -3008,6 +3136,7 @@ s.absentStreak = s.absentStreak || 0;
 // 旧セーブ互換：昇給ポイント・昇給回数を補完する
 if (typeof s.player.raisePoints !== "number") s.player.raisePoints = 0;
 if (typeof s.player.raiseCount !== "number") s.player.raiseCount = 0;
+normalizeNightRaiseState(s.player); // 旧セーブ互換：夜職の昇給記録を職種ごとに補完する
 // 旧セーブ互換：ホストの内面パラメータを補完する
 ["affection", "dependence", "yami", "dominance"].forEach(k => {
 if (typeof s.host[k] !== "number") s.host[k] = HOST.init[k];
@@ -3214,7 +3343,7 @@ let flavor = "";
 if (S.day > 1 && Math.random() < 0.45) flavor = '<div class="evtext">' + pick(DAYS_EVENTS.concat([rankingPostText()])) + "</div>";
 if (studyTarget() >= 0 && JOBS[studyTarget()]) flavor += '<div class="evtext">勉強中：「' + JOBS[studyTarget()].name + '」の資格まで、あと' + (JOBS[studyTarget()].studySessions - studyProg(studyTarget())) + '回。</div>';
 if (S.firstVisitDone && gigActive("mail") && !gigActive("chat")) flavor += '<div class="evtext" id="chatAdBanner" style="cursor:pointer;border:1px solid #ff8ac2">【広告】チャットレディ大募集！　メルレ経験者、優遇。在宅OKで月収35万円クラス → タップで見る</div>';
-if (S.day % PAYDAY_INTERVAL === 0) {
+if (job().route !== "night" && S.day % PAYDAY_INTERVAL === 0) {
 flavor += '<div class="evtext">' + (S.day % PAYDAY_INTERVAL === 0? "今日は給料日。夜の結果で " + yen(effSalary()) + " が入る予定。": "次の給料日まであと " + (PAYDAY_INTERVAL - (S.day % PAYDAY_INTERVAL)) + " 日（" + yen(effSalary()) + " 入る予定）。") + '</div>';
 }
 const j = job();
@@ -3225,7 +3354,7 @@ flavor + (dayMsg ? '<div class="evtext">' + dayMsg + "</div>" : "") +
 phoneHtml() +
 '<div class="btns"><button type="button" id="skipDaysBtn">次の来店日まで飛ばす（放置収入なし）</button></div>' +
 (S.visitStyle ? '<div class="evtext">通い方：「' + S.visitStyle + '」' + ((S.goals && S.goals.length) ? "\n目標：\n" + S.goals.map(g => "・" + goalLabel(g) + "（" + goalStatusText(g) + "）").join("\n") : "\n目標：まだ決めていない") + '</div><div class="btns"><button type="button" id="goalsBtn">目標を確認・変更する</button></div>' : "") +
-'<p class="sub">お仕事：' + j.name + "／" + workHoursText() + "／時給 " + yen(effWage()) + "（勤務時間は「状態」から変更できます）</p>");
+'<p class="sub">お仕事：' + j.name + (j.route === "night" ? "／" + nightRaiseProgressText(j) + "／基本給 " + yen(effNightGain(j)) : "") + "／" + workHoursText() + "／時給 " + yen(effWage()) + "（勤務時間は「状態」から変更できます）</p>");
 wirePhone();
 const sb = $("skipDaysBtn"); if (sb) sb.onclick = () => openSkipDays(); const bb = $("backstageBtn"); if (bb) bb.onclick = () => openBackstage();
 const gb = $("goalsBtn"); if (gb) gb.onclick = () => openGoals(false);
@@ -3404,11 +3533,11 @@ function openJobList() { S.nightUnlockSeen = true; dayNav();
 const cur = S.player.jobIndex;
 const mk = (j, i) => {
 const isCur = i === cur;
-let note = (j.route === "night"? "即時収入 " + yen(j.gameGain) + "（税金なし・その場で入る）": "7日ごとに " + yen(j.salary) + "（月換算 " + yen(j.salary * 4) + "・手取り。収入は給料日のみ）") + "／体力-" + j.gameCost + (j.mentalCost? "／メンタル-" + j.mentalCost: "") + (j.desc ? "　" + j.desc : "");
+let note = (j.route === "night"? "基本給 " + yen(effNightGain(j)) + "＋指名ボーナス・チップ等の抽選（税金なし・その場で入る）／時給 " + yen(Math.round(j.wage * nightRaiseMul(j))) + "／" + nightRaiseProgressText(j): "7日ごとに " + yen(j.salary) + "（月換算 " + yen(j.salary * 4) + "＝月手取りから生活費を引いた残り。本業の収入は給料日のみ）") + "／体力-" + effJobStaminaCost(j) + (j.mentalCost? "／メンタル-" + effJobMentalCost(j): "") + (j.desc ? "　" + j.desc : "");
 let label = j.name + (isCur ? "（今の仕事）" : "");
 let onClick = () => changeJob(i);
 let disabled = isCur;
-if (j.route === "night") note += "　※決めたら即就ける。高収入の代わりに負担が大きく、彼にバレるリスクがある";
+if (j.route === "night") note += "　※決めたら即就ける。勤務1回で昇給ポイント+10（仮置き）。昇給ごとに単価・時給+8%、体力・メンタル消費がやや下がる。段階は職種ごとに保持。高収入の代わりに負担が大きく、彼にバレるリスクがある";
 if (j.studySessions) {
 if (isQualified(i)) { note += "　※資格取得済み"; }
 else {
@@ -3495,7 +3624,7 @@ function changeJob(i) {
 S.player.jobIndex = i;
 S.player.jobHunt = 0;
 addMemory("仕事を「" + JOBS[i].name + "」に変えた。");
-dayMsg = "新しい仕事は「" + JOBS[i].name + "」。時給 " + yen(effWage()) + "／月収 " + yen(effSalary()) + "。";
+dayMsg = "新しい仕事は「" + JOBS[i].name + "」。" + (JOBS[i].route === "night" ? nightRaiseProgressText(JOBS[i]) + "／基本給 " + yen(effNightGain(JOBS[i])) + "／時給 " + yen(effWage()) + "／体力-" + effJobStaminaCost(JOBS[i]) + "／メンタル-" + effJobMentalCost(JOBS[i]) : "時給 " + yen(effWage()) + "／給料 " + yen(effSalary()) + "（7日ごと）") + "。";
 saveGame(true);
 startDay();
 }
@@ -3657,13 +3786,17 @@ function doGameWork() {
 if (S.dayFlags.gameWork) return;
 if (S.bedriddenToday) { dayMsg = "寝込んでいる。今日は仕事ができない。"; saveGame(true); startDay(); return; }
 const j = job(), p = S.player;
-const gain = j.route === "night"? j.gameGain: 0; // 昼の仕事は給料日のみ。夜職は即時・税金なし
+const baseGain = effNightGain(j); // 昼の仕事は給料日のみ。夜職は昇給段階に応じた単価を基本給とし、指名ボーナス等の抽選を上乗せして即時・税金なし
+const bonus = j.route === "night" ? rollNightBonuses(j, baseGain) : { items: [], total: 0 };
+const gain = baseGain + bonus.total;
+const staminaCost = effJobStaminaCost(j), mentalCost = effJobMentalCost(j);
 p.money += gain; if (gain) addIncome(gain);
-p.stamina = clamp(p.stamina - j.gameCost, 0, 100);
-if (j.mentalCost) p.mental = clamp(p.mental - j.mentalCost, 0, 100); // 夜職はメンタルも削れる（user指定）
+p.stamina = clamp(p.stamina - staminaCost, 0, 100);
+if (mentalCost) p.mental = clamp(p.mental - mentalCost, 0, 100); // 夜職はメンタルも削れる（user指定）
 S.dayFlags.gameWork = true;
 S.stats.workCount++;
-if (j.route === "night") S.ikuNightJobWorked = true; // 郁の夜職バレ条件用（夜職を行った事実）
+let nightRaiseMsg = "";
+if (j.route === "night") { S.ikuNightJobWorked = true; nightRaiseMsg = gainNightRaisePoint(j); } // 郁の夜職バレ条件用（夜職を行った事実）
 ikuRecordLife("work");
 let riskMsg = "";
 if (j.route === "night" && Math.random() * 100 < (j.risk || 0)) {
@@ -3679,7 +3812,7 @@ gigMsg = "\n（副業分（即金） +" + yen(gsum) + "／副業でメンタル 
 gigMsg += recordBurst(gsum);
 if (gigExposureRoll(activeGigs)) gigMsg += "\n" + triggerExposure("gig");
 }
-dayMsg = pick(j.texts) + "\n（" + (gain? "即時収入 +" + yen(gain) + "（税金なし）": "本業の収入は給料日のみ") + "／体力 -" + j.gameCost + (j.mentalCost? "／メンタル -" + j.mentalCost: "") + "）" + riskMsg + gigMsg + mentalCareIfNeeded();
+dayMsg = pick(j.texts) + "\n（" + (gain? "基本給 +" + yen(baseGain) + "／" + nightBonusText(bonus) + "／合計 +" + yen(gain) + "（税金なし）": "本業の収入は給料日のみ") + "／体力 -" + staminaCost + (mentalCost? "／メンタル -" + mentalCost: "") + (j.route === "night" ? "／" + nightRaiseProgressText(j) : "") + "）" + (nightRaiseMsg ? "\n" + nightRaiseMsg : "") + riskMsg + gigMsg + mentalCareIfNeeded();
 saveGame(true);
 startDay();
 }
@@ -3696,7 +3829,7 @@ extra = "\n（これ以上の転職先は今のところない。今の仕事が
 p.jobHunt++;
 if (p.jobHunt >= JOB_HUNT_NEED) {
 p.jobIndex++; p.jobHunt = 0;
-extra = "\n―― 転職成功！　新しい仕事は「" + job().name + "」。時給は " + yen(effWage()) + "、月収は " + yen(effSalary()) + " になった。勤務時間は今の設定（" + workHoursText() + "）をそのまま引き継ぐ。忙しくなるけど、応援の幅は広がる。";
+extra = "\n―― 転職成功！　新しい仕事は「" + job().name + "」。" + (job().route === "night" ? nightRaiseProgressText(job()) + "／基本給 " + yen(effNightGain(job())) + "／時給 " + yen(effWage()) : "時給は " + yen(effWage()) + "、給料は7日ごとに " + yen(effSalary())) + " になった。勤務時間は今の設定（" + workHoursText() + "）をそのまま引き継ぐ。忙しくなるけど、応援の幅は広がる。";
 addMemory("転職に成功した。新しい仕事は「" + job().name + "」。");
 } else {
 extra = "\n（転職活動の進捗：" + p.jobHunt + " / " + JOB_HUNT_NEED + "）";
@@ -4264,7 +4397,7 @@ const items = [
 disabled:!canGo, onClick: goClub},
 { label: "今日は行かない", note: "家で過ごす（体力が少し回復／彼の様子が分かる）", onClick: skipNight}
 ];
-if (S.papaUnlocked) items.splice(1, 0, { label: "パパ活する", note: "今夜は店に行けない／顔合わせ（1人5,000C）とパパとのデートで稼ぐ／メンタルが削れる", disabled: !!S.bedriddenToday, onClick: papaNightStart });
+if (S.papaUnlocked) items.splice(1, 0, { label: "パパ活する", note: "今夜は店に行けない／顔合わせ（1人0〜5,000C）とパパとのデートで稼ぐ／メンタルが削れる", disabled: !!S.bedriddenToday, onClick: papaNightStart });
 show('<h2 class="phase">' + S.day + ' 日目・夜 — 今日はお店に行く？</h2>' +
 '<p class="sub">' + HOST.name + ' のいる店は、今夜も灯りがついている。行くかどうかは、あなたが決める。</p>' + btnList(items));
 wireBtns(items);
@@ -8325,7 +8458,7 @@ notes += "金融の利子 +" + yen(interest) + "（借金は " + yen(debtTotal()
 // 一位達成
 if (S.topAchieved) notes += "今日の売上No.1は " + HOST.name + " だった。\n";
 // 給料日
-if (S.day % PAYDAY_INTERVAL === 0) {
+if (job().route !== "night" && S.day % PAYDAY_INTERVAL === 0) {
 p.money += effSalary(); addIncome(effSalary());
 notes += "給料日：" + yen(effSalary()) + " が入った。\n";
 addMemory("給料日。" + yen(effSalary()) + " が入った。");
@@ -8614,7 +8747,7 @@ mem,
 "",
 "■ {{user}}の生活状態",
 "名前：" + (p.name || "（未入力）") + "／彼に呼ばれたい名前：" + (p.callName || "（未入力）"),
-"仕事：" + job().name + "（勤務 " + workHoursText() + "／時給 " + yen(effWage()) + "／月収 " + yen(effSalary()) + "／昇給 " + (p.raiseCount || 0) + " 回）",
+"仕事：" + job().name + "（勤務 " + workHoursText() + "／時給 " + yen(effWage()) + (job().route === "night" ? "／基本給 " + yen(effNightGain(job())) + "／" + nightRaiseProgressText(job()) : "／給料 " + yen(effSalary()) + "（7日ごと）／昇給 " + (p.raiseCount || 0) + " 回") + "）",
 "副業：" + (SIDE_GIGS.filter(g => gigActive(g.id)).map(g => g.name).join("、") || "なし"),
 "放置で稼いだ額（累計）：" + yen(S.stats.idleEarned || 0),
 "所持金：" + yen(p.money) + "／借金：" + yen(debtTotal()) +
@@ -8656,10 +8789,10 @@ barHtml("体力", p.stamina, "#7ee787") +
 barHtml("メンタル", (p.mental == null? 100: p.mental), "#8ab8ff") +
 barHtml("友達との関係", p.friendRel || 0, "#ffb86b") + "<div>友達：" + (p.friends == null? 5: p.friends) + " 人</div>" +
 (S.papas && S.papas.length? "<div>交流：パパ " + S.papas.length + " 人（" + S.papas.map(x => x.name + "（" + x.age + "）").join("、") + "）</div>": "") +
-"<div>仕事：" + job().name + "（月収 " + yen(effSalary()) + "）／所持金：" + yen(p.money) + "</div>" +
+"<div>仕事：" + job().name + (job().route === "night" ? "（基本給 " + yen(effNightGain(job())) + "／体力-" + effJobStaminaCost(job()) + "／メンタル-" + effJobMentalCost(job()) + "）" : "（給料 " + yen(effSalary()) + "／7日ごと）") + "／所持金：" + yen(p.money) + "</div>" +
 "<div>副業：" + (SIDE_GIGS.filter(g => gigActive(g.id)).map(g => g.name).join("、") || "なし") + (S.papaUnlocked ? "／パパ活：はじめている" : "") + "</div>" +
 "<div>勤務：" + workHoursText() + "／時給：" + yen(effWage()) + "／放置で稼いだ累計：" + yen(S.stats.idleEarned || 0) + "</div>" +
-"<div>昇給ポイント：" + (p.raisePoints || 0) + "／昇給回数：" + (p.raiseCount || 0) + " 回</div>" +
+(job().route === "night" ? "<div>夜職の昇給：" + nightRaiseProgressText(job()) + "（勤務1回で+10ポイント、昇給ごとに単価・時給+8%／消費低下。数値は仮置き）</div>" : "<div>昇給ポイント：" + (p.raisePoints || 0) + "／昇給回数：" + (p.raiseCount || 0) + " 回</div>") +
  "<div>借金：" + yen(debtTotal()) + "（友達 " + yen(p.debtFriend) + "／金融 " + yen(p.debtFinance) + "）</div>" +
 (debtTotal() > 0 ? "<div style='margin:8px 0'><b>借金を返す</b>（所持金 " + yen(p.money) + " の範囲で返済できます）" +
 (p.debtFriend > 0 ? "<div>友達へ <input type='number' id='repayFriendAmt' min='1' value='" + Math.min(p.money, p.debtFriend) + "' style='width:120px'> C <button type='button' class='ovBtn' id='repayFriendBtn'>返す</button> <button type='button' class='ovBtn' id='repayFriendAllBtn'>全額返す</button></div>" : "") +
@@ -9140,7 +9273,7 @@ S.player.jobIndex = 0;
 S.player.workStartMin = (j.start % 24) * 60;
 S.player.workEndMin = (j.end % 24) * 60;
 show('<h2 class="phase">はじめに</h2>' +
-'<p class="sub">最初の仕事は「事務職」です。時給 ' + yen(j.wage) + '／月収 ' + yen(j.salary) + '。転職は、昼のスマホの「転職」からいつでもできます。次に、あなたの生活に合わせた勤務時間を設定します。</p>' +
+'<p class="sub">最初の仕事は「事務職」です。時給 ' + yen(j.wage) + '／給料 ' + yen(j.salary) + '（7日ごと）。転職は、昼のスマホの「転職」からいつでもできます。次に、あなたの生活に合わせた勤務時間を設定します。</p>' +
 '<label class="cheatRow"><input type="checkbox" id="cheatToggle"> チートモードで始める（最初から金持ち）</label>' +
 '<div class="btns"><button type="button" class="primary" id="setupNext">つぎへ</button></div>');
 $("setupNext").onclick = () => {
