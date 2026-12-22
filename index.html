@@ -2595,6 +2595,8 @@ papas: [], // パパ活のパパたち（{id, name, age}）
 papaMail: null, // 今日のパパからのLIME（{day, papaId, text, read}）
 papaUnlocked: false, // パパ活はLIMEの広告から開始する（user指定）
 nightJobsRevealed: false, // 夜職は「もっと稼ぐ」の白いハートで出現（user指定）
+nightUnlocked: false, raiseEverUp: false, // 夜職の追加解禁条件の達成・昇給ポイントが一度でも上がったか
+nightUnlockNoticeSeen: false, // 夜職が選べるようになった後、転職画面を開いて赤ぽちを確認済みか（解禁前に開いても立たない）
 visitStyle: null, // 2回目の来店で愛那と決めた通い方
 goals: [], goalsChosen: false, goalsPending: false, // 目標（複数選択OK）
 visitDays: [], callHonored: 0,
@@ -3158,6 +3160,9 @@ if (!Array.isArray(s.papas)) s.papas = [];
 s.papas.forEach(x => { if (x.dates == null) { x.dates = 10; x.longUnlocked = true; x.overnightUnlocked = true; } if (x.distrust == null) x.distrust = 0; if (x.stabRisk == null) x.stabRisk = 0; });
 if (s.papaUnlocked == null) s.papaUnlocked = !!(s.papas && s.papas.length);
 if (s.nightJobsRevealed == null) s.nightJobsRevealed = !!(s.player && JOBS[s.player.jobIndex] && JOBS[s.player.jobIndex].route === "night");
+if (typeof s.nightUnlocked !== "boolean") s.nightUnlocked = false; if (typeof s.raiseEverUp !== "boolean") s.raiseEverUp = false;
+// 旧セーブ互換：夜職の赤ぽち確認済みフラグ。既に夜職が出ているセーブは通知不要、それ以外（解禁済み未確認・未解禁）は未確認として、解禁時に赤ぽちを出す
+if (typeof s.nightUnlockNoticeSeen !== "boolean") s.nightUnlockNoticeSeen = !!s.nightJobsRevealed; delete s.nightUnlockSeen;
 if (!Array.isArray(s.goals)) s.goals = [];
 s.goals = s.goals.filter(g => g && g.kind !== "douhan"); delete s.douhanDone; if (s.night && typeof s.night === "object") delete s.night.douhan; // 旧セーブ互換：廃止した同伴関連フィールドを除去
 if (!Array.isArray(s.visitDays)) s.visitDays = []; if (typeof s.player.name !== "string") s.player.name = ""; if (typeof s.player.callName !== "string") s.player.callName = "";
@@ -3385,7 +3390,7 @@ lime: '<svg viewBox="0 0 48 48"><path d="M10 10h28a6 6 0 0 1 6 6v14a6 6 0 0 1-6 
 APP_ICONS.book = '<svg viewBox="0 0 48 48"><path d="M24 12c-3.6-3.2-8.4-4-16-4v28c7.6 0 12.4.8 16 4 3.6-3.2 8.4-4 16-4V8c-7.6 0-12.4.8-16 4z"/><path d="M24 12v28"/></svg>';
 function appIcon(id, icon, label, bg, opts) {
 opts = opts || {};
-return '<button type="button" class="app' + (opts.off ? " off" : "") + '" id="app_' + id + '">' +
+return '<button type="button" class="app' + (opts.off ? " off" : "") + '" id="app_' + id + '"' + (opts.aria ? ' aria-label="' + opts.aria + '"' : "") + '>' +
 '<span class="appIcon" style="background:' + bg + '">' + (opts.dot ? '<span class="appDot"></span>' : "") + icon + '</span>' +
 '<span class="appLbl">' + label + '</span></button>';
 }
@@ -3400,7 +3405,8 @@ let h = '<div class="phone' + slideCls + '"><span class="phBtn bL1"></span><span
 h += appIcon("idle", APP_ICONS.clock, "放置分", "linear-gradient(145deg,#4a90d9,#2b5ea7)", { off: S.dayFlags.idle, dot: !S.dayFlags.idle && pend.amount > 0 });
 h += appIcon("gwork", APP_ICONS.bag, "お仕事", "linear-gradient(145deg,#d9904a,#a75e2b)", { off: S.dayFlags.gameWork, dot: !S.dayFlags.gameWork });
 h += appIcon("lime", APP_ICONS.lime, "LIME", "#06C755", { off: S.day <= 1, dot: limeN > 0 });
-h += appIcon("hunt", APP_ICONS.exit, "転職", "linear-gradient(145deg,#3fbf72,#23824c)", { dot: checkNightUnlock() && !S.nightJobsRevealed && !S.nightUnlockSeen });
+const nightDot = nightUnlockBadgeVisible(); // 夜職が選べるようになったら転職に赤ぽち（転職画面を開くと消える）
+h += appIcon("hunt", APP_ICONS.exit, "転職", "linear-gradient(145deg,#3fbf72,#23824c)", { dot: nightDot, aria: nightDot ? "転職（新しいお知らせ）" : "" });
 h += appIcon("study", APP_ICONS.book, "勉強", "linear-gradient(145deg,#e0a83c,#b57f1f)", {});
 h += appIcon("save", APP_ICONS.dishx, "食費を削る", "linear-gradient(145deg,#d94a5e,#a72b3c)", {});
 h += appIcon("bfriend", APP_ICONS.phone, "友達に借りる", "linear-gradient(145deg,#4ab5d9,#2b7ea7)", {});
@@ -3522,6 +3528,10 @@ const spent = (S.stats && S.stats.clubSpent) || 0;
 const inc = (S.stats && typeof S.stats.income === "number") ? S.stats.income : ((S.stats && S.stats.idleEarned) || 0);
 return !!S.nightUnlocked || (spent >= 50000 && spent > inc);
 }
+function nightUnlockBadgeVisible() {
+// 夜職が選択肢（転職画面の「もっと稼ぐ」）になったら赤ぽち。既に夜職が出ている／解禁後に転職画面を開いたら出ない
+return !S.nightJobsRevealed && !S.nightUnlockNoticeSeen && earnMoreVisible();
+}
 function openRecoveryMenu() {
 dayNav();
 const p = S.player;
@@ -3538,7 +3548,7 @@ show('<h2 class="phase">' + S.day + ' 日目・昼 — 休む・回復' + prince
 wireBtns(items);
 $("recBack").onclick = () => startDay();
 }
-function openJobList() { S.nightUnlockSeen = true; dayNav();
+function openJobList() { if (nightUnlockBadgeVisible()) { S.nightUnlockNoticeSeen = true; saveGame(true); } dayNav(); // 解禁後に開いた時だけ赤ぽちを消す
 const cur = S.player.jobIndex;
 const mk = (j, i) => {
 const isCur = i === cur;
@@ -3572,7 +3582,7 @@ show(jobHtml);
 wireBtns(S.nightJobsRevealed ? pro.concat(night) : pro);
 $("jobBack").onclick = () => startDay();
 const hb = $("heartBtn");
-if (hb) hb.onclick = () => { S.nightJobsRevealed = true; addMemory("「もっと稼ぐ」の先に、夜の仕事が選べるようになった。"); saveGame(true); openJobList(); };
+if (hb) hb.onclick = () => { S.nightJobsRevealed = true; S.nightUnlockNoticeSeen = true; addMemory("「もっと稼ぐ」の先に、夜の仕事が選べるようになった。"); saveGame(true); openJobList(); };
 }
 function studyProg(i) { return (S.studyProgress && S.studyProgress[i]) || 0; }
 function studyTarget() { return (S.studyTarget === undefined || S.studyTarget === null) ? -1 : S.studyTarget; }
