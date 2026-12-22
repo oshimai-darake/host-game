@@ -616,7 +616,12 @@ function macoSyncSwap(ev, isBack) { // 同期ヘルプ流用: 担当をMACOに�
   if (!isMaco()) return ev;
   const helpKey = isBack ? ev.pair : ev.help;
   const newHelp = helpKey === "maco" ? "aina" : helpKey;
-  const swapName = n => n === "愛那" ? "MACO" : (n === "MACO" || n === "誠") ? "愛那" : n; // 同期データのMACO話者名は「誠」。漏らすとヘルプの台詞が攻略中キャラ（誠＝MACO）の台詞として再生される
+  if (helpKey === "maco") { // 愛那×誠ペアは両者とも登場済み。名前を入れ替えると話者と台詞の人格が逆になるため、原文のままヘルプ表示だけ愛那にする
+    const out = Object.assign({}, ev, { lines: ev.lines.map(l => ({ name: l.name, text: l.text })) });
+    if (isBack) out.pair = newHelp; else out.help = newHelp;
+    return out;
+  }
+  const swapName = n => n === "愛那" ? "MACO" : (n === "MACO" || n === "誠") ? "愛那" : n; // 同期データのMACO話者名は「誠」
   const swapText = t => t.split("愛那").join("\u0001").split("誠").join("愛那").split("MACO").join("愛那").split("\u0001").join("MACO");
   const out = Object.assign({}, ev, { lines: ev.lines.map(l => ({ name: swapName(l.name), text: swapText(l.text) })) });
   if (isBack) out.pair = newHelp; else out.help = newHelp;
@@ -7191,6 +7196,10 @@ function ikuSyncSwap(ev, isBack) { // 案2: 担当を郁に差し替え、ヘル
 if (!isIku()) return ev;
 const helpKey = isBack? ev.pair: ev.help;
 const newHelp = helpKey === "iku"? "aina": helpKey;
+if (helpKey === "iku") { // 愛那×郁ペアは両者とも登場済み。名前を入れ替えると話者と台詞の人格が逆になるため、原文のままヘルプ表示だけ愛那にする
+const out = Object.assign({}, ev, { lines: ev.lines.map(l => ({ name: l.name, text: l.text })) });
+if (isBack) out.pair = newHelp; else out.help = newHelp;
+return out; }
 const swapName = n => n === "愛那"? "郁": n === "郁"? "愛那": n;
 const swapText = t => t.split("愛那").join("\u0001").split("郁").join("愛那").split("\u0001").join("郁");
 const out = Object.assign({}, ev, { lines: ev.lines.map(l => ({ name: swapName(l.name), text: swapText(l.text) })) });
