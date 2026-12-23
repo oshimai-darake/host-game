@@ -839,7 +839,10 @@ const AMU_DATA = {"arrival": [{"id": "amu-arr-01", "num": 1, "rank": 0, "title":
 const AMU_SCENES = AMU_DATA.arrival.map(s => ({ id: s.id, when: "amu-normal", rank: s.rank, num: s.num, lines: s.lines, choice: { options: s.options.map(o => ({ axis: o.axis, label: o.label, response: o.response.concat(s.after || []) })) } }));
 const AMU_SPECIAL = AMU_DATA.special.map(s => ({ id: s.id, when: "amu-special", num: s.num, lines: s.lines, choice: { options: s.options.map(o => ({ axis: o.axis, label: o.label, response: o.response.concat(s.after || []) })) } }));
 const AMU_FIRST_SCENE = { id: "amu-first", when: "amu-first", lines: [
-  { name: "亜夢", text: "「えっ……お姉さん……じゃなかった、{{user}}、俺でいいの？　あの、俺紗雪亜夢っていいます。改めて自己紹介ね。{{user}}のこと一目見て気に入っちゃって、すげえ好きで！　付き合いたいくらい。{{user}}カレシいる？　カノジョいる？　いないなら今夜俺と、うわわ！　先輩！？　なんですか！？」" },
+  { name: "亜夢", text: "「えっ……お姉さん……じゃなかった、{{user}}、俺でいいの？」" },
+  { name: "亜夢", text: "「あの、俺紗雪亜夢っていいます。改めて自己紹介ね」" },
+  { name: "亜夢", text: "「{{user}}のこと一目見て気に入っちゃって、すげえ好きで！　付き合いたいくらい」" },
+  { name: "亜夢", text: "「{{user}}カレシいる？　カノジョいる？　いないなら今夜俺と、うわわ！　先輩！？　なんですか！？」" },
   { name: "", text: "亜夢は引きずられるようにしてバックヤードに引っ込んでいった。" },
   { name: "", text: "戻ってきた時、彼は疲れ切っていた。" },
   { name: "亜夢", text: "「オラ営してごめんねー。そういうの苦手だった？　今の、営業。はい乾杯。ご指名ありがとうございます。」" }
