@@ -147,7 +147,10 @@ p.sub{font-size:12px;opacity:.8;margin-bottom:12px;line-height:1.7}
 .bSide img{height:132px;width:auto;image-rendering:pixelated;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
 /* ノベル画面 */
 #novel{position:fixed;inset:0;z-index:46;display:none;max-width:560px;margin:0 auto}
-.bg{position:absolute;inset:0;transition:opacity.6s}
+.bg{position:absolute;inset:0;transition:opacity .6s,filter .6s}
+.still{transition:filter .6s}
+#novel.dark .bg,#novel.dark .still{filter:brightness(.12)}
+.debtRed{color:#ff5a5a;font-weight:bold}
 .bg-club{background-image:linear-gradient(180deg,rgba(4,6,18,.08),rgba(4,6,18,.34)),url("assets/web/club-bg.jpg");background-size:cover;background-position:center 32%;image-rendering:pixelated}
 .bg-label{position:absolute;top:14px;left:14px;font-size:12px;letter-spacing:.2em;opacity:.75;color:#fff}
 
@@ -848,8 +851,8 @@ const AMU_FIRST_SCENE = { id: "amu-first", when: "amu-first", lines: [
   { name: "亜夢", text: "「あの、俺紗雪亜夢っていいます。改めて自己紹介ね」" },
   { name: "亜夢", text: "「{{user}}のこと一目見て気に入っちゃって、すげえ好きで！　付き合いたいくらい」" },
   { name: "亜夢", text: "「{{user}}カレシいる？　カノジョいる？　いないなら今夜俺と、うわわ！　先輩！？　なんですか！？」" },
-  { name: "", text: "亜夢は引きずられるようにしてバックヤードに引っ込んでいった。" },
-  { name: "", text: "戻ってきた時、彼は疲れ切っていた。" },
+  { name: "", text: "亜夢は引きずられるようにしてバックヤードに引っ込んでいった。", dark: true },
+  { name: "", text: "戻ってきた時、彼は疲れ切っていた。", dark: true },
   { name: "亜夢", text: "「オラ営してごめんねー。そういうの苦手だった？　今の、営業。はい乾杯。ご指名ありがとうございます。」" }
 ] };
 const AMU_SPEC_FX = { // 特殊イベント選択肢効果（仮置き）
@@ -1584,7 +1587,6 @@ texts: [
 const DAYS_EVENTS = [
 "彼のSNSが更新されていた。昨日の営業後の自撮り。いいねを押しておいた。",
 "給料日まで、あと少し。財布の中身を数えてしまった。",
-"友達から「最近、顔色悪いよ」とメッセージが来た。……気のせいだと言っておいた。"
 ];
 // 店の公式アカウントのランキング投稿文（2026-12-21 user指示でランク・イベント別に変化。文面は司作成・仮置き）
 // 通常はランク7段階ごと、イベント日は種別×段階（新人0-1／中堅2-3／上位4-6）で出し分ける
@@ -3386,25 +3388,23 @@ return msg;
 }
 function effWage() { const j = job(); return Math.round(j.wage * (j.route === "night" ? nightRaiseMul(j) : raiseMul()));}
 function effSalary() { return Math.round(job().salary * raiseMul());}
-// 月替わりの昇給判定（判定済みの月は raiseMonth でガード。結果文を返す）
+// 昼職の昇給判定（2026-12-26テスプ反映・仮置き）: 週替わりで判定し、昇給ポイントは毎週リセット。
+// ポイント10以上なら1/2の確率で昇給。10未満は判定なしでリセット。夜職中は判定せずリセットのみ（夜職は勤務ポイント制のまま）。
 function raiseCheckIfNeeded() {
-const m = monthOf(S.day);
-if (S.day <= 1) { S.raiseMonth = m; return "";}
-if (S.raiseMonth === m) return "";
-S.raiseMonth = m;
-if (job().route === "night") return ""; // 夜職の昇給は勤務ポイント制。昼職の月替わり判定とポイント半減は行わない
+const w = weekOf(S.day);
+if (S.day <= 1) { S.raiseWeek = w; return "";}
+if (S.raiseWeek === w) return "";
+S.raiseWeek = w;
 const pts = S.player.raisePoints || 0;
-const chance = Math.min(RAISE_CHANCE_CAP, RAISE_CHANCE_BASE + pts * RAISE_CHANCE_PER_POINT);
-let msg = "";
-if (Math.random() < chance) {
+S.player.raisePoints = 0; // 毎週リセット
+if (job().route === "night") return "";
+if (pts < 10) return "―― 今週は昇給ポイント" + pts + "（10未満）で、昇給判定はなし。ポイントはリセットされた。会社の付き合いに出るとポイントが貯まる。";
+if (Math.random() < 0.5) {
 S.player.raiseCount = (S.player.raiseCount || 0) + 1;
-msg = "―― 昇給した！　時給は " + yen(effWage()) + "、給料は7日ごとに " + yen(effSalary()) + " になった（昇給 " + S.player.raiseCount + " 回目）。";
 addMemory("昇給した（" + S.player.raiseCount + "回目）。時給 " + yen(effWage()) + "／給料 " + yen(effSalary()) + "（7日ごと）" + "。");
-} else {
-msg = "―― 今月は昇給ならず。会社の付き合いに出ると、昇給ポイントが貯まって確率が上がる。";
+return "―― 昇給した！　時給は " + yen(effWage()) + "、給料は7日ごとに " + yen(effSalary()) + " になった（昇給 " + S.player.raiseCount + " 回目／ポイント" + pts + "で判定・1/2を引いた）。ポイントはリセットされた。";
 }
-S.player.raisePoints = Math.floor(pts / 2); // 判定後はポイント半減
-return msg;
+return "―― 今週は昇給ならず（ポイント" + pts + "で判定・1/2を外した）。ポイントはリセットされた。";
 }
 /* ----- ホストの内面パラメータ ----- */
 // e のキー（affection/dependence/yami/dominance/confidence/trust）をまとめて適用する
@@ -3589,12 +3589,12 @@ if (!S || !S.started) { if (bar) bar.style.display = "none"; if (nbar) nbar.styl
 const p = S.player, h = S.host;
 const mb = (v, c) => '<span class="miniBar"><i style="width:' + clamp(v || 0, 0, 100) + '%;background:' + c + '"></i></span>';
 const html = isAmu()
-? "亜夢 " + rankName() + " 売上" + yen(h.sales) + " 指名" + h.nominations + " 信頼" + (h.trust || 0) + " 不安" + mb(h.fuan, "#c792ff") + (h.fuan || 0) + " 伝達欲" + (h.dentatsu || 0) + " 独占" + (h.dokusen || 0) + " 空虚" + (h.kuukyo || 0) + " 制御" + (h.seigyo == null ? 70 : h.seigyo) + " ｜ あなた " + yen(p.money) + " 体力" + mb(p.stamina, "#7ee787") + p.stamina + " メンタル" + mb(p.mental == null? 100: p.mental, "#8ab8ff") + (p.mental == null? 100: p.mental)
+? "亜夢 " + rankName() + " 売上" + yen(h.sales) + " 指名" + h.nominations + " 信頼" + (h.trust || 0) + " 不安" + mb(h.fuan, "#c792ff") + (h.fuan || 0) + " 伝達欲" + (h.dentatsu || 0) + " 独占" + (h.dokusen || 0) + " 空虚" + (h.kuukyo || 0) + " 制御" + (h.seigyo == null ? 70 : h.seigyo) + " ｜ あなた " + yen(p.money) + (debtTotal() > 0 ? ' <span class="debtRed">借金' + yen(debtTotal()) + "</span>" : "") + " 体力" + mb(p.stamina, "#7ee787") + p.stamina + " メンタル" + mb(p.mental == null? 100: p.mental, "#8ab8ff") + (p.mental == null? 100: p.mental)
 : isMaco()
-? "MACO " + rankName() + " 売上" + yen(h.sales) + " 指名" + h.nominations + " 親愛" + (h.affection || 0) + " 信頼" + (h.trust || 0) + " 寂しさ" + mb(h.sabishisa, "#c792ff") + (h.sabishisa || 0) + " 依存" + (h.dependence || 0) + " 危うさ" + (h.ayausa || 0) + " 学び" + (h.manabi || 0) + " ｜ あなた " + yen(p.money) + " 体力" + mb(p.stamina, "#7ee787") + p.stamina + " メンタル" + mb(p.mental == null? 100: p.mental, "#8ab8ff") + (p.mental == null? 100: p.mental)
+? "MACO " + rankName() + " 売上" + yen(h.sales) + " 指名" + h.nominations + " 親愛" + (h.affection || 0) + " 信頼" + (h.trust || 0) + " 寂しさ" + mb(h.sabishisa, "#c792ff") + (h.sabishisa || 0) + " 依存" + (h.dependence || 0) + " 危うさ" + (h.ayausa || 0) + " 学び" + (h.manabi || 0) + " ｜ あなた " + yen(p.money) + (debtTotal() > 0 ? ' <span class="debtRed">借金' + yen(debtTotal()) + "</span>" : "") + " 体力" + mb(p.stamina, "#7ee787") + p.stamina + " メンタル" + mb(p.mental == null? 100: p.mental, "#8ab8ff") + (p.mental == null? 100: p.mental)
 : isIku()
-? "郁 " + rankName() + " 売上" + yen(h.sales) + " 指名" + h.nominations + " 信頼" + (h.trust || 0) + " 好感" + (h.affection || 0) + " 支配" + (h.dominance || 0) + " 評価" + (h.evaluation || 0) + " 退屈" + mb(h.boredom, "#c792ff") + (h.boredom || 0) + " 対抗心" + (h.rivalry || 0) + " ｜ あなた " + yen(p.money) + " 体力" + mb(p.stamina, "#7ee787") + p.stamina + " メンタル" + mb(p.mental == null? 100: p.mental, "#8ab8ff") + (p.mental == null? 100: p.mental)
-: "愛那 " + rankName() + " 売上" + yen(h.sales) + " 指名" + h.nominations + " 病み" + mb(h.yami, "#c792ff") + (h.yami || 0) + " ｜ あなた " + yen(p.money) + " 体力" + mb(p.stamina, "#7ee787") + p.stamina + " メンタル" + mb(p.mental == null? 100: p.mental, "#8ab8ff") + (p.mental == null? 100: p.mental);
+? "郁 " + rankName() + " 売上" + yen(h.sales) + " 指名" + h.nominations + " 信頼" + (h.trust || 0) + " 好感" + (h.affection || 0) + " 支配" + (h.dominance || 0) + " 評価" + (h.evaluation || 0) + " 退屈" + mb(h.boredom, "#c792ff") + (h.boredom || 0) + " 対抗心" + (h.rivalry || 0) + " ｜ あなた " + yen(p.money) + (debtTotal() > 0 ? ' <span class="debtRed">借金' + yen(debtTotal()) + "</span>" : "") + " 体力" + mb(p.stamina, "#7ee787") + p.stamina + " メンタル" + mb(p.mental == null? 100: p.mental, "#8ab8ff") + (p.mental == null? 100: p.mental)
+: "愛那 " + rankName() + " 売上" + yen(h.sales) + " 指名" + h.nominations + " 病み" + mb(h.yami, "#c792ff") + (h.yami || 0) + " ｜ あなた " + yen(p.money) + (debtTotal() > 0 ? ' <span class="debtRed">借金' + yen(debtTotal()) + "</span>" : "") + " 体力" + mb(p.stamina, "#7ee787") + p.stamina + " メンタル" + mb(p.mental == null? 100: p.mental, "#8ab8ff") + (p.mental == null? 100: p.mental);
 const novelEl = document.getElementById("novel");
 const inStill = novelEl && novelEl.style.display === "block"; // 接客中（スチル表示中）は状態バーを消す（2026-12-11 user指示）
 if (bar) { bar.style.display = inStill? "none": ""; bar.innerHTML = subUser(html); }
@@ -3606,7 +3606,7 @@ const visitedClub = !!(S && S.stats && S.stats.visits > 0);
 const sb = document.getElementById("statusBtn"); if (sb) sb.style.display = (S && S.started)? "": "none";
 renderStatBar();
 if (!S) { $("dayLine").textContent = "駆け出しホスト応援ゲーム（試作）"; $("moneyLine").textContent = ""; return; } const mg = (S.goals || []).filter(g => !goalDone(g)).map(g => ({ g, rem: goalMoneyRemaining(g) })).filter(x => x.rem !== null && x.rem > 0).sort((a, b) => a.rem - b.rem)[0];
-$("moneyLine").textContent = subUser("所持金 " + yen(S.player.money) + (mg ? "（あと " + yen(mg.rem) + "）" : ""));
+$("moneyLine").innerHTML = subUser("所持金 " + yen(S.player.money) + (debtTotal() > 0 ? ' <span class="debtRed">借金 ' + yen(debtTotal()) + "</span>" : "") + (mg ? "（あと " + yen(mg.rem) + "）" : ""));
 const p = S.player, h = S.host;
 $("dayLine").textContent = subUser(S.day + "日目／" + HOST.name + "（" + HOST.reading + "）" + rankName().replace(/（[^）]*）/g, ""));
 }
@@ -3707,6 +3707,7 @@ if (isIku()) generateIkuLimeEvents(); // 郁のイベント告知LIME（別枠�
 if (isIku() && S.day > 1 && S.ikuMorningDay !== S.day && Math.random() < 0.3) { S.ikuMorningDay = S.day; dayMsg = dayMsg? dayMsg + "\n" + IKU_MORNING_LINE: IKU_MORNING_LINE; }
 saveGame(true);
 let flavor = "";
+if (S.day > 1 && S.player.stamina <= 30) flavor += '<div class="evtext">友達から「今日体調悪いよ」とメッセージが来た。</div>';
 if (S.day > 1 && Math.random() < 0.45) flavor = '<div class="evtext">' + pick(DAYS_EVENTS.concat([rankingPostText()])) + "</div>";
 if (studyTarget() >= 0 && JOBS[studyTarget()]) flavor += '<div class="evtext">勉強中：「' + JOBS[studyTarget()].name + '」の資格まで、あと' + (JOBS[studyTarget()].studySessions - studyProg(studyTarget())) + '回。</div>';
 if (S.firstVisitDone && gigActive("mail") && !gigActive("chat")) flavor += '<div class="evtext" id="chatAdBanner" style="cursor:pointer;border:1px solid #ff8ac2">【広告】チャットレディ大募集！　メルレ経験者、優遇。在宅OKで月収35万円クラス → タップで見る</div>';
@@ -3762,10 +3763,42 @@ const nightDot = nightUnlockBadgeVisible(); // 夜職が選べるようになっ
 h += appIcon("hunt", APP_ICONS.exit, "転職", "linear-gradient(145deg,#3fbf72,#23824c)", { dot: nightDot, aria: nightDot ? "転職（新しいお知らせ）" : "" });
 h += appIcon("study", APP_ICONS.book, "勉強", "linear-gradient(145deg,#e0a83c,#b57f1f)", {});
 h += appIcon("save", APP_ICONS.dishx, "食費を削る", "linear-gradient(145deg,#d94a5e,#a72b3c)", {});
-h += appIcon("bfriend", APP_ICONS.phone, "友達に借りる", "linear-gradient(145deg,#4ab5d9,#2b7ea7)", {});
-h += appIcon("bfin", '<span class="cLetter">C</span>', "金融で借りる", "linear-gradient(145deg,#d9b84a,#a7852b)", {});
+h += appIcon("bfriend", APP_ICONS.phone, "友達に借りる", "linear-gradient(145deg,#4ab5d9,#2b7ea7)", { dot: S.player.debtFriend > 0, aria: S.player.debtFriend > 0 ? "友達に借りる（返済できます）" : "" });
+h += appIcon("bfin", '<span class="cLetter">C</span>', "金融で借りる", "linear-gradient(145deg,#d9b84a,#a7852b)", { dot: S.player.debtFinance > 0, aria: S.player.debtFinance > 0 ? "金融で借りる（返済できます）" : "" });
 h += appIcon("rest", APP_ICONS.bed, "休む・回復", "linear-gradient(145deg,#7a6fd0,#4c3fa0)", {});
 return h + '</div><div class="phHome"></div></div></div>';
+}
+
+/* ---------- 昼行動の確認（借金・食費・勉強はOK前に変動を表示）／借金アプリ返済 ---------- */
+function dayActionConfirmText(id) {
+const p = S.player;
+if (id === "save") return "食費を削る？\n所持金：" + yen(p.money) + " → " + yen(p.money + 5000) + "（+5,000 C）\n体力：" + p.stamina + " → " + clamp(p.stamina - 10, 0, 100) + "（-10）\nメンタル：変動なし\n※昼の生活行動を1つ使う。";
+if (id === "borrowFriend") return "友達に借りる？\n所持金：" + yen(p.money) + " → " + yen(p.money + 30000) + "（+30,000 C）\n友達への借金：" + yen(p.debtFriend) + " → " + yen(p.debtFriend + 30000) + "（+30,000 C／利子なし）\n友達との関係：" + (p.friendRel || 0) + " → " + clamp((p.friendRel || 0) - 10, 0, 100) + "（-10。25%で友達が1人離れることも）\n※昼の生活行動を1つ使う。借りた後は「友達に借りる」アプリが点灯し、そこから返済できる。";
+if (id === "borrowFinance") return "金融で借りる？\n所持金：" + yen(p.money) + " → " + yen(p.money + 50000) + "（+50,000 C）\n金融への借金：" + yen(p.debtFinance) + " → " + yen(p.debtFinance + 50000) + "（+50,000 C）\n利子：毎日1%（複利。夜の結果で残高に加算される）\n※昼の生活行動を1つ使う。借りた後は「金融で借りる」アプリが点灯し、そこから返済できる。";
+return "";
+}
+function confirmDayAction(id) {
+dayNav();
+const a = DAY_ACTIONS.find(x => x.id === id);
+show('<h2 class="phase">' + S.day + ' 日目・昼 — 確認' + princessStatusHtml() + '</h2><div class="evtext">' + dayActionConfirmText(id) + '</div>' +
+'<div class="btns"><button type="button" class="primary" id="dayActOk">OK</button><button type="button" id="dayActBack">やめておく</button></div>');
+$("dayActOk").onclick = () => doDayAction(a);
+$("dayActBack").onclick = () => startDay();
+}
+function openDebtApp(kind) { // 借り方に合ったアプリから返済（昼行動は消費しない）
+dayNav();
+const p = S.player, isF = kind === "friend", debt = isF ? p.debtFriend : p.debtFinance;
+if (!(debt > 0)) { confirmDayAction(isF ? "borrowFriend" : "borrowFinance"); return; }
+show('<h2 class="phase">' + S.day + ' 日目・昼 — ' + (isF ? "友達への返済" : "金融への返済") + princessStatusHtml() + '</h2>' +
+'<div class="evtext">所持金：' + yen(p.money) + ' <span class="debtRed">借金 ' + yen(debtTotal()) + '</span>\n' + (isF ? "友達への借金：" + yen(debt) + "（利子なし）" : "金融への借金：" + yen(debt) + "（利子は毎日1%・複利。明日は約 +" + yen(Math.floor(debt * FINANCE_INTEREST)) + "）") + '\n返済は昼の生活行動を消費しない。</div>' +
+'<div class="btns"><input type="number" id="debtRepayAmt" min="1" value="' + Math.min(p.money, debt) + '" style="width:140px;font-size:18px;padding:8px"> C</div>' +
+'<div class="btns"><button type="button" class="primary" id="debtRepayBtn">返す</button><button type="button" id="debtRepayAllBtn">全額返す</button></div>' +
+'<div class="btns"><button type="button" id="debtBorrowMore">さらに借りる</button><button type="button" id="debtAppBack">昼に戻る</button></div>');
+const doRepay = all => { const amt = all ? debt : ($("debtRepayAmt") ? $("debtRepayAmt").value : 0); if (!repayDebt(kind, amt)) { alert("返済できませんでした。金額と所持金を確認してください。"); return; } openDebtApp(kind); };
+$("debtRepayBtn").onclick = () => doRepay(false);
+$("debtRepayAllBtn").onclick = () => doRepay(true);
+$("debtBorrowMore").onclick = () => { if (isF && (S.player.friends || 0) <= 0) { dayMsg = "お金を借りられる友達が、もういない。"; startDay(); return; } confirmDayAction(isF ? "borrowFriend" : "borrowFinance"); };
+$("debtAppBack").onclick = () => startDay();
 }
 function wirePhone() {
 const byId = id => DAY_ACTIONS.find(a => a.id === id);
@@ -3777,9 +3810,9 @@ openLime();
 };
 $("app_hunt").onclick = () => openJobList();
 $("app_study").onclick = () => doStudy();
-$("app_save").onclick = () => doDayAction(byId("save"));
-$("app_bfriend").onclick = () => { if ((S.player.friends || 0) <= 0) { dayMsg = "お金を借りられる友達が、もういない。"; startDay(); return; } doDayAction(byId("borrowFriend")); };
-$("app_bfin").onclick = () => doDayAction(byId("borrowFinance"));
+$("app_save").onclick = () => confirmDayAction("save");
+$("app_bfriend").onclick = () => { if (S.player.debtFriend > 0) { openDebtApp("friend"); return; } if ((S.player.friends || 0) <= 0) { dayMsg = "お金を借りられる友達が、もういない。"; startDay(); return; } confirmDayAction("borrowFriend"); };
+$("app_bfin").onclick = () => { if (S.player.debtFinance > 0) openDebtApp("finance"); else confirmDayAction("borrowFinance"); };
 $("app_rest").onclick = () => openRecoveryMenu();
 }
 
@@ -3959,7 +3992,7 @@ const canStudy = !!j && !reason;
 let html = '<h2 class="phase">' + S.day + ' 日目・昼 — 勉強' + princessStatusHtml() + '</h2>' +
 (j ? '<p class="sub">「' + j.name + '」の資格まで、あと' + Math.max(0, j.studySessions - studyProg(t)) + '回（' + studyProg(t) + '／' + j.studySessions + '回）</p>' : '') +
 '<div class="evtext">所持金：' + yen(p.money) + '\n現在の体力：' + p.stamina + '／100\n体力消費：-' + STUDY_STAMINA_COST + '（勉強1回）' +
-(j ? '\n受講料：' + yen(j.studyCost) + '（勉強1回）' : '') + '</div>' +
+(j ? '\n受講料：' + yen(j.studyCost) + '（勉強1回）\n所持金：' + yen(p.money) + ' → ' + yen(p.money - j.studyCost) + '\n体力：' + p.stamina + ' → ' + clamp(p.stamina - STUDY_STAMINA_COST, 0, 100) + '\n進捗：' + studyProg(t) + ' → ' + (studyProg(t) + 1) + '／' + j.studySessions + '回\nメンタル：変動なし' : '') + '</div>' +
 (reason ? '<div class="evtext">' + reason + '</div>' : '') +
 '<div class="btns" style="margin-top:14px">' +
 (canStudy ? '<button type="button" class="primary" id="studyGo">勉強する</button>' : '') +
@@ -4767,10 +4800,10 @@ const canGo = p.money >= minPrice && p.stamina >= VISIT_STAMINA && !S.bedriddenT
 const items = [
 { label: "店に行く", note: "コース料金は " + yen(minPrice) + " から／体力-" + VISIT_STAMINA + (canGo? "": "（今は行けない）"),
 disabled:!canGo, onClick: goClub},
-{ label: "今日は行かない", note: "家で過ごす（体力が少し回復／彼の様子が分かる）", onClick: skipNight}
+{ label: "今日は行かない", note: "家で過ごす（体力+15／メンタル+12／彼の様子が分かる）", onClick: skipNight}
 ];
 if (S.papaUnlocked) items.splice(1, 0, { label: "パパ活する", note: "今夜は店に行けない／顔合わせ（1人0〜5,000C）とパパとのデートで稼ぐ／メンタルが削れる", disabled: !!S.bedriddenToday, onClick: papaNightStart });
-show('<h2 class="phase">' + S.day + ' 日目・夜 — 今日はお店に行く？</h2>' +
+show('<h2 class="phase">' + S.day + ' 日目・夜 — 今日はお店に行く？' + princessStatusHtml() + '</h2>' +
 '<p class="sub">' + HOST.name + ' のいる店は、今夜も灯りがついている。行くかどうかは、あなたが決める。</p>' + btnList(items));
 wireBtns(items);
 }
@@ -4964,15 +4997,21 @@ let novelQueue = [], novelDone = null, typing = null, fullText = "", novelBusy =
 /* ホスト台詞の鉤括弧統一（2026-12-21 user指示）: データ原文は変えず、表示時に外側の「」を正規化して必ず1組付ける。
    地の文（name空）・姫の選択肢・他キャラの台詞は対象外。 */
 const HOST_LINE_NAMES = ["愛那", "郁", "MACO", "誠", "亜夢", "速水愛那", "永瀬郁", "紗雪亜夢", "唯世誠"];
+function stripAmuParen(text) { // 亜夢の丸括弧（本心）は人気（rank3）以降だけ表示。それ以前は末尾の（…）を落とす
+let s = String(text == null? "": text);
+if (!(typeof isAmu === "function" && S && S.started && isAmu() && rankIndex() < 3)) return s;
+return s.replace(/」\s*（[^）]*）\s*$/, "」").replace(/([^」])\s*（[^）]*）\s*$/, "$1");
+}
 function quoteLine(text) {
-let s = String(text == null? "": text).trim();
+let s = stripAmuParen(String(text == null? "": text).trim());
 if (!s) return s;
 const bracket = s.match(/^「([\s\S]*)」(（[\s\S]*）)$/); if (bracket) return "「" + bracket[1] + "」" + bracket[2]; // 亜夢: 営業台詞＋丸括弧本心を二重括弧にしない
 while (s.length >= 2 && s.startsWith("「") && s.endsWith("」")) s = s.slice(1, -1).trim();
 return "「" + s + "」";
 }
 function hostLineText(line) {
-const text = line && line.text || "";
+let text = line && line.text || "";
+if (line && line.name === "愛那") text = String(text).replace(/あんた/g, "君"); // 愛那の二人称は全シナリオ「君」に統一（{{user}}は維持）
 return (line && HOST_LINE_NAMES.includes(line.name))? quoteLine(text): text;
 }
 function playLines(lines, done) {
@@ -4991,6 +5030,7 @@ if (maybeAinaQuestion()) { S.night.talkCount = (S.night.talkCount || 0) + 1; upd
 S.night.talkCount = (S.night.talkCount || 0) + 1; updateNightInfo();
 novelQueue.push(pickTalkLine()); line = novelQueue.shift(); }
 if (!line) {
+$("novel").classList.remove("dark");
 $("novel").style.display = "none";
 renderBottles();
 const cb = novelDone; novelDone = null;
@@ -4999,6 +5039,7 @@ return;
 }
 $("novel").style.display = "block"; // 台詞表示時は必ずノベル面を出す（下に残ったコース選択等の画面を露出させない）
 $("name").textContent = subUser(line.name || "");
+$("novel").classList.toggle("dark", !!line.dark); // 亜夢初回: 引きずられる場面だけ暗転し、次の台詞で戻す
 if (typeof applyStillMood === "function") applyStillMood(line);
 fullText = subUser(hostLineText(line));
 backlog.push((line.name? line.name + "：": "") + fullText);
@@ -9066,7 +9107,7 @@ const msgs = S.limeInbox || [];
 const all = msgs.slice(-50).reverse(); // 最新が先頭、最大50件
 const shown = expanded? all: all.slice(0, 5); // 既定は最新5件だけ表示し、もどるまでの距離を短くする
 let rows = msgs.length? "": '<div class="evtext">まだメッセージはない。</div>';
-shown.forEach(m => { rows += '<div class="evtext" style="text-align:left">【' + m.day + '日目】' + m.text + '</div>'; });
+shown.forEach(m => { let mt = stripAmuParen(m.text); if (!isIku() && !isMaco() && !isAmu()) mt = String(mt).replace(/あんた/g, "君"); rows += '<div class="evtext" style="text-align:left">【' + m.day + '日目】' + mt + '</div>'; });
 S.limeRead = msgs.length; saveGame(true);
 const toggle = all.length > 5? '<div class="btns" style="margin-bottom:14px"><button type="button" id="ainaLimeToggle">' + (expanded? "過去のメッセージを折りたたむ": "過去のメッセージを開く（残り " + (all.length - 5) + " 件）") + '</button></div>': "";
 show('<h2 class="phase">LIME — ' + HOST.name + '（日常）</h2>' + rows + toggle + '<div class="btns"><button type="button" id="ainaLimeBack">もどる</button></div>');
@@ -9208,12 +9249,9 @@ barHtml("友達との関係", p.friendRel || 0, "#ffb86b") + "<div>友達：" + 
 "<div>仕事：" + job().name + (job().route === "night" ? "（基本給 " + yen(effNightGain(job())) + "／体力-" + effJobStaminaCost(job()) + "／メンタル-" + effJobMentalCost(job()) + "）" : "（給料 " + yen(effSalary()) + "／7日ごと）") + "／所持金：" + yen(p.money) + "</div>" +
 "<div>副業：" + (SIDE_GIGS.filter(g => gigActive(g.id)).map(g => g.name).join("、") || "なし") + (S.papaUnlocked ? "／パパ活：はじめている" : "") + "</div>" +
 "<div>勤務：" + workHoursText() + "／時給：" + yen(effWage()) + "／放置で稼いだ累計：" + yen(S.stats.idleEarned || 0) + "</div>" +
-(job().route === "night" ? "<div>夜職の昇給：" + nightRaiseProgressText(job()) + "（勤務1回で+10ポイント、昇給ごとに単価・時給+8%／消費低下。数値は仮置き）</div>" : "<div>昇給ポイント：" + (p.raisePoints || 0) + "／昇給回数：" + (p.raiseCount || 0) + " 回</div>") +
- "<div>借金：" + yen(debtTotal()) + "（友達 " + yen(p.debtFriend) + "／金融 " + yen(p.debtFinance) + "）</div>" +
-(debtTotal() > 0 ? "<div style='margin:8px 0'><b>借金を返す</b>（所持金 " + yen(p.money) + " の範囲で返済できます）" +
-(p.debtFriend > 0 ? "<div>友達へ <input type='number' id='repayFriendAmt' min='1' value='" + Math.min(p.money, p.debtFriend) + "' style='width:120px'> C <button type='button' class='ovBtn' id='repayFriendBtn'>返す</button> <button type='button' class='ovBtn' id='repayFriendAllBtn'>全額返す</button></div>" : "") +
-(p.debtFinance > 0 ? "<div>金融へ <input type='number' id='repayFinanceAmt' min='1' value='" + Math.min(p.money, p.debtFinance) + "' style='width:120px'> C <button type='button' class='ovBtn' id='repayFinanceBtn'>返す</button> <button type='button' class='ovBtn' id='repayFinanceAllBtn'>全額返す</button></div>" : "") +
-"</div>" : "") +
+(job().route === "night" ? "<div>夜職の昇給：" + nightRaiseProgressText(job()) + "（勤務1回で+10ポイント、昇給ごとに単価・時給+8%／消費低下。数値は仮置き）</div>" : "<div>昇給ポイント：" + (p.raisePoints || 0) + "（10以上で週替わりに1/2判定・毎週リセット／仮置き）／昇給回数：" + (p.raiseCount || 0) + " 回</div>") +
+ "<div>借金：<span class='debtRed'>" + yen(debtTotal()) + "</span>（友達 " + yen(p.debtFriend) + "／利子なし・金融 " + yen(p.debtFinance) + "／利子は毎日1%）</div>" +
+"<div>返済は昼のスマホで、借りた先のアプリ（点灯中）からできます。</div>" +
 "<div>通った回数：" + S.stats.visits + " 回／シャンパン：" + S.stats.champagnes + " 回／応援の合計：" + yen(S.stats.totalSupport) + "</div>" +
 "<div>誕生日：" + fmtMonthDay(S.princessBirthday) + "／開始日：" + fmtMonthDay(S.startDate) + (gameMonthDay()? "（今日は" + fmtMonthDay(gameMonthDay()) + "）": "") + "</div>" +
 "</div>" +
@@ -9237,11 +9275,6 @@ accrueIdle();
 startDay();
 } else alert("読み込めませんでした。セーブデータのテキストを確認してください。");
 };
-const wireRepay = (btnId, amtId, kind, all) => { const b = $(btnId); if (!b) return; b.onclick = () => { const inp = $(amtId); const amt = all ? (kind === "friend" ? S.player.debtFriend : S.player.debtFinance) : (inp ? inp.value : 0); if (!repayDebt(kind, amt)) { alert("返済できませんでした。金額と所持金を確認してください。"); return; } $("statusBtn").onclick(); }; };
-wireRepay("repayFriendBtn", "repayFriendAmt", "friend", false);
-wireRepay("repayFriendAllBtn", "repayFriendAmt", "friend", true);
-wireRepay("repayFinanceBtn", "repayFinanceAmt", "finance", false);
-wireRepay("repayFinanceAllBtn", "repayFinanceAmt", "finance", true);
 $("statusOv").style.display = "flex";
 };
 $("dateSetBtn").onclick = () => {
@@ -9602,14 +9635,20 @@ $("opSkip").onclick = finishOp;
 }
 
 /* ---------- 担当選択（NEW GAME時） ---------- */
+let hostVideoSeen = {};
 function showHostSelect() { noNav();
-const items = [
-{ label: "速水愛那（はやみ いとな）", note: "駆け出しホスト。必要とされたい男", onClick: () => chooseHost("aina") },
-{ label: "永瀬郁（ながせ いく）", note: "自分の人生に夢中な男。評価・退屈・対抗心で動く", onClick: () => chooseHost("iku") },
-{ label: "MACO（まこ）", note: "人懐っこくて寂しがり屋。親愛・寂しさ・危うさ・学びで動く", onClick: () => chooseHost("maco") },
-{ label: "紗雪亜夢（さゆき あむ）", note: "色恋・本営・鬼枕で売れる天才。だが最初からあなたに本気で、その本気は営業にしか聞こえない。人気以降、丸括弧に本心が表示される", onClick: () => chooseHost("amu") }
+const hosts = [
+{ id: "aina", label: "速水愛那（はやみ いとな）", note: "駆け出しホスト。必要とされたい男" },
+{ id: "iku", label: "永瀬郁（ながせ いく）", note: "自分の人生に夢中な男。評価・退屈・対抗心で動く" },
+{ id: "maco", label: "MACO（まこ）", note: "人懐っこくて寂しがり屋。親愛・寂しさ・危うさ・学びで動く" },
+{ id: "amu", label: "紗雪亜夢（さゆき あむ）", note: "色恋・本営・鬼枕で売れる天才。だが最初からあなたに本気で、その本気は営業にしか聞こえない。人気以降、丸括弧に本心が表示される" }
 ];
-show('<h2 class="phase">担当を選ぶ</h2><p class="sub">最後、気に入った男を選ぶように言われた。誰を指名する？</p>' + btnList(items));
+const items = [];
+hosts.forEach(h => {
+items.push({ label: "▶ " + h.label + "のビデオを見る" + (hostVideoSeen[h.id] ? "（視聴済み）" : ""), note: h.note, onClick: () => showOpVideo("assets/web/host-" + h.id + ".mp4", () => { hostVideoSeen[h.id] = true; showHostSelect(); }) });
+items.push({ label: h.label + "を指名する", note: hostVideoSeen[h.id] ? "ビデオ視聴済み" : "ビデオを見てからでも選べる", onClick: () => chooseHost(h.id) });
+});
+show('<h2 class="phase">担当を選ぶ</h2><p class="sub">最後、気に入った男を選ぶように言われた。全員分のビデオを見てから、誰を指名するか決められる。</p>' + btnList(items));
 wireBtns(items);
 }
 function chooseHost(id) {
@@ -9617,7 +9656,7 @@ const keep = { cheat: S && S.cheat };
 S = newState(id);
 syncHostName();
 saveGame(true);
-showOpVideo("assets/web/host-" + id + ".mp4", showNamePopup);
+if (hostVideoSeen[id]) showNamePopup(); else showOpVideo("assets/web/host-" + id + ".mp4", showNamePopup);
 }
 
 /* ---------- 名前入力ポップアップ＆来店の挨拶 ---------- */
@@ -9666,12 +9705,12 @@ const TUTORIAL_PAGES = [
 { icon: "exit", label: "転職", bg: "linear-gradient(145deg,#3fbf72,#23824c)", title: "転職", text: "仕事を変える。基本の仕事と夜の仕事は、決めたらすぐ転職できる。SEと薬剤師は、勉強して資格を取ると転職できる。夜の仕事は収入が高いぶん、彼にバレるかもしれない。" },
 { icon: "book", label: "勉強", bg: "linear-gradient(145deg,#e0a83c,#b57f1f)", title: "勉強", text: "SE・薬剤師を目指す勉強。1回ごとに受講料と体力がかかる。決められた回数をこなすと、その仕事に転職できるようになる。" },
 { icon: "dishx", label: "食費を削る", bg: "linear-gradient(145deg,#d94a5e,#a72b3c)", title: "食費を削る", text: "食費を切り詰めて、所持金を浮かせる。そのぶん、体力が減る。" },
-{ icon: "phone", label: "友達に借りる", bg: "linear-gradient(145deg,#4ab5d9,#2b7ea7)", title: "友達に借りる", text: "友達から30,000 Cを借りる。借りるたび、友達との関係は少し冷える。返済は「状態」画面からいつでもできる。" },
-{ icon: "cfin", label: "金融で借りる", bg: "linear-gradient(145deg,#d9b84a,#a7852b)", title: "金融で借りる", text: "金融から50,000 Cを借りる。利子が重いので、計画的に。返済は「状態」画面からいつでもできる。" },
-{ icon: "bed", label: "休む", bg: "linear-gradient(145deg,#7a6fd0,#4c3fa0)", title: "休む", text: "家で休んで、体力を回復する。" },
-{ title: "状態", text: "画面上の「状態」ボタンで、愛那とあなたの今の様子が見られる。\n愛那：ランク・売上・指名の本数、自信・信頼、そして内面（好感度・依存度・病み度・支配欲）。\nあなた：体力・メンタル・仕事・所持金・借金など。\nセーブデータの書き出し・読み込みも、この画面にある。" },
+{ icon: "phone", label: "友達に借りる", bg: "linear-gradient(145deg,#4ab5d9,#2b7ea7)", title: "友達に借りる", text: "友達から30,000 Cを借りる。借りるたび、友達との関係は少し冷える。借りた後はこのアプリが点灯し、そこから返済できる（利子なし）。" },
+{ icon: "cfin", label: "金融で借りる", bg: "linear-gradient(145deg,#d9b84a,#a7852b)", title: "金融で借りる", text: "金融から50,000 Cを借りる。利子は毎日1%（複利）で重いので、計画的に。借りた後はこのアプリが点灯し、そこから返済できる。" },
+{ icon: "bed", label: "休む・回復", bg: "linear-gradient(145deg,#7a6fd0,#4c3fa0)", title: "休む・回復", text: "昼の生活行動を1つ使って回復する。\n・昼寝する：体力+40／メンタル+12\n・好きなものを食べる：-3,000 C／体力+5／メンタル+25\n・友達と遊ぶ：-2,000 C／体力-5／メンタル+22／友達との関係+5\n・散歩する：体力+10／メンタル+18\n・美容・買い物：-5,000 C／メンタル+30" },
+{ title: "状態", text: "画面上の「状態」ボタンで、彼とあなたの今の様子が見られる。\n彼：ランク・売上・指名の本数・役職と、内面の6軸（自信・信頼・好感度・依存度・病み度・支配欲）。\nあなた：体力・メンタル・友達・仕事・所持金・借金（赤字）など。\nセーブデータの書き出し・読み込みも、この画面にある。" },
 { title: "接し方で変わる愛那", text: "夜の会話の選択肢には「接し方」の軸がある。選び方で愛那の内面が育ち、台詞や態度が変わっていく。\n・甘やかす選択 → 好感度と依存度が上がる。甘えて、あなたに頼る愛那になる。\n・厳しくする選択 → 自信が上がり、依存度と支配欲が下がる。自分で立てる愛那になる。\n・対等に接する選択 → 信頼と好感度が安定して上がる。\n病み度は、来ない夜に上がり、来店や注文で下がる。内面の組み合わせ次第で、愛那はだいぶ違う男になる。" },
-{ title: "体力とメンタル", text: "あなたの体力とメンタルも「状態」で見られる。\n体力が尽きると、2日間寝込んでしまう。その間、仕事もホストクラブも行けない。「休む」や家で過ごす夜で回復する。\nメンタルが尽きると、心の治療を受けることになって治療費30,000 Cがかかる（払えない分は借金になる）。メンタルは65まで回復する。メンタルはパパ活や副業で削れ、朝と家で過ごす夜に少しずつ回復する。" },
+{ title: "体力とメンタル", text: "あなたの体力とメンタルも「状態」で見られる。昼の見出しと夜の選択画面にも表示される。\n回復のしかた：朝にメンタル+10／家で過ごす夜に体力+15・メンタル+12／昼の「休む・回復」で昼寝・食事・友達・散歩・美容の5択（数値は「休む・回復」のページ）。\n体力が尽きると、2日間寝込んでしまう。その間、仕事もホストクラブも行けない。\nメンタルが尽きると、心の治療を受けることになって治療費30,000 Cがかかる（払えない分は金融の借金になる）。メンタルは65まで回復する。メンタルは夜職・副業・パパ活で削れる。" },
 { title: "思い出", text: "「思い出」ボタンには、これまでの出来事が日付つきで残っていく。彼との節目も、あなたの生活の記録も、ここで振り返れる。" },
 { title: "料金メニュー", text: "「料金メニュー」は料金表。コース・割りもの・シャンパンなどの値段が見られる（見るだけの画面）。\n注文は夜の画面の「注文」ボタンから。料金にはTAX 50%がかかるものがあるので、会計の合計をよく見て。" },
 { title: "図鑑・履歴", text: "「図鑑・履歴」では、今までの注文履歴と、シャンパン・飾りボトルの図鑑が見られる。\nまだ注文していないものは「？？？」で伏せられている。全部集めるのも、ひとつの楽しみ。" },
@@ -9690,11 +9729,11 @@ $("tutSkip").onclick = () => { S.tutorialDone = true; saveGame(true); showWorkHo
 function tutorialPagesForHost() {
 // 状態・接し方の2ページは担当ごとのパラメータで出し分ける（他ページは共通）
 return TUTORIAL_PAGES.map(pg => {
-if (pg.title === "状態" && isMaco()) return { title: "状態", text: "画面上の「状態」ボタンで、MACOとあなたの今の様子が見られる。\nMACO：ランク・売上・指名の本数、信頼、そして内面（親愛・寂しさ・依存・危うさ・学び）。\nあなた：体力・メンタル・仕事・所持金・借金など。\nセーブデータの書き出し・読み込みも、この画面にある。" };
-if (pg.title === "状態" && isIku()) return { title: "状態", text: "画面上の「状態」ボタンで、郁とあなたの今の様子が見られる。\n郁：ランク・売上・指名の本数、信頼、そして内面（好感度・支配欲・評価・退屈・対抗心）。\nあなた：体力・メンタル・仕事・所持金・借金など。\nセーブデータの書き出し・読み込みも、この画面にある。" };
+if (pg.title === "状態" && isMaco()) return { title: "状態", text: "画面上の「状態」ボタンで、彼とあなたの今の様子が見られる。\n彼：ランク・売上・指名の本数・役職と、内面の6軸（信頼・親愛・寂しさ・依存・危うさ・学び）。\nあなた：体力・メンタル・友達・仕事・所持金・借金（赤字）など。\nセーブデータの書き出し・読み込みも、この画面にある。" };
+if (pg.title === "状態" && isIku()) return { title: "状態", text: "画面上の「状態」ボタンで、彼とあなたの今の様子が見られる。\n彼：ランク・売上・指名の本数・役職と、内面の6軸（信頼・好感度・支配欲・評価・退屈・対抗心）。\nあなた：体力・メンタル・友達・仕事・所持金・借金（赤字）など。\nセーブデータの書き出し・読み込みも、この画面にある。" };
 if (pg.title === "接し方で変わる愛那" && isMaco()) return { title: "接し方で変わるMACO", text: "夜の会話の選択肢には「接し方」の軸がある。選び方でMACOの内面が育ち、台詞や態度が変わっていく。\n・甘やかす選択 → 親愛と依存が上がり、寂しさが下がる。ただし場面によっては危うさも育つ。\n・対等に接する選択 → 信頼と親愛が上がり、学びも少し増える。\n・厳しくする（止める）選択 → 学びと信頼が上がり、依存が下がる。寂しさは少し上がることもある。\n寂しさは、来ない夜に上がり、来店で下がる。学びが増えても危うさ自体は消えない。境界線を引くのは、あなただ。" };
-if (pg.title === "状態" && isAmu()) return { title: "状態", text: AMU_DATA.tutorial["14-01　状態"] };
-if (pg.title === "接し方で変わる愛那" && isAmu()) return { title: "接し方で変わる亜夢", text: AMU_DATA.tutorial["14-02　接し方"] };
+if (pg.title === "状態" && isAmu()) return { title: "状態", text: "画面上の「状態」ボタンで、彼とあなたの今の様子が見られる。\n彼：ランク・売上・指名の本数・役職と、内面の6軸（信頼・不安・伝達欲・独占・空虚・制御）。本気の強さ自体は最初から変わらず、動くのは隠し方と消耗のほう。人気ホスト到達後、営業台詞の直後に丸括弧で、姫には聞こえていない本心が表示される。\nあなた：体力・メンタル・友達・仕事・所持金・借金（赤字）など。\nセーブデータの書き出し・読み込みも、この画面にある。" };
+if (pg.title === "接し方で変わる愛那" && isAmu()) return { title: "接し方で変わる亜夢", text: String(AMU_DATA.tutorial["14-02　接し方"]).replace(/\*\*/g, "") };
 if (pg.title === "接し方で変わる愛那" && isIku()) return { title: "接し方で変わる郁", text: "夜の会話の選択肢には「接し方」の軸がある。選び方で郁の内面が育ち、台詞や態度が変わっていく。\n・甘やかす選択 → 好感度が上がる。ただし同じ接し方が続くと、退屈も上がっていく。\n・対等に接する選択 → 評価と信頼が上がり、退屈が下がる。対等ばかり続けても、やがて退屈する。\n・厳しくする選択 → あなたが頑張っている時ほど評価と対抗心が上がる。そうでない時は、退屈が上がる。\n退屈はマンネリで上がり、新しい行動や、来店の間隔が空くと下がる。対抗心は、健やかで勉強するあなたに燃える。" };
 return pg;
 });
