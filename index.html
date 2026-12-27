@@ -621,21 +621,6 @@ choice:{ options:[
 top:{ label:"今日の売上No.1が見えてきた日", contact:"夕方、彼から連絡が来た。『{{user}}、聞いて！　今日このまま行けば、俺、今日の売上一位いけそうなんだって！　見に来てくれる？』",
 missText:"その夜、店には行かなかった。後から聞いた話では、MACOはあと一歩のところで一位を逃したらしい。" }
 };
-function macoSyncSwap(ev, isBack) { // 同期ヘルプ流用: 担当をMACOに差し替え、ヘルプMACOは愛那に置換
-  if (!isMaco()) return ev;
-  const helpKey = isBack ? ev.pair : ev.help;
-  const newHelp = helpKey === "maco" ? "aina" : helpKey;
-  if (helpKey === "maco") { // 愛那×誠ペアは両者とも登場済み。名前を入れ替えると話者と台詞の人格が逆になるため、原文のままヘルプ表示だけ愛那にする
-    const out = Object.assign({}, ev, { lines: ev.lines.map(l => ({ name: l.name, text: l.text })) });
-    if (isBack) out.pair = newHelp; else out.help = newHelp;
-    return out;
-  }
-  const swapName = n => n === "愛那" ? "MACO" : (n === "MACO" || n === "誠") ? "愛那" : n; // 同期データのMACO話者名は「誠」
-  const swapText = t => t.split("愛那").join("\u0001").split("誠").join("愛那").split("MACO").join("愛那").split("\u0001").join("MACO");
-  const out = Object.assign({}, ev, { lines: ev.lines.map(l => ({ name: swapName(l.name), text: swapText(l.text) })) });
-  if (isBack) out.pair = newHelp; else out.help = newHelp;
-  return out;
-}
 function maybeMacoQuestion() { // MACO→姫20問。解放: 新人Q01-06/中堅Q07-14/上位Q15-20。効果は素材末尾表（仮置き）
   if (!S.night || S.night.qaAsked || (S.night.minutes || 0) < 5) return false;
   const r = rankIndex(), done = new Set((S.qaHistory || []).map(x => x.id));
@@ -949,21 +934,6 @@ scene:{ id:"closingNight", lines: AMU_DATA.hostContact.closing.lines, choice:{ o
 top:{ label:"今日の売上No.1が見えてきた日", contact:"夕方、彼から連絡が来た。『今日、俺が一位になれるかもって。姫、見に来て。順位より、姫の顔が見たいだけなんだけどね』",
 missText:"その夜、店には行かなかった。後から聞いた話では、亜夢はあと一歩のところで一位を逃したらしい。" }
 };
-function amuSyncSwap(ev, isBack) { // 同期ヘルプ流用: 担当を亜夢に差し替え、ヘルプ亜夢は愛那に置換。本心（丸括弧）は同期データに含まれないため秘匿は崩れない
-  if (!isAmu()) return ev;
-  const helpKey = isBack ? ev.pair : ev.help;
-  const newHelp = helpKey === "amu" ? "aina" : helpKey;
-  if (helpKey === "amu") { // 愛那×亜夢ペアは両者とも登場済み。名前を入れ替えると話者と台詞の人格が逆になるため、原文のままヘルプ表示だけ愛那にする
-    const out = Object.assign({}, ev, { lines: ev.lines.map(l => ({ name: l.name, text: l.text })) });
-    if (isBack) out.pair = newHelp; else out.help = newHelp;
-    return out;
-  }
-  const swapName = n => n === "愛那" ? "亜夢" : n === "亜夢" ? "愛那" : n;
-  const swapText = t => t.split("愛那").join("\u0001").split("亜夢").join("愛那").split("\u0001").join("亜夢");
-  const out = Object.assign({}, ev, { lines: ev.lines.map(l => ({ name: swapName(l.name), text: swapText(l.text) })) });
-  if (isBack) out.pair = newHelp; else out.help = newHelp;
-  return out;
-}
 function maybeAmuQuestion() { // 亜夢→姫20問。解放: Q01-08序盤 / Q09-20人気到達後（原稿指定）。効果は仮置き
   if (!S.night || S.night.qaAsked || (S.night.minutes || 0) < 5) return false;
   const r = rankIndex(), done = new Set((S.qaHistory || []).map(x => x.id));
@@ -3513,6 +3483,7 @@ if (typeof s.nightUnlocked !== "boolean") s.nightUnlocked = false; if (typeof s.
 if (typeof s.nightUnlockNoticeSeen !== "boolean") s.nightUnlockNoticeSeen = !!s.nightJobsRevealed; delete s.nightUnlockSeen;
 if (!Array.isArray(s.goals)) s.goals = [];
 s.goals = s.goals.filter(g => g && g.kind !== "douhan"); delete s.douhanDone; if (s.night && typeof s.night === "object") delete s.night.douhan; // 旧セーブ互換：廃止した同伴関連フィールドを除去
+delete s.pendingBack; delete s.seenSync; delete s.seenBack; delete s.syncSkip; delete s.syncAsked; if (s.night && typeof s.night === "object") delete s.night.syncDone; // 旧セーブ互換：2026-12-27撤廃した同期イベント／バックヤード関連フィールドを除去（思い出ログの過去分は残す）
 if (!Array.isArray(s.visitDays)) s.visitDays = []; if (typeof s.player.name !== "string") s.player.name = ""; if (typeof s.player.callName !== "string") s.player.callName = "";
 // 旧セーブ互換：料金・会計システムの項目を補完する
 if (s.stats && typeof s.stats.friendPriority !== "number") s.stats.friendPriority = 0; if (!s.treatCounts) s.treatCounts = { pamper: 0, strict: 0, equal: 0 }; if (typeof s.lastRankSeen !== "string") s.lastRankSeen = ""; if (typeof s.tutorialDone !== "boolean") s.tutorialDone = false; if (typeof s.openingInviteDone !== "boolean") s.openingInviteDone = false; if (!Array.isArray(s.history)) s.history = [];
@@ -3718,13 +3689,12 @@ const j = job();
 show('<h2 class="phase">' + S.day + ' 日目・昼' + princessStatusHtml() + '</h2>' +
 '<p class="sub">生活の時間。スマホのアイコンを選んでね。お仕事は各1日1回まで。生活行動を1つ選ぶと夜に進みます。</p>' +
 flavor + (dayMsg ? '<div class="evtext">' + dayMsg + "</div>" : "") +
-((S.pendingBack && S.pendingBack.day <= S.day) ? '<div class="btns"><button type="button" class="primary" id="backstageBtn">昨夜のバックヤードを読む</button></div>' : "") +
 phoneHtml() +
 '<div class="btns"><button type="button" id="skipDaysBtn">次の来店日まで飛ばす（放置収入なし）</button></div>' +
 (S.visitStyle ? '<div class="evtext">通い方：「' + S.visitStyle + '」' + ((S.goals && S.goals.length) ? "\n目標：\n" + S.goals.map(g => "・" + goalLabel(g) + "（" + goalStatusText(g) + "）").join("\n") : "\n目標：まだ決めていない") + '</div><div class="btns"><button type="button" id="goalsBtn">目標を確認・変更する</button></div>' : "") +
 '<p class="sub">お仕事：' + j.name + (j.route === "night" ? "／" + nightRaiseProgressText(j) + "／基本給 " + yen(effNightGain(j)) : "") + "／" + workHoursText() + "／時給 " + yen(effWage()) + "（勤務時間は「状態」から変更できます）</p>");
 wirePhone();
-const sb = $("skipDaysBtn"); if (sb) sb.onclick = () => openSkipDays(); const bb = $("backstageBtn"); if (bb) bb.onclick = () => openBackstage();
+const sb = $("skipDaysBtn"); if (sb) sb.onclick = () => openSkipDays();
 const gb = $("goalsBtn"); if (gb) gb.onclick = () => openGoals(false);
 const cb = $("chatAdBanner");
 if (cb) cb.onclick = () => openGigStart("chat");
@@ -7589,64 +7559,7 @@ return { name: "郁", text: text };
 function pickTalkLine() { if (isIku()) return pickIkuTalkLine(); if (isMaco()) return pickMacoTalkLine(); if (isAmu()) return pickAmuTalkLine(); if (S.discovered && S.discoveryStance && DISCOVERY_STANCES[S.discoveryStance] && Math.random() < 0.2) { const stl = { name: "愛那", text: DISCOVERY_STANCES[S.discoveryStance].talk }; if (stl.text !== lastTalkText) { lastTalkText = stl.text; return stl; } } const rp = RANK_TALK_LINES[rankIndex()]; if (rp && Math.random() < 0.7) { let rl = rp[Math.floor(Math.random() * rp.length)]; let g2 = 0; while (rp.length > 1 && rl.text === lastTalkText && g2++ < 8) rl = rp[Math.floor(Math.random() * rp.length)]; lastTalkText = rl.text; return rl; } if (eraIndex() === 1 && Math.random() < 0.5) { const aline = AFTER_TALK_LINES[Math.floor(Math.random() * AFTER_TALK_LINES.length)]; if (aline.text !== lastTalkText) { lastTalkText = aline.text; return aline; } }
 let line = TALK_LINES[Math.floor(Math.random() * TALK_LINES.length)]; if (TALK_LINES.length > 1) { let guard = 0; while (line.text === lastTalkText && guard++ < 8) line = TALK_LINES[Math.floor(Math.random() * TALK_LINES.length)]; } lastTalkText = line.text; return line; }
 
-const SYNC_HELP_EVENTS = [{"id": "table_003", "help": "iku", "title": "特別扱い", "lines": [{"name": "郁", "text": "「相席失礼する。愛那に丁重に扱えと言われている。特別なんだって？」"}, {"name": "愛那", "text": "「そこまで言わなくていいよ……。」"}]}, {"id": "table_004", "help": "iku", "title": "注文確認", "lines": [{"name": "郁", "text": "「苦手な酒はあるか。愛那から聞いたもの以外にあれば教えてほしい。」"}, {"name": "愛那", "text": "「覚えててくれたんだ。」"}, {"name": "郁", "text": "「仕事だ。」"}]}, {"id": "table_005", "help": "iku", "title": "成長の証", "lines": [{"name": "郁", "text": "「最近こいつの接客は随分まともになった。」"}, {"name": "愛那", "text": "「随分って……前がひどかったみたいじゃん。」"}, {"name": "郁", "text": "「そう言っている。」"}]}, {"id": "table_006", "help": "iku", "title": "静かな卓", "lines": [{"name": "愛那", "text": "「ごめん、ちょっと静かになっちゃったね。」"}, {"name": "郁", "text": "「無理に喋らなくてもいい。沈黙に耐えられないほど薄い関係でもないだろう。」"}, {"name": "愛那", "text": "「……そうだといいな。」"}]}, {"id": "table_007", "help": "iku", "title": "乾杯の間", "lines": [{"name": "郁", "text": "「主役を待とう。」"}, {"name": "愛那", "text": "「お待たせ。……まだ飲んでなかったんだ？」"}, {"name": "郁", "text": "「お前の卓だ。」"}]}, {"id": "table_008", "help": "iku", "title": "予定帳", "lines": [{"name": "郁", "text": "「こいつは予定を紙に書く。珍しいだろう。」"}, {"name": "愛那", "text": "「携帯だと見落とすんだよね。」"}, {"name": "郁", "text": "「姫との約束は二箇所に書いておけ。」"}]}, {"id": "table_009", "help": "iku", "title": "褒め言葉の翻訳", "lines": [{"name": "愛那", "text": "「今日なんか、いつもと違って……。」"}, {"name": "郁", "text": "「綺麗だと言いたいのだろう。」"}, {"name": "愛那", "text": "「……うん。ありがとう、郁くん。」"}]}, {"id": "table_010", "help": "iku", "title": "手際", "lines": [{"name": "郁", "text": "「ほら、おしぼり。」"}, {"name": "愛那", "text": "「あ、先に用意してくれたんだ。」"}, {"name": "郁", "text": "「姫を待たせるな。それだけだ。」"}]}, {"id": "table_011", "help": "iku", "title": "聞き役", "lines": [{"name": "郁", "text": "「お前は今の話の続きを聞きたいのだろう。」"}, {"name": "愛那", "text": "「うん、さっきの話、気になって。」"}, {"name": "郁", "text": "「なら俺は席を外そう。」"}]}, {"id": "table_013", "help": "iku", "title": "名刺", "lines": [{"name": "愛那", "text": "「新しい名刺、できたんだよ。」"}, {"name": "郁", "text": "「悪くない。前より読みやすい。」"}, {"name": "愛那", "text": "「……郁くんにそう言われると嬉しいな。」"}]}, {"id": "table_014", "help": "iku", "title": "寒さ", "lines": [{"name": "郁", "text": "「寒くはないか。」"}, {"name": "愛那", "text": "「あ、膝掛け借りてくる。」"}, {"name": "郁", "text": "「既に頼んだ。お前はここにいろ。」"}]}, {"id": "table_015", "help": "iku", "title": "退席", "lines": [{"name": "郁", "text": "「では、あとは担当に。」"}, {"name": "愛那", "text": "「ありがとう。」"}, {"name": "郁", "text": "「礼は数字で返せ。次は俺が勝つ。」"}]}, {"id": "table_017", "help": "maco", "title": "美容師", "lines": [{"name": "誠", "text": "「愛那、前髪ちょっと直していい？」"}, {"name": "愛那", "text": "「今？」"}, {"name": "誠", "text": "「今！ 姫の前で格好よくなろうね！」"}, {"name": "愛那", "text": "「……ありがとう。」"}]}, {"id": "table_018", "help": "maco", "title": "おしぼり", "lines": [{"name": "誠", "text": "「あれ？ おしぼり二枚ある！」"}, {"name": "愛那", "text": "「一枚は姫のだよ。」"}, {"name": "誠", "text": "「俺のは？」"}, {"name": "愛那", "text": "「……持ってくるね。」"}]}, {"id": "table_019", "help": "maco", "title": "敬語", "lines": [{"name": "誠", "text": "「愛那って俺に敬語使わないよね！」"}, {"name": "愛那", "text": "「同期だからね。」"}, {"name": "誠", "text": "「仲良しってことだ！」"}, {"name": "愛那", "text": "「同期だからね。」"}]}, {"id": "table_020", "help": "maco", "title": "弟の話", "lines": [{"name": "誠", "text": "「愛那の弟って愛那に似てる？」"}, {"name": "愛那", "text": "「顔は少し。」"}, {"name": "誠", "text": "「じゃあ格好いいんだ！」"}, {"name": "愛那", "text": "「……まあ、うん。」"}]}, {"id": "table_021", "help": "maco", "title": "アイス談義", "lines": [{"name": "誠", "text": "「姫、アイス何派？ 俺ね、棒のやつ！」"}, {"name": "愛那", "text": "「種類の話じゃないの？」"}, {"name": "誠", "text": "「棒かカップかって大事じゃん！」"}]}, {"id": "table_022", "help": "maco", "title": "水の注文", "lines": [{"name": "誠", "text": "「愛那って水をくれるんだよ！ すごく優しい！」"}, {"name": "愛那", "text": "「誰にでも渡すよ。」"}, {"name": "誠", "text": "「姫にも？」"}, {"name": "愛那", "text": "「もちろん。」"}]}, {"id": "table_023", "help": "maco", "title": "余計な証言", "lines": [{"name": "誠", "text": "「愛那、今日バックでさあ。」"}, {"name": "愛那", "text": "「……何の話？」"}, {"name": "誠", "text": "「あ、これは秘密って言われた！」"}, {"name": "愛那", "text": "「そこまででいいよ。」"}]}, {"id": "table_024", "help": "maco", "title": "身なり", "lines": [{"name": "誠", "text": "「姫の髪かわいー！ その巻き方俺も得意！」"}, {"name": "愛那", "text": "「美容師だったんだよね。」"}, {"name": "誠", "text": "「愛那も巻いてあげる！」"}, {"name": "愛那", "text": "「俺はいいかな。」"}]}, {"id": "table_025", "help": "maco", "title": "写真", "lines": [{"name": "誠", "text": "「三人で写真撮ろうよ！」"}, {"name": "愛那", "text": "「姫がいいならね。」"}, {"name": "誠", "text": "「俺の顔だけ小さくして！」"}, {"name": "愛那", "text": "「……自分で言うんだ。」"}]}, {"id": "table_026", "help": "maco", "title": "苦手な酒", "lines": [{"name": "誠", "text": "「愛那ってお酒飲む時ちゃんと水も飲むよね！」"}, {"name": "愛那", "text": "「誠くんも飲んでね。」"}, {"name": "誠", "text": "「はーい！ 水で乾杯！」"}]}, {"id": "table_027", "help": "maco", "title": "特撮", "lines": [{"name": "誠", "text": "「愛那って変身前の主人公っぽい！」"}, {"name": "愛那", "text": "「変身後は？」"}, {"name": "誠", "text": "「それは郁！」"}, {"name": "愛那", "text": "「……俺、変身できないの？」"}]}, {"id": "table_028", "help": "maco", "title": "メニュー", "lines": [{"name": "誠", "text": "「姫、今日は何がおいしい気分？」"}, {"name": "愛那", "text": "「気分じゃなくて味じゃない？」"}, {"name": "誠", "text": "「気分で味変わるよ！」"}, {"name": "愛那", "text": "「……それはそうかも。」"}]}, {"id": "table_029", "help": "maco", "title": "成長", "lines": [{"name": "誠", "text": "「愛那、最近姫をかわいいって言うの上手！ 練習した？」"}, {"name": "愛那", "text": "「……本人の前で聞かないでよ。」"}, {"name": "誠", "text": "「あっ！ ごめーん！」"}]}, {"id": "table_030", "help": "maco", "title": "帰り際", "lines": [{"name": "誠", "text": "「姫、またねー！ 愛那もまたねー！」"}, {"name": "愛那", "text": "「俺はまだいるよ。」"}, {"name": "誠", "text": "「知ってる！ またねって言いたかっただけ！」"}]}, {"id": "table_031", "help": "amu", "title": "破廉恥", "lines": [{"name": "亜夢", "text": "「今日は愛那と姫のアツい夜を盛り上げに来たキューピッドってわけ。」"}, {"name": "愛那", "text": "「亜夢？ 姫はそういう……破廉恥なのじゃないって。」"}, {"name": "亜夢", "text": "「何を想像しちゃったのかな♪」"}, {"name": "愛那", "text": "「ほんとにやめて……！ 俺やっと失言マシになってきてるのに……！！」"}]}, {"id": "table_032", "help": "amu", "title": "かわいい", "lines": [{"name": "亜夢", "text": "「愛那ちん、姫の今日のかわいいとこ三つ言って！」"}, {"name": "愛那", "text": "「え、三つ？」"}, {"name": "亜夢", "text": "「一個じゃ足りないよね〜？」"}, {"name": "愛那", "text": "「……時間、ちょうだい。」"}]}, {"id": "table_033", "help": "amu", "title": "マスク", "lines": [{"name": "亜夢", "text": "「ねえ愛那、マスクの下で今照れてんの？」"}, {"name": "愛那", "text": "「そういうこと聞かないで。」"}, {"name": "亜夢", "text": "「姫ちゃん、答え合わせしたいよね？」"}]}, {"id": "table_034", "help": "amu", "title": "敬称", "lines": [{"name": "亜夢", "text": "「愛那さん、姫をお預かりしてまーす♡」"}, {"name": "愛那", "text": "「預けた覚えは……いや、ヘルプだからそうか。」"}, {"name": "亜夢", "text": "「真面目〜！」"}]}, {"id": "table_035", "help": "amu", "title": "理想の休日", "lines": [{"name": "亜夢", "text": "「姫とデートするなら何する？」"}, {"name": "愛那", "text": "「……えっと、行きたいところを聞いて。」"}, {"name": "亜夢", "text": "「模範解答だ！ じゃあ愛那が行きたいとこ！」"}, {"name": "愛那", "text": "「……建物見に行くとか？」"}]}, {"id": "table_036", "help": "amu", "title": "褒め返し", "lines": [{"name": "亜夢", "text": "「姫ちゃん今日も綺麗！ 愛那も綺麗！」"}, {"name": "愛那", "text": "「俺も？」"}, {"name": "亜夢", "text": "「照れた？」"}, {"name": "愛那", "text": "「……その括り方が変だよ。」"}]}, {"id": "table_037", "help": "amu", "title": "距離感", "lines": [{"name": "亜夢", "text": "「愛那ちん、もうちょい姫の近く座れば？」"}, {"name": "愛那", "text": "「ここで聞こえるよ。」"}, {"name": "亜夢", "text": "「音響の問題じゃないんだよなあ。」"}]}, {"id": "table_038", "help": "amu", "title": "話題転換", "lines": [{"name": "亜夢", "text": "「で、愛那ちんの秘密なんだけど〜。」"}, {"name": "愛那", "text": "「何もないよ？」"}, {"name": "亜夢", "text": "「今から一個作る？」"}, {"name": "愛那", "text": "「作らなくていい。」"}]}, {"id": "table_039", "help": "amu", "title": "弟の話", "lines": [{"name": "亜夢", "text": "「姫ちゃん、愛那の弟の話聞いたことある？」"}, {"name": "愛那", "text": "「……あると思う。」"}, {"name": "亜夢", "text": "「顔、急にお兄ちゃんだ。」"}, {"name": "愛那", "text": "「そういう顔ってあるの？」"}]}, {"id": "table_040", "help": "amu", "title": "ボトル名", "lines": [{"name": "亜夢", "text": "「このボトル、愛那と姫の愛の証にどう？」"}, {"name": "愛那", "text": "「……飲みたい味かどうかも大事だよ。」"}, {"name": "亜夢", "text": "「めっちゃ現実的！」"}]}, {"id": "table_041", "help": "amu", "title": "休憩", "lines": [{"name": "亜夢", "text": "「愛那ちん、肩の力抜いて。」"}, {"name": "愛那", "text": "「……抜いてる。」"}, {"name": "亜夢", "text": "「じゃあ今から俺が変なこと言っても平気だね？」"}, {"name": "愛那", "text": "「抜けなくなった。」"}]}, {"id": "table_042", "help": "amu", "title": "姫の話", "lines": [{"name": "亜夢", "text": "「愛那、姫ちゃんさっきの話、めっちゃ面白かったよ？」"}, {"name": "愛那", "text": "「えっ、何の話？」"}, {"name": "亜夢", "text": "「俺じゃなくて姫に聞いてよ〜。」"}, {"name": "愛那", "text": "「……聞かせて？」"}]}, {"id": "table_043", "help": "amu", "title": "褒め慣れ", "lines": [{"name": "亜夢", "text": "「愛那ちん、最近口説き文句覚えたんだって？」"}, {"name": "愛那", "text": "「口説くためじゃないけど……。」"}, {"name": "亜夢", "text": "「じゃあ何のため？」"}, {"name": "愛那", "text": "「喜んでくれたらいいなって。」"}]}, {"id": "table_044", "help": "amu", "title": "お会計前", "lines": [{"name": "亜夢", "text": "「姫ちゃん、今日一番面白かったの俺？」"}, {"name": "愛那", "text": "「……それは聞かないでほしい。」"}, {"name": "亜夢", "text": "「愛那が一番って言ってもらいたいんだ？」"}, {"name": "愛那", "text": "「……うん。」"}]}, {"id": "table_045", "help": "amu", "title": "引き継ぎ", "lines": [{"name": "亜夢", "text": "「はい、愛那ちん。姫ちゃんの話ちゃんと聞いてあげてね。」"}, {"name": "愛那", "text": "「うん。……なんか今日は普通だね。」"}, {"name": "亜夢", "text": "「俺いつも普通でしょ〜？」"}, {"name": "愛那", "text": "「……うん、そういうことにする。」"}]}]; // 同期ヘルプ卓イベント（愛那担当、文脈条件なし分）
-
-const SYNC_NAMES = { iku: "永瀬郁", maco: "MACO", amu: "紗雪亜夢", aina: "愛那" };
-function ikuSyncSwap(ev, isBack) { // 案2: 担当を郁に差し替え、ヘルプを愛那/MACO/亜夢に置換して流用
-if (!isIku()) return ev;
-const helpKey = isBack? ev.pair: ev.help;
-const newHelp = helpKey === "iku"? "aina": helpKey;
-if (helpKey === "iku") { // 愛那×郁ペアは両者とも登場済み。名前を入れ替えると話者と台詞の人格が逆になるため、原文のままヘルプ表示だけ愛那にする
-const out = Object.assign({}, ev, { lines: ev.lines.map(l => ({ name: l.name, text: l.text })) });
-if (isBack) out.pair = newHelp; else out.help = newHelp;
-return out; }
-const swapName = n => n === "愛那"? "郁": n === "郁"? "愛那": n;
-const swapText = t => t.split("愛那").join("\u0001").split("郁").join("愛那").split("\u0001").join("郁");
-const out = Object.assign({}, ev, { lines: ev.lines.map(l => ({ name: swapName(l.name), text: swapText(l.text) })) });
-if (isBack) out.pair = newHelp; else out.help = newHelp;
-return out; }
-function maybeSyncHelp() {
-if (!S.night || rankIndex() < 3 || S.syncSkip || S.night.syncDone) return false;
-S.seenSync = S.seenSync || [];
-const pool = SYNC_HELP_EVENTS.filter(e => !S.seenSync.includes(e.id));
-if (!pool.length) return false;
-if (S.syncAsked && Math.random() >= 0.4) return false;
-const ev = amuSyncSwap(macoSyncSwap(ikuSyncSwap(pool[Math.floor(Math.random() * pool.length)], false), false), false);
-const courseId = S.night.courseId; // 選択済みコースを保持（ヘルプ出入りでコース選択をやり直させない）
-const resumeTalkAfterSync = () => { if (S.night && courseId) S.night.courseId = courseId; talkMode = true; showNightHud(); updateNightInfo(); $("novel").style.display = "block"; nextLine(); };
-const play = () => { S.night.syncDone = true; S.seenSync.push(ev.id); S.pendingBack = { help: ev.help, day: S.day + 1 }; saveGame(true);
-playLines([{ name: "", text: "ヘルプに同期の" + SYNC_NAMES[ev.help] + "が付いた。" }].concat(ev.lines), resumeTalkAfterSync); };
-if (!S.syncAsked) {
-S.syncAsked = true; saveGame(true); talkMode = false;
-playLines([{ name: "", text: "人気ホストになると、同期がヘルプに付くことがある。同期イベントは会話回数を消費しない。" }], () => {
-showNovelChoices([{ label: "同期イベントを見る", skip: false }, { label: "今後、同期イベントを一括スキップする", skip: true }], o => {
-if (o.skip) { S.syncSkip = true; S.night.syncDone = true; saveGame(true); resumeTalkAfterSync(); }
-else play();
-}); });
-return true;
-}
-talkMode = false; play(); return true;
-}
-
-const BACK_EVENTS = [{"id": "back_001", "pair": "iku", "title": "お礼", "lines": [{"name": "郁", "text": "「助かった。」"}, {"name": "愛那", "text": "「ううん。」"}]}, {"id": "back_002", "pair": "iku", "title": "次はない", "lines": [{"name": "愛那", "text": "「ありがとう、流石だね。」"}, {"name": "郁", "text": "「次はない。」"}]}, {"id": "back_003", "pair": "iku", "title": "無言", "lines": [{"name": "愛那", "text": "「……。」"}, {"name": "郁", "text": "「……。」"}, {"name": "愛那", "text": "「……お疲れさま。」"}, {"name": "郁", "text": "「ああ。」"}]}, {"id": "back_004", "pair": "iku", "title": "在庫", "lines": [{"name": "愛那", "text": "「氷、補充しておいたよ。」"}, {"name": "郁", "text": "「確認した。」"}, {"name": "愛那", "text": "「うん。」"}, {"name": "郁", "text": "「……助かる。」"}]}, {"id": "back_005", "pair": "iku", "title": "指摘", "lines": [{"name": "郁", "text": "「先ほどの敬語は不自然だった。」"}, {"name": "愛那", "text": "「どこ？」"}, {"name": "郁", "text": "「そこに座れ。二分で済む。」"}, {"name": "愛那", "text": "「……うん。」"}]}, {"id": "back_006", "pair": "iku", "title": "食事", "lines": [{"name": "愛那", "text": "「これ、余ったから食べる？」"}, {"name": "郁", "text": "「何だ。」"}, {"name": "愛那", "text": "「おにぎり。」"}, {"name": "郁", "text": "「……いただく。」"}]}, {"id": "back_007", "pair": "iku", "title": "忘れ物", "lines": [{"name": "郁", "text": "「お前の筆記具だ。」"}, {"name": "愛那", "text": "「あ、探してた。ありがとう。」"}, {"name": "郁", "text": "「次から内ポケットに入れろ。」"}]}, {"id": "back_008", "pair": "iku", "title": "締め後", "lines": [{"name": "愛那", "text": "「今月もお疲れさま。」"}, {"name": "郁", "text": "「お前もな。」"}, {"name": "愛那", "text": "「……じゃあ。」"}, {"name": "郁", "text": "「ああ。」"}]}, {"id": "back_009", "pair": "iku", "title": "メモ", "lines": [{"name": "郁", "text": "「姫の好みを記録しているのか。」"}, {"name": "愛那", "text": "「うん。忘れたくないから。」"}, {"name": "郁", "text": "「悪くない。」"}]}, {"id": "back_010", "pair": "iku", "title": "同時帰宅", "lines": [{"name": "愛那", "text": "「……駅、こっちだよね。」"}, {"name": "郁", "text": "「ああ。」"}, {"name": "愛那", "text": "「……。」"}, {"name": "郁", "text": "「……。」"}]}, {"id": "back_011", "pair": "maco", "title": "大親友", "lines": [{"name": "誠", "text": "「俺たち大親友だよね！？」"}, {"name": "愛那", "text": "「同期だね。」"}, {"name": "誠", "text": "「同期の大親友！」"}, {"name": "愛那", "text": "「同期。」"}]}, {"id": "back_013", "pair": "maco", "title": "髪", "lines": [{"name": "誠", "text": "「愛那の髪セットしたい！」"}, {"name": "愛那", "text": "「……何分？」"}, {"name": "誠", "text": "「七分！」"}, {"name": "愛那", "text": "「じゃあお願いしようかな。」"}, {"name": "誠", "text": "「やったあ！」"}]}, {"id": "back_014", "pair": "maco", "title": "借金", "lines": [{"name": "誠", "text": "「ダチから久々に連絡来た！」"}, {"name": "愛那", "text": "「……お金の話じゃないよね？」"}, {"name": "誠", "text": "「まだ聞いてない！」"}, {"name": "愛那", "text": "「返事する前に確認してね。」"}]}, {"id": "back_015", "pair": "maco", "title": "自炊", "lines": [{"name": "誠", "text": "「昨日パスタ茹でたんだー。」"}, {"name": "愛那", "text": "「何作ったの？」"}, {"name": "誠", "text": "「パスタ。」"}, {"name": "愛那", "text": "「……ソースは？」"}, {"name": "誠", "text": "「かけたよ！」"}]}, {"id": "back_016", "pair": "maco", "title": "休憩", "lines": [{"name": "誠", "text": "「愛那、俺の話聞いて！」"}, {"name": "愛那", "text": "「……五分なら。」"}, {"name": "誠", "text": "「わーい！ 昨日ねー！」"}, {"name": "愛那", "text": "「タイマーかけるね。」"}]}, {"id": "back_017", "pair": "maco", "title": "片付け", "lines": [{"name": "誠", "text": "「これどこにしまうんだっけ？」"}, {"name": "愛那", "text": "「その棚だよ。」"}, {"name": "誠", "text": "「覚えた！」"}, {"name": "愛那", "text": "「昨日も言ったよ。」"}]}, {"id": "back_018", "pair": "maco", "title": "弟", "lines": [{"name": "誠", "text": "「愛那の弟も今度会ってみたい！」"}, {"name": "愛那", "text": "「……弟、ホスト苦手だから。」"}, {"name": "誠", "text": "「俺美容師だったよ！」"}, {"name": "愛那", "text": "「今はホストだよね。」"}]}, {"id": "back_019", "pair": "maco", "title": "写真", "lines": [{"name": "誠", "text": "「同期の写真欲しいよお！」"}, {"name": "愛那", "text": "「……集合写真なら店にあるよ。」"}, {"name": "誠", "text": "「プライベートの！」"}, {"name": "愛那", "text": "「……店の写真じゃだめ？」"}]}, {"id": "back_020", "pair": "maco", "title": "お茶の日", "lines": [{"name": "誠", "text": "「今日誰とも喋れなかったあ！」"}, {"name": "愛那", "text": "「今喋ってるよ。」"}, {"name": "誠", "text": "「……やった！」"}, {"name": "愛那", "text": "「……うん。」"}]}, {"id": "back_022", "pair": "amu", "title": "舌直し", "lines": [{"name": "亜夢", "text": "「あんね。がちで姫抱くのって作業な訳。趣味姫使って舌直ししなきゃ気持ち悪い。」"}, {"name": "愛那", "text": "「…………。」"}, {"name": "亜夢", "text": "「なにその顔。」"}]}, {"id": "back_026", "pair": "amu", "title": "電話", "lines": [{"name": "亜夢", "text": "「寝落ち通話ってさ。どうするもん？」"}, {"name": "愛那", "text": "「……寝るんじゃない？」"}, {"name": "亜夢", "text": "「寝れるわけないでしょ。」"}]}, {"id": "back_027", "pair": "amu", "title": "本名", "lines": [{"name": "亜夢", "text": "「本名ってどうやったら自然に呼ばれんの。」"}, {"name": "愛那", "text": "「教えたら？」"}, {"name": "亜夢", "text": "「正論禁止。」"}]}, {"id": "back_028", "pair": "amu", "title": "差し入れ", "lines": [{"name": "愛那", "text": "「これ、余ったから。」"}, {"name": "亜夢", "text": "「ありがと。」"}, {"name": "愛那", "text": "「……アイス苦手だった？」"}, {"name": "亜夢", "text": "「いや。別に。いまアイスって単語がしんどい。」"}]}, {"id": "back_029", "pair": "amu", "title": "仕事終わり", "lines": [{"name": "愛那", "text": "「お疲れさま。」"}, {"name": "亜夢", "text": "「つかれた。俺って何してんだろね。」"}, {"name": "愛那", "text": "「……仕事。」"}, {"name": "亜夢", "text": "「そーね。さいあく。」"}]}, {"id": "back_030", "pair": "amu", "title": "相談", "lines": [{"name": "亜夢", "text": "「今から純愛になんない？」"}, {"name": "愛那", "text": "「……今からって何？」"}, {"name": "亜夢", "text": "「そこ掘んないで。」"}]}]; // バックヤード（愛那と同期、翌朝読める）
-
-function openBackstage() {
-const pb = S.pendingBack; if (!pb) return;
-talkMode = false; hideNightHud(); clearNav();
-S.pendingBack = null; S.seenBack = S.seenBack || [];
-const pairKey = (isIku() || isMaco() || isAmu()) && pb.help === "aina"? (isAmu() ? "amu" : isMaco() ? "maco" : "iku"): pb.help;
-let poolAll = BACK_EVENTS.filter(e => e.pair === pairKey);
-if (!poolAll.length) poolAll = BACK_EVENTS; // 旧セーブ等でhelpが想定外でも読めるように
-let pool = poolAll.filter(e => !S.seenBack.includes(e.id));
-if (!pool.length) { // そのペアを全部読み終えたら既読をリセットして再読できるようにする（ボタンだけ出て無言で閉じる事故防止）
-S.seenBack = S.seenBack.filter(id => !poolAll.some(e => e.id === id));
-pool = poolAll;
-}
-const ev = amuSyncSwap(macoSyncSwap(ikuSyncSwap(pool[Math.floor(Math.random() * pool.length)], true), true), true);
-S.seenBack.push(ev.id); saveGame(true);
-playLines([{ name: "", text: "――昨夜のバックヤード。姫の知らない、同期同士の会話。" }].concat(ev.lines), () => startDay());
-}
-function beginFreeTalk() { if (!S.night) return; clearNav(); $("mainArea").innerHTML = ""; talkMode = true; showNightHud(); if (S.night.courseId === "first" && !S.firstOrderReactDone) $("orderBtn").classList.add("blink"); else $("orderBtn").classList.remove("blink"); updateNightInfo(); $("novel").style.display = "block"; if (!maybeSyncHelp()) nextLine(); }
+function beginFreeTalk() { if (!S.night) return; clearNav(); $("mainArea").innerHTML = ""; talkMode = true; showNightHud(); if (S.night.courseId === "first" && !S.firstOrderReactDone) $("orderBtn").classList.add("blink"); else $("orderBtn").classList.remove("blink"); updateNightInfo(); $("novel").style.display = "block"; nextLine(); }
 function showNightHud() { $("nightInfo").style.display = "block"; $("novelBtns").style.display = "flex"; const nb = $("novelStatBar"); if (nb) nb.style.display = "none"; renderStatBar(); }
 function hideNightHud() { $("nightInfo").style.display = "none"; $("novelBtns").style.display = "none"; $("actionPieWrap").style.display = "none"; }
 const TALK_LIMIT = 5; // 2日目以降、クイックでもフリータイムでも自由会話は5回まで（user指定）
