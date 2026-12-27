@@ -3581,13 +3581,15 @@ $("moneyLine").innerHTML = subUser("所持金 " + yen(S.player.money) + (debtTot
 const p = S.player, h = S.host;
 $("dayLine").textContent = subUser(S.day + "日目／" + HOST.name + "（" + HOST.reading + "）" + rankName().replace(/（[^）]*）/g, ""));
 }
-function show(html) { $("mainArea").innerHTML = subUser(html); renderHeader(); renderBottles();}
+let clubBottlesActive = false; // 店内ノベル中だけボトル表示を許可（注文・会計・店外では出さない）
+function hideBottles() { const layer = $("bottleLayer"); if (layer) layer.style.display = "none"; }
+function show(html) { $("mainArea").innerHTML = subUser(html); renderHeader(); hideBottles(); } // show()経由の画面（注文・カテゴリ・確認・購入結果・会計等）ではボトルを隠す
 /* 左上の「戻る」ボタン用ナビ履歴：別ページへ飛んだら pushNav で戻り先を積む */
 let navStack = [];
 function pushNav(fn, tag) { if (navStack.length && navStack[navStack.length - 1].tag === tag) navStack[navStack.length - 1].fn = fn; else navStack.push({ fn: fn, tag: tag }); updateBackBtn(); }
 function clearNav() { navStack = []; updateBackBtn(); }
 function updateBackBtn() { const b = $("backBtn"); if (b) { b.style.display = navStack.length? "inline-block": "none"; b.onclick = () => goBack(); } syncOvBack(); }
-function hideNovel() { const n = $("novel"); if (n) n.style.display = "none"; }
+function hideNovel() { const n = $("novel"); if (n) n.style.display = "none"; hideBottles(); }
 function setNav(entries) { hideNovel(); navStack = entries; updateBackBtn(); }
 function dayNav() { setNav([{ fn: () => startDay(), tag: "day" }]); } // 昼のサブ画面→昼
 function limeNav() { setNav([{ fn: () => startDay(), tag: "day" }, { fn: () => openLime(), tag: "lime" }]); } // LIME内→LIME→昼
@@ -3609,7 +3611,7 @@ function goBack() { const e = navStack.pop(); updateBackBtn(); if (e) e.fn(); }
    スタックに「注文画面へ」が残り、左上を押すと同じ注文画面が再表示されて死んで見える。
    そのため注文系の各画面は表示のたびに戻り先を確定させる（注文=[店内]、カテゴリ/反応=[店内,注文]）。 */
 function orderNav(beforeRank, nightBefore, backToOrder) {
-const novel = $("novel"); if (novel) novel.style.display = "none"; // ノベル面(z-index上位)がヘッダーを覆って戻るを押せなくする事故防止
+const novel = $("novel"); if (novel) novel.style.display = "none"; hideBottles(); // ノベル面(z-index上位)がヘッダーを覆って戻るを押せなくする事故防止
 navStack = [{ fn: () => backToTalk(), tag: "talk" }];
 if (backToOrder) navStack.push({ fn: () => orderPhase(beforeRank, nightBefore), tag: "order" });
 updateBackBtn();
@@ -3643,7 +3645,7 @@ return rows.length? rows.join("\n"): "変動なし";
 /* ---------- 1日の流れ ---------- */
 let dayMsg = "";
 function princessStatusHtml(){ if(!S||!S.player) return ""; const p=S.player; return ' <span class="princessStatus">体力 ' + p.stamina + '／メンタル ' + (p.mental==null?100:p.mental) + '</span>'; }
-function startDay() { setBgmScene("chill"); hideNovel(); clearNav();
+function startDay() { setBgmScene("chill"); clubBottlesActive = false; hideNovel(); clearNav();
 if (checkEndings()) return; // No.1等のエンディング後は昼へ進めない（旧セーブ・読み込み直後もここで止める）
 if (S.player.stamina <= 0 && !(S.bedriddenDays > 0) && !S.bedriddenToday) { S.bedriddenDays = 2; S.faintCount = (S.faintCount || 0) + 1; addMemory("体力が尽きて、寝込んでしまった。"); }
 S.bedriddenToday = (S.bedriddenDays || 0) > 0;
@@ -7258,6 +7260,7 @@ el.style.display = "block";
 }
 // その夜の会話シーンを再生する（イベント日・締め日は専用シーン、内面トーン台詞を最後に差し込む）
 function startNightScene(beforeRank, nightBefore, introLine) {
+clubBottlesActive = true;
 const h = S.host;
 nightCtx = { beforeRank: beforeRank, nightBefore: nightBefore };
 stillMood = "neutral"; refreshStill(); // 夜のスチル表示（初回／通常／照れ／素顔／お祝いを状態で切替）
@@ -7559,7 +7562,7 @@ return { name: "郁", text: text };
 function pickTalkLine() { if (isIku()) return pickIkuTalkLine(); if (isMaco()) return pickMacoTalkLine(); if (isAmu()) return pickAmuTalkLine(); if (S.discovered && S.discoveryStance && DISCOVERY_STANCES[S.discoveryStance] && Math.random() < 0.2) { const stl = { name: "愛那", text: DISCOVERY_STANCES[S.discoveryStance].talk }; if (stl.text !== lastTalkText) { lastTalkText = stl.text; return stl; } } const rp = RANK_TALK_LINES[rankIndex()]; if (rp && Math.random() < 0.7) { let rl = rp[Math.floor(Math.random() * rp.length)]; let g2 = 0; while (rp.length > 1 && rl.text === lastTalkText && g2++ < 8) rl = rp[Math.floor(Math.random() * rp.length)]; lastTalkText = rl.text; return rl; } if (eraIndex() === 1 && Math.random() < 0.5) { const aline = AFTER_TALK_LINES[Math.floor(Math.random() * AFTER_TALK_LINES.length)]; if (aline.text !== lastTalkText) { lastTalkText = aline.text; return aline; } }
 let line = TALK_LINES[Math.floor(Math.random() * TALK_LINES.length)]; if (TALK_LINES.length > 1) { let guard = 0; while (line.text === lastTalkText && guard++ < 8) line = TALK_LINES[Math.floor(Math.random() * TALK_LINES.length)]; } lastTalkText = line.text; return line; }
 
-function beginFreeTalk() { if (!S.night) return; clearNav(); $("mainArea").innerHTML = ""; talkMode = true; showNightHud(); if (S.night.courseId === "first" && !S.firstOrderReactDone) $("orderBtn").classList.add("blink"); else $("orderBtn").classList.remove("blink"); updateNightInfo(); $("novel").style.display = "block"; nextLine(); }
+function beginFreeTalk() { if (!S.night) return; clubBottlesActive = true; clearNav(); $("mainArea").innerHTML = ""; talkMode = true; showNightHud(); if (S.night.courseId === "first" && !S.firstOrderReactDone) $("orderBtn").classList.add("blink"); else $("orderBtn").classList.remove("blink"); updateNightInfo(); $("novel").style.display = "block"; renderBottles(); nextLine(); }
 function showNightHud() { $("nightInfo").style.display = "block"; $("novelBtns").style.display = "flex"; const nb = $("novelStatBar"); if (nb) nb.style.display = "none"; renderStatBar(); }
 function hideNightHud() { $("nightInfo").style.display = "none"; $("novelBtns").style.display = "none"; $("actionPieWrap").style.display = "none"; }
 const TALK_LIMIT = 5; // 2日目以降、クイックでもフリータイムでも自由会話は5回まで（user指定）
@@ -7595,7 +7598,7 @@ playLines([firstStop], () => { openOrders(); });
 return;
 }
 orderPhase(nightCtx.beforeRank, nightCtx.nightBefore); }
-function resumeTalk() { if (!S.night) return; clearNav(); talkMode = true; showNightHud(); updateNightInfo(); $("novel").style.display = "block"; const fr = takeFirstReact(); if (fr) { playLines(fr, null); return; } const pc = S.night.pendingChampagneLine; if (pc) { S.night.pendingChampagneLine = null; saveGame(true); playLines([{ name: HOST.name, text: pc }], null); return; } nextLine(); }
+function resumeTalk() { if (!S.night) return; clubBottlesActive = true; clearNav(); talkMode = true; showNightHud(); updateNightInfo(); $("novel").style.display = "block"; renderBottles(); const fr = takeFirstReact(); if (fr) { playLines(fr, null); return; } const pc = S.night.pendingChampagneLine; if (pc) { S.night.pendingChampagneLine = null; saveGame(true); playLines([{ name: HOST.name, text: pc }], null); return; } nextLine(); }
 
 
 /* 郁からの質問20問（user提供原文、2026-12-14登録。効果設計は iku-question-effects.md） */
@@ -7969,7 +7972,7 @@ saveGame(true);
 return r? r.lines: null;
 }
 
-function backToTalk() { clearNav(); talkMode = true; showNightHud(); updateNightInfo(); $("novel").style.display = "block"; renderBottles(); const fr = takeFirstReact(); if (fr) { playLines(fr, null); return; } const pc = S.night && S.night.pendingChampagneLine; if (pc) { S.night.pendingChampagneLine = null; saveGame(true); playLines([{ name: HOST.name, text: pc }], null); return; } if (!novelQueue.length && !typing) { nextLine(); } }
+function backToTalk() { clubBottlesActive = true; clearNav(); talkMode = true; showNightHud(); updateNightInfo(); $("novel").style.display = "block"; renderBottles(); const fr = takeFirstReact(); if (fr) { playLines(fr, null); return; } const pc = S.night && S.night.pendingChampagneLine; if (pc) { S.night.pendingChampagneLine = null; saveGame(true); playLines([{ name: HOST.name, text: pc }], null); return; } if (!novelQueue.length && !typing) { nextLine(); } }
 /* オープニング（初回）終了時の誘い：会計後、帰り際に愛那が閉店後に会えないか誘う（台詞・数値は仮） */
 function playInviteScene(before) { setBgmScene("chill"); // 会計後・店の外なのでチルへ切り替え
   stillForce = rankIndex() < 2 ? "afterCafe" : "casual"; refreshStill(); // 閉店後の誘い（主任前はマスクありカフェ）
@@ -8210,6 +8213,7 @@ return msg;
 
 /* ---------- 会計 ---------- */
 function doCheckout(beforeRank, nightBefore) {
+clubBottlesActive = false; hideBottles();
 const p = S.player, h = S.host, n = S.night;
 talkMode = false; hideNightHud(); clearNav();
 const wasFirst = n.courseId === "first";
@@ -8350,6 +8354,7 @@ function renderBottles() {
 refreshStill(); // ボトルが無い夜でもスチルは必ず現在の状態に合わせる（前の画面のスチルが残る事故防止）
 const layer = $("bottleLayer");
 if (!layer) return;
+if (!clubBottlesActive || $("novel").style.display !== "block") { layer.style.display = "none"; return; } // 店内ノベル画面でのみ表示
 const list = bottleDisplayList();
 if (!list.length) { layer.style.display = "none"; return;}
 const L = [], R = [];
