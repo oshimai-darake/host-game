@@ -721,7 +721,7 @@ function playMacoStyleScene(beforeRank, nightBefore) { // 2回目「通い方」
   });
 }
 function playMacoInviteScene(before) { // 初回アフター誘い（素材原文。確定で誘い、断っても減らさない）
-  setBgmScene("chill"); stillForce = null; refreshStill(); S.afterDoneDay = S.day;
+  setBgmScene("chill"); stillForce = hostAfterStill(); refreshStill(); S.afterDoneDay = S.day;
   const first = MACO_DATA.afterTail.find(x => x[0] === "first")[1];
   playLines([{ name:"MACO", text:"「" + first + "」" }], () => {
     showNovelChoices([{ label:"行く", _go:true }, { label:"今日は帰る", _go:false }], o => {
@@ -734,7 +734,7 @@ function playMacoInviteScene(before) { // 初回アフター誘い（素材原�
   });
 }
 function playMacoAfterScene(motive, before) {
-  stillForce = null; refreshStill();
+  stillForce = hostAfterStill(); refreshStill();
   addMemory("アフターに行った（" + motive.title + "）。");
   const lines = motive.lines.slice(1).map(text => ({ name:"MACO", text:"「" + text + "」" }));
   playLines(lines, () => {
@@ -751,7 +751,7 @@ function playMacoAfterScene(motive, before) {
     $("novel").style.display = "block";
   });
 }
-function macoAfterPhase(before) { // 誘いも誘われも完全ランダム（user決定）。固定確率のみ仮置き: 誘い35% / 承諾50%。パラメータ・消費・ランクで動かさない
+function macoAfterPhase(before) { stillForce = hostAfterStill(); refreshStill(); // 誘いも誘われも完全ランダム（user決定）。固定確率のみ仮置き: 誘い35% / 承諾50%。パラメータ・消費・ランクで動かさない
   if (!S.night || S.afterDoneDay === S.day || S.ended || rankIndex() >= 6 || debtTotal() >= DEBT_END_THRESHOLD) { resultPhase(before); return; }
   S.afterDoneDay = S.day;
   const record = (side, success, motive) => { (S.afterHistory = S.afterHistory || []).push({ day:S.day, side, success, rank:rankName(), rankIndex:rankIndex(), motive:motive ? motive.title : null, host:"maco", invite:35, accept:50 }); saveGame(true); };
@@ -1014,7 +1014,7 @@ function playAmuStyleScene(beforeRank, nightBefore) { // 2回目「通い方」�
 }
 function amuAfterTail(kind) { const t = AMU_DATA.afterTail.find(x => x.kind === kind); return t ? t.text : ""; }
 function playAmuInviteScene(before) { // 初回アフター誘い（確定で誘い、断っても減らさない。仮置き）
-  setBgmScene("chill"); stillForce = null; refreshStill(); S.afterDoneDay = S.day;
+  setBgmScene("chill"); stillForce = hostAfterStill(); refreshStill(); S.afterDoneDay = S.day;
   playLines((AMU_DATA.afterTail.find(x => x.kind === "初回アフター").lines || [amuAfterTail("初回アフター")]).map(text => ({ name:"亜夢", text:text })), () => {
     showNovelChoices([{ label:"行く", _go:true }, { label:"今日は帰る", _go:false }], o => {
       (S.afterHistory = S.afterHistory || []).push({ day:S.day, side:"host", success:!!o._go, rank:rankName(), rankIndex:rankIndex(), motive:"初回", opening:true, host:"amu" });
@@ -1026,7 +1026,7 @@ function playAmuInviteScene(before) { // 初回アフター誘い（確定で誘
   });
 }
 function playAmuAfterScene(motive, before) {
-  stillForce = null; refreshStill();
+  stillForce = hostAfterStill(); refreshStill();
   addMemory("アフターに行った（" + motive.title + "）。");
   const lines = motive.lines.slice(1).map(text => ({ name:"亜夢", text:text }));
   playLines(lines, () => {
@@ -1043,7 +1043,7 @@ function playAmuAfterScene(motive, before) {
     $("novel").style.display = "block";
   });
 }
-function amuAfterPhase(before) { // 誘い45% / 承諾65%（仮置き。伝達欲・不安で±、上限・下限あり）
+function amuAfterPhase(before) { stillForce = hostAfterStill(); refreshStill(); // 誘い45% / 承諾65%（仮置き。伝達欲・不安で±、上限・下限あり）
   if (!S.night || S.afterDoneDay === S.day || S.ended || rankIndex() >= 6 || debtTotal() >= DEBT_END_THRESHOLD) { resultPhase(before); return; }
   S.afterDoneDay = S.day;
   const invite = Math.round(clamp(45 + ((S.host.dentatsu || 0) - 60) * 0.3 + ((S.host.fuan || 0) - 50) * 0.2, 20, 75));
@@ -7309,6 +7309,30 @@ mask3Shy: "assets/web/still-mask3Shy.jpg",
 mask3Tired: "assets/web/still-mask3Tired.jpg",
 chief1Worried: "assets/web/still-chief1Worried.jpg",
 chief1Tired: "assets/web/still-chief1Tired.jpg",
+macoAfterKaraoke: "assets/web/still-macoAfterKaraoke.jpg",
+macoAfterCrane: "assets/web/still-macoAfterCrane.jpg",
+macoAfterKonbini: "assets/web/still-macoAfterKonbini.jpg",
+macoTower: "assets/web/still-macoTower.jpg",
+macoBlack: "assets/web/still-macoBlack.jpg",
+macoNavy: "assets/web/still-macoNavy.jpg",
+macoBeige: "assets/web/still-macoBeige.jpg",
+macoCheck: "assets/web/still-macoCheck.jpg",
+ikuRed: "assets/web/still-ikuRed.jpg",
+ikuBlack: "assets/web/still-ikuBlack.jpg",
+ikuVest: "assets/web/still-ikuVest.jpg",
+ikuWhite: "assets/web/still-ikuWhite.jpg",
+ikuAfterDarts: "assets/web/still-ikuAfterDarts.jpg",
+ikuAfterRestaurant: "assets/web/still-ikuAfterRestaurant.jpg",
+ikuAfterBilliards: "assets/web/still-ikuAfterBilliards.jpg",
+ikuTower: "assets/web/still-ikuTower.jpg",
+amuBlackRed: "assets/web/still-amuBlackRed.jpg",
+amuRed: "assets/web/still-amuRed.jpg",
+amuWhiteLeopard: "assets/web/still-amuWhiteLeopard.jpg",
+amuRose: "assets/web/still-amuRose.jpg",
+amuAfterDarts: "assets/web/still-amuAfterDarts.jpg",
+amuAfterRestaurant: "assets/web/still-amuAfterRestaurant.jpg",
+amuAfterBilliards: "assets/web/still-amuAfterBilliards.jpg",
+amuTower: "assets/web/still-amuTower.jpg",
 };
 let stillForce = null;
 /* 表情差分：その夜のベーススチルの差分だけを、台詞に合わせて切り替える */
@@ -7345,13 +7369,33 @@ refreshStill();
 }
 
 const FIRST_STILL = (() => { const el = document.getElementById("stillEl"); return el ? el.src : ""; })();
+const HOST_CLUB_STILLS = {
+iku: ["iku", "ikuBlack", "ikuVest", "ikuRed", "ikuWhite"],
+maco: ["maco", "macoBlack", "macoNavy", "macoBeige", "macoCheck"],
+amu: ["amu", "amuBlackRed", "amuRed", "amuWhiteLeopard", "amuRose"]
+};
+const HOST_AFTER_STILLS = {
+iku: ["ikuAfterDarts", "ikuAfterRestaurant", "ikuAfterBilliards"],
+maco: ["macoAfterKaraoke", "macoAfterCrane", "macoAfterKonbini"],
+amu: ["amuAfterDarts", "amuAfterRestaurant", "amuAfterBilliards"]
+};
+function hostStillKey() { return isIku() ? "iku" : isMaco() ? "maco" : isAmu() ? "amu" : null; }
+function tonightHostStill(field, list) {
+if (!S.night) S.night = {};
+if (!list.includes(S.night[field])) S.night[field] = list[Math.floor(Math.random() * list.length)];
+return S.night[field];
+}
+function hostClubStill() {
+const k = hostStillKey();
+if (S.night && (S.night.towerTonight || rankIndex() >= 6)) return k + "Tower";
+return tonightHostStill(k + "ClubStill", HOST_CLUB_STILLS[k]);
+}
+function hostAfterStill() { const k = hostStillKey(); return tonightHostStill(k + "AfterStill", HOST_AFTER_STILLS[k]); }
 function refreshStill() {
 renderStatBar();
 const el = $("stillEl"); if (!el) return;
-if (isIku()) { el.src = STILLS.iku; el.style.display = "block"; return; } // 郁は受領済みスチル1枚固定（表情差分なし）
-if (isMaco()) { el.src = STILLS.maco; el.style.display = "block"; return; } // MACOは受領済みスチル1枚固定（表情差分なし）
-if (isAmu()) { el.src = STILLS.amu; el.style.display = "block"; return; } // 亜夢は受領済みスチル1枚固定（表情差分なし）
 if (stillForce && STILLS[stillForce]) { el.src = STILLS[stillForce]; el.style.display = "block"; return; }
+if (isIku() || isMaco() || isAmu()) { el.src = STILLS[hostClubStill()]; el.style.display = "block"; return; } // 店内ベースはその夜1枚固定（愛那の1夜1ベース規則）／タワー・No.1はタワースチル
 if (!S || !S.night) { el.style.display = "none"; return; }
 if (S.night.courseId === "first") { el.src = FIRST_STILL; }
 else if (S.night.towerTonight) { el.src = STILLS.celeb; }
@@ -8116,7 +8160,7 @@ function playInviteScene(before) { setBgmScene("chill"); // 会計後・店の�
 }
 /* 永瀬郁：初回来店アフター誘い（2026-12-15 user原文 iku-after-first.md）。確率抽選ではなく確定で誘い、断ってもパラメータは減らさない。 */
 function playIkuInviteScene(before) { setBgmScene("chill"); // 会計後・店の外なのでチルへ切り替え
-  stillForce = null; refreshStill(); // 郁スチル1枚固定で表示
+  stillForce = hostAfterStill(); refreshStill(); // 郁アフタースチル（その夜1枚固定）
   S.afterDoneDay = S.day; // 初回もその日のアフター判定として扱い、同日の再抽選を防ぐ
   const lines = [
     { name: "", text: "伝票を渡された、と思った瞬間郁がひょいと伝票を取り上げた。" },
@@ -8832,7 +8876,7 @@ const SC = {
 };
 const ikuSc = isIku()? (IKU_AFTER_LINES[motive] || IKU_AFTER_LINES["営業"]): null;
 const sc = ikuSc? { still: ikuSc.still, mem: ikuSc.mem, lines: [{ name: "郁", text: pick(ikuSc.during) }] }: (SC[motive] || SC["営業"]); // 郁アフター中01-03はランダムで1本だけ表示（2026-12-21 user指示、改行結合は撤回）
-stillForce = sc.still; refreshStill();
+stillForce = isIku() ? hostAfterStill() : sc.still; refreshStill();
 addMemory("アフターに行った（" + sc.mem + "）。");
 playLines(sc.lines, () => {
 showNovelChoices([
@@ -8854,7 +8898,7 @@ playLines([{ name: HOST.name, text: resp }], () => resultPhase(before));
 $("novel").style.display = "block";
 });
 }
-function afterPhase(before) { setBgmScene("chill"); // 店を出た後（アフター判定・店の外）はチルへ切り替え
+function afterPhase(before) { setBgmScene("chill"); if (isIku()) { stillForce = hostAfterStill(); refreshStill(); } // 店を出た後（アフター判定・店の外）はチルへ切り替え
 if (S.ended || rankIndex() >= 6 || debtTotal() >= DEBT_END_THRESHOLD) { resultPhase(before); return; } // No.1／エンディング時は全担当アフター抽選しない（愛那も郁・MACOと対称）
 if (isMaco()) { macoAfterPhase(before); return; }
 if (isAmu()) { amuAfterPhase(before); return; }
