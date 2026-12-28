@@ -31604,9 +31604,7 @@ show('<div id="title">' +
 setBgmScene("title", !!userGesture); /* タイトルへ戻ってきた時は再開（初回は最初のタップ待ち） */
 updateBgmBtn();
 $("bgmBtn").onclick = () => toggleBgm();
-$("newBtn").onclick = () => {
-// セーブがある時は、思い出が消えることをワンクッション確認する
-if (has &&!confirm("今までの思い出が消えてしまいますがよろしいでしょうか？")) { setBgmScene("title", true); return; }
+function startNewGame() {
 stopTitleBgm();
 S = newState();
 syncHostName();
@@ -31614,6 +31612,17 @@ backlog = [];
 dayMsg = "";
 saveGame(true);
 showIntro();
+}
+$("newBtn").onclick = () => {
+// セーブがある時は、思い出が消えることをワンクッション確認する（confirmは環境により表示されず無反応になるためゲーム内画面で確認）
+if (!has) { startNewGame(); return; }
+const ov = document.createElement("div");
+ov.className = "overlay"; ov.style.zIndex = "300"; ov.style.justifyContent = "center";
+ov.style.display = "flex";
+ov.innerHTML = '<div style="text-align:center"><p style="margin:0 0 14px">今までの思い出が消えてしまいますがよろしいでしょうか？</p><div class="btns"><button type="button" class="primary neonPink" id="newYes">はい、はじめる</button><button type="button" class="neonBlue" id="newNo">やめる</button></div></div>';
+document.body.appendChild(ov);
+ov.querySelector("#newNo").onclick = () => { ov.remove(); setBgmScene("title", true); };
+ov.querySelector("#newYes").onclick = () => { ov.remove(); startNewGame(); };
 };
 $("contBtn").onclick = () => {
 if (has) { if (loadGame()) { stopTitleBgm(); accrueIdle(); startDay(); } }
