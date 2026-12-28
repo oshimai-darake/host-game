@@ -9294,18 +9294,10 @@ $("statusBody").innerHTML = subUser(
 "<div>時代：" + (eraIndex()? "売れた後": "新人時代") + "</div>" + (S.discovered && S.discoveryStance && DISCOVERY_STANCES[S.discoveryStance]? "<div>夜の仕事への態度：" + DISCOVERY_STANCES[S.discoveryStance].label + "</div>": "") + (isIku() && S.discovered && S.ikuDiscoveryStance && IKU_DISCOVERY_STANCES[S.ikuDiscoveryStance]? "<div>夜の仕事への態度：" + IKU_DISCOVERY_STANCES[S.ikuDiscoveryStance].label + "</div>": "") + (isMaco() && S.discovered && S.macoDiscoveryStance && MACO_DISCOVERY_STANCES[S.macoDiscoveryStance]? "<div>夜の仕事への態度：" + MACO_DISCOVERY_STANCES[S.macoDiscoveryStance].label + "</div>": "") + (isAmu() && S.discovered && S.amuDiscoveryStance && AMU_DISCOVERY_STANCES[S.amuDiscoveryStance]? "<div>夜の仕事への態度：" + AMU_DISCOVERY_STANCES[S.amuDiscoveryStance].label + "</div>": "") +
 "</div>" +
 "<div class='statPanel you'><h3>" + (p.name || "あなた") + "の状態（あなた）</h3>" +
+"<div>所持金：" + yen(p.money) + "</div>" +
+"<div>借金：<span class='debtRed'>" + yen(debtTotal()) + "</span></div>" +
 barHtml("体力", p.stamina, "#7ee787") +
 barHtml("メンタル", (p.mental == null? 100: p.mental), "#8ab8ff") +
-barHtml("友達との関係", p.friendRel || 0, "#ffb86b") + "<div>友達：" + (p.friends == null? 5: p.friends) + " 人</div>" +
-(S.papas && S.papas.length? "<div>交流：パパ " + S.papas.length + " 人（" + S.papas.map(x => x.name + "（" + x.age + "）").join("、") + "）</div>": "") +
-"<div>仕事：" + job().name + (job().route === "night" ? "（基本給 " + yen(effNightGain(job())) + "／体力-" + effJobStaminaCost(job()) + "／メンタル-" + effJobMentalCost(job()) + "）" : "（給料 " + yen(effSalary()) + "／7日ごと）") + "／所持金：" + yen(p.money) + "</div>" +
-"<div>副業：" + (SIDE_GIGS.filter(g => gigActive(g.id)).map(g => g.name).join("、") || "なし") + (S.papaUnlocked ? "／パパ活：はじめている" : "") + "</div>" +
-"<div>勤務：" + workHoursText() + "／時給：" + yen(effWage()) + "／放置で稼いだ累計：" + yen(S.stats.idleEarned || 0) + "</div>" +
-(job().route === "night" ? "<div>夜職の昇給：" + nightRaiseProgressText(job()) + "（勤務1回で+10ポイント、昇給ごとに単価・時給+8%／消費低下。数値は仮置き）</div>" : "<div>昇給ポイント：" + (p.raisePoints || 0) + "（10以上で週替わりに1/2判定・毎週リセット／仮置き）／昇給回数：" + (p.raiseCount || 0) + " 回</div>") +
- "<div>借金：<span class='debtRed'>" + yen(debtTotal()) + "</span>（友達 " + yen(p.debtFriend) + "／利子なし・金融 " + yen(p.debtFinance) + "／利子は毎日1%）</div>" +
-"<div>返済は昼のスマホで、借りた先のアプリ（点灯中）からできます。</div>" +
-"<div>通った回数：" + S.stats.visits + " 回／シャンパン：" + S.stats.champagnes + " 回／応援の合計：" + yen(S.stats.totalSupport) + "</div>" +
-"<div>誕生日：" + fmtMonthDay(S.princessBirthday) + "／開始日：" + fmtMonthDay(S.startDate) + (gameMonthDay()? "（今日は" + fmtMonthDay(gameMonthDay()) + "）": "") + "</div>" +
 "</div>" +
 "<div style='margin-top:18px'><b>セーブデータの書き出し・読み込み</b></div>" +
 "<div>今の記録を全部テキストにできます。ブラウザの記録が消えてしまっても、このテキストを取っておけば、読み込ませて進めた時点に戻れます。</div>" +
