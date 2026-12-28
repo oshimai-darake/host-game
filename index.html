@@ -9293,14 +9293,34 @@ $("statusBody").innerHTML = subUser(
 "<div><b>" + S.day + " 日目</b></div>" +
 (S.cheat? "<div><b>チートモード</b>（最初から金持ち）</div>": "") +
 "<div class='statPanel host'><h3>" + HOST.name + "の状態（彼）</h3>" +
-"<div>" + (RANKS[rankIndex() + 1] ? "次のランク「" + RANKS[rankIndex() + 1].name.replace(/（[^）]*）/g, "") + "」まであと " + yen(Math.max(0, RANKS[rankIndex() + 1].threshold - h.sales)) : "No.1到達") + "</div>" +
+"<div>ランク：" + rankName() + "／売上：" + yen(h.sales) + "／指名：" + h.nominations + " 本</div>" +
 "<div>時代：" + (eraIndex()? "売れた後": "新人時代") + "</div>" + (S.discovered && S.discoveryStance && DISCOVERY_STANCES[S.discoveryStance]? "<div>夜の仕事への態度：" + DISCOVERY_STANCES[S.discoveryStance].label + "</div>": "") + (isIku() && S.discovered && S.ikuDiscoveryStance && IKU_DISCOVERY_STANCES[S.ikuDiscoveryStance]? "<div>夜の仕事への態度：" + IKU_DISCOVERY_STANCES[S.ikuDiscoveryStance].label + "</div>": "") + (isMaco() && S.discovered && S.macoDiscoveryStance && MACO_DISCOVERY_STANCES[S.macoDiscoveryStance]? "<div>夜の仕事への態度：" + MACO_DISCOVERY_STANCES[S.macoDiscoveryStance].label + "</div>": "") + (isAmu() && S.discovered && S.amuDiscoveryStance && AMU_DISCOVERY_STANCES[S.amuDiscoveryStance]? "<div>夜の仕事への態度：" + AMU_DISCOVERY_STANCES[S.amuDiscoveryStance].label + "</div>": "") +
+((isIku() || isMaco() || isAmu())? "" : barHtml("自信", h.confidence || 0, "#ffd98a")) +
+barHtml("信頼", h.trust || 0, "#8ad8ff") +
+"<div>役職：" + roleName() + "／クイック " + yen(role().quick) + "（TAX込み）／フリータイム基本料金 " + yen(role().free) + "（TAX別）</div>" +
+"<div><b>内面</b></div>" +
+(isAmu()? "" : barHtml(isMaco()? "親愛": "好感度", h.affection || 0)) +
+(isAmu()
+? barHtml("不安", h.fuan || 0, "#c792ff") + barHtml("伝達欲", h.dentatsu || 0) + barHtml("独占", h.dokusen || 0) + barHtml("空虚", h.kuukyo || 0, "#ff8a8a") + barHtml("制御", h.seigyo == null ? 70 : h.seigyo, "#ffd98a")
+: isMaco()
+? barHtml("寂しさ", h.sabishisa || 0, "#c792ff") + barHtml("依存", h.dependence || 0) + barHtml("危うさ", h.ayausa || 0, "#ff8a8a") + barHtml("学び", h.manabi || 0, "#ffd98a")
+: isIku()
+? barHtml("支配欲", h.dominance || 0) + barHtml("評価", h.evaluation || 0, "#ffd98a") + barHtml("退屈", h.boredom || 0, "#c792ff") + barHtml("対抗心", h.rivalry || 0, "#ff8a8a")
+: barHtml("依存度", h.dependence || 0) + barHtml("病み度", h.yami || 0) + barHtml("支配欲", h.dominance || 0)) +
 "</div>" +
 "<div class='statPanel you'><h3>" + (p.name || "あなた") + "の状態（あなた）</h3>" +
-"<div>所持金：" + yen(p.money) + "</div>" +
-"<div>借金：<span class='debtRed'>" + yen(debtTotal()) + "</span></div>" +
 barHtml("体力", p.stamina, "#7ee787") +
 barHtml("メンタル", (p.mental == null? 100: p.mental), "#8ab8ff") +
+barHtml("友達との関係", p.friendRel || 0, "#ffb86b") + "<div>友達：" + (p.friends == null? 5: p.friends) + " 人</div>" +
+(S.papas && S.papas.length? "<div>交流：パパ " + S.papas.length + " 人（" + S.papas.map(x => x.name + "（" + x.age + "）").join("、") + "）</div>": "") +
+"<div>仕事：" + job().name + (job().route === "night" ? "（基本給 " + yen(effNightGain(job())) + "／体力-" + effJobStaminaCost(job()) + "／メンタル-" + effJobMentalCost(job()) + "）" : "（給料 " + yen(effSalary()) + "／7日ごと）") + "／所持金：" + yen(p.money) + "</div>" +
+"<div>副業：" + (SIDE_GIGS.filter(g => gigActive(g.id)).map(g => g.name).join("、") || "なし") + (S.papaUnlocked ? "／パパ活：はじめている" : "") + "</div>" +
+"<div>勤務：" + workHoursText() + "／時給：" + yen(effWage()) + "／放置で稼いだ累計：" + yen(S.stats.idleEarned || 0) + "</div>" +
+(job().route === "night" ? "<div>夜職の昇給：" + nightRaiseProgressText(job()) + "（勤務1回で+10ポイント、昇給ごとに単価・時給+8%／消費低下。数値は仮置き）</div>" : "<div>昇給ポイント：" + (p.raisePoints || 0) + "（10以上で週替わりに1/2判定・毎週リセット／仮置き）／昇給回数：" + (p.raiseCount || 0) + " 回</div>") +
+ "<div>借金：<span class='debtRed'>" + yen(debtTotal()) + "</span>（友達 " + yen(p.debtFriend) + "／利子なし・金融 " + yen(p.debtFinance) + "／利子は毎日1%）</div>" +
+"<div>返済は昼のスマホで、借りた先のアプリ（点灯中）からできます。</div>" +
+"<div>通った回数：" + S.stats.visits + " 回／シャンパン：" + S.stats.champagnes + " 回／応援の合計：" + yen(S.stats.totalSupport) + "</div>" +
+"<div>誕生日：" + fmtMonthDay(S.princessBirthday) + "／開始日：" + fmtMonthDay(S.startDate) + (gameMonthDay()? "（今日は" + fmtMonthDay(gameMonthDay()) + "）": "") + "</div>" +
 "</div>" +
 "<div style='margin-top:18px'><b>セーブデータの書き出し・読み込み</b></div>" +
 "<div>今の記録を全部テキストにできます。ブラウザの記録が消えてしまっても、このテキストを取っておけば、読み込ませて進めた時点に戻れます。</div>" +
