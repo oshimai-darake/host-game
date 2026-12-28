@@ -1126,7 +1126,7 @@ function amuInnerSummary() {
 }
 function renderAmuEnding() { // No.1強制エンディング（原稿13章を既存エンディングオーバーレイに表示。恋愛は成立しない）
   const secs = Object.keys(AMU_DATA.ending);
-  const body = secs.map(k => "<div><b>" + k.replace(/^13-\d+　/, "") + "</b></div>" + AMU_DATA.ending[k].map(l => "<div>" + l + "</div>").join("")).join("<br>");
+  const body = secs.map(k => "<div><b>" + k.replace(/^13-\d+　/, "") + "</b></div>" + AMU_DATA.ending[k].map(l => "<div>" + (typeof l === "string" ? l : (l.name ? l.name + "：" + l.text : l.text)) + "</div>").join("")).join("<br>");
   $("endTitle").textContent = "エンディング ― No.1";
   $("endMsg").innerHTML = subUser("<div>―― 紗雪亜夢が、店のNo.1になった。</div><div>坂東藤吾は最初から{{user}}に本気だった。その気持ちは最後まで営業の言葉でしか届かず、恋愛は成立していない。退職と告白は、まだ実行されていない。</div><br>" + body + "<div>物語はここで終わります。まとめをzetaに貼れば、この先の二人の話を続けられます。</div>");
   $("endText").value = buildSummary();
