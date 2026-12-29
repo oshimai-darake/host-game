@@ -198,7 +198,10 @@ p.sub{font-size:12px;opacity:.8;margin-bottom:12px;line-height:1.7}
 .overlay .closeBtn{align-self:center;margin-top:10px;padding:10px 26px;font-size:15px;border:1px solid #ffd98a;background:transparent;color:#ffd98a;border-radius:10px;cursor:pointer}
 #endMsg{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;font-size:14px;line-height:1.9;padding-right:4px}
 #endText{width:100%;flex:0 0 110px;min-height:0;margin-top:10px;font-size:13px;line-height:1.8;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:#1c1628;color:#f2eef8}
-#copyBtn{margin-top:10px;padding:12px;font-size:15px;border:1px solid #ffd98a;background:rgba(80,60,20,.85);color:#fff;border-radius:10px;cursor:pointer;font-weight:bold}
+.endActions{margin:24px 0 8px;display:flex;flex-direction:column;gap:10px}
+.endActionsNote{font-size:13px;color:#ffd98a;text-align:center}
+.endActions button{padding:13px;font-size:15px;border:1px solid #ffd98a;background:rgba(80,60,20,.85);color:#fff;border-radius:10px;cursor:pointer;font-weight:bold;font-family:inherit}
+.thumb .past{position:absolute;left:4px;top:3px;font-size:10px;color:#8ad8ff}
 #importText,.saveTextArea{width:100%;min-height:120px;font-size:12px;line-height:1.6;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:#1c1628;color:#f2eef8;box-sizing:border-box}
 .ovBtn{margin-top:10px;padding:12px;font-size:15px;border:1px solid #ffd98a;background:rgba(80,60,20,.85);color:#fff;border-radius:10px;cursor:pointer;font-weight:bold}
 #importBtn{margin-top:10px;padding:12px;font-size:15px;border:1px solid #ffd98a;background:rgba(80,60,20,.85);color:#fff;border-radius:10px;cursor:pointer;font-weight:bold}
@@ -399,7 +402,6 @@ input[type="time"]{font-size:17px;padding:10px 12px;border-radius:8px;border:1px
 <div class="overlay" id="endOv">
 <h2 id="endTitle">ここまでのまとめ（zetaへ貼れます）</h2> <div id="endMsg"></div>
 <textarea id="endText" readonly></textarea>
-<button id="copyBtn" type="button">まとめをコピーする</button>
 <button id="endTitleBtn" class="closeBtn" type="button" style="display:none">タイトルへ</button>
 <button id="endCloseBtn" class="closeBtn" data-close="endOv" type="button">ゲームに戻る</button>
 </div>
@@ -1130,6 +1132,7 @@ function renderAmuEnding() { // No.1強制エンディング（原稿13章を既
   const body = secs.map(k => "<div><b>" + k.replace(/^13-\d+　/, "") + "</b></div>" + AMU_DATA.ending[k].map(l => "<div>" + (typeof l === "string" ? l : (l.name ? l.name + "：" + l.text : l.text)) + "</div>").join("")).join("<br>");
   $("endTitle").textContent = "エンディング ― No.1";
   $("endMsg").innerHTML = subUser("<div>―― 紗雪亜夢が、店のNo.1になった。</div><div>坂東藤吾は最初から{{user}}に本気だった。その気持ちは最後まで営業の言葉でしか届かず、恋愛は成立していない。退職と告白は、まだ実行されていない。</div><br>" + body + "<div>物語はここで終わります。まとめをzetaに貼れば、この先の二人の話を続けられます。</div>");
+  appendEndButtons(); // スクロール一番下に「ゼタ引っ越し／今の思い出をコピー／ボトル実績をコピー」
   $("endText").value = buildSummary();
   const endClose = $("endCloseBtn"); if (endClose) endClose.style.display = S.ended ? "none" : "";
   const endTitleBtn = $("endTitleBtn"); if (endTitleBtn) endTitleBtn.style.display = S.ended ? "" : "none";
@@ -2892,6 +2895,7 @@ memory: "彼の秘密を預かった。"}
 ここから下は仕組み（基本いじらなくてOK）
 ========================================================= */
 const SAVE_KEY = "host-game-save-v1";
+const BOTTLE_COLLECTION_KEY = "host-game-bottle-collection"; // ボトル図鑑の回収記録（セーブ本体とは別。NEW GAMEでも消さない）
 const $ = id => document.getElementById(id);
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const yen = n => Math.round(n).toLocaleString("ja-JP") + " C"; // ゲーム内専用通貨「C」で表示する（円表記・リアルマネー交換はなし）
@@ -3059,6 +3063,7 @@ $("endMsg").innerHTML = subUser(kind === "no1" && isMaco()
 : kind === "quit"
 ? "<div>―― " + HOST.name + "は、ホストを辞めた。</div><div>愛那「……最後まで、ありがとう。……俺、ちゃんとした人生、探してみる」</div><div>物語はここで終わります。まとめをzetaに貼れば、別の形で二人の話を続けられます。</div>"
 : "<div>―― 借金が " + yen(DEBT_END_THRESHOLD) + " に達した。</div><div>応援のための借金は、いつしか生活そのものを追い詰めていた。物語はここで終わります。</div><div>まとめをzetaに貼れば、別の形で二人の話を続けられます。</div>");
+appendEndButtons(); // スクロール一番下に「ゼタ引っ越し／今の思い出をコピー／ボトル実績をコピー」
 $("endText").value = buildSummary(); // zeta引き継ぎ文は{{user}}のまま（例外）
 const endClose = $("endCloseBtn"); if (endClose) endClose.style.display = S.ended? "none": "";
 const endTitleBtn = $("endTitleBtn"); if (endTitleBtn) endTitleBtn.style.display = S.ended? "": "none";
@@ -3426,7 +3431,7 @@ if (!parts.length) parts.push("まだ内面に大きな変化は見られない"
 return parts.join("。") + "。";
 }
 function saveGame(silent) {
-try { if (S) S.lastAccess = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(S)); if (!silent) alert("セーブしました。");}
+try { mergeBottleCollectionFromCurrent(); if (S) S.lastAccess = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(S)); if (!silent) alert("セーブしました。");}
 catch (e) { if (!silent) alert("セーブできませんでした。");}
 }
 function loadGame() {
@@ -3515,7 +3520,7 @@ if (!s.macoSpecialDone || typeof s.macoSpecialDone !== "object") s.macoSpecialDo
 ["evaluation", "boredom", "rivalry"].forEach(k => { if (typeof s.host[k] !== "number") s.host[k] = 0; });
 if (typeof s.ikuLimeEventDay !== "number") s.ikuLimeEventDay = 0;
 if (!s.ikuSpecialDone || typeof s.ikuSpecialDone !== "object") s.ikuSpecialDone = {}; if (!s.ikuOrderSpecialSeen || typeof s.ikuOrderSpecialSeen !== "object") s.ikuOrderSpecialSeen = {}; if (typeof s.ikuRankUpOrderPending !== "number") s.ikuRankUpOrderPending = 0; if (typeof s.ikuBoredStreak !== "number") s.ikuBoredStreak = 0; if (typeof s.ikuBoredCountDay !== "number") s.ikuBoredCountDay = 0; if (typeof s.ikuNightJobPending !== "boolean") s.ikuNightJobPending = false; if (typeof s.ikuNightJobWorked !== "boolean") s.ikuNightJobWorked = false; if (typeof s.ikuNightJobWornVisits !== "number") s.ikuNightJobWornVisits = 0; if (typeof s.ikuNightJobWornDay !== "number") s.ikuNightJobWornDay = 0;
-S = s; syncHostName();
+S = s; syncHostName(); mergeBottleCollectionFromCurrent(); // 既存セーブの回収済みボトルを永続キーへ取り込む（移行・読み込み時反映）
 // 旧セーブ互換：メルレ/チャトレ/愛人活動は JOBS から副業へ移動したため、仕事インデックスを移行する
 if (s.jobVer !== 2) {
 const ji = s.player.jobIndex;
@@ -3577,7 +3582,8 @@ if (nbar) { nbar.style.display = "none"; nbar.innerHTML = subUser(html); }
 }
 function renderHeader() {
 const visitedClub = !!(S && S.stats && S.stats.visits > 0);
-["memoryBtn", "priceBtn", "catalogBtn"].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = visitedClub? "": "none"; });
+["memoryBtn", "priceBtn"].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = visitedClub? "": "none"; });
+const catBtn = document.getElementById("catalogBtn"); if (catBtn) catBtn.style.display = (visitedClub || (S && S.started && hasBottleCollection()))? "": "none"; // 前回ルートの図鑑がある時はNEW GAME直後から図鑑を見られる
 const sb = document.getElementById("statusBtn"); if (sb) sb.style.display = (S && S.started)? "": "none";
 renderStatBar();
 if (!S) { $("dayLine").textContent = "駆け出しホスト応援ゲーム（試作）"; $("moneyLine").textContent = ""; return; } const mg = (S.goals || []).filter(g => !goalDone(g)).map(g => ({ g, rem: goalMoneyRemaining(g) })).filter(x => x.rem !== null && x.rem > 0).sort((a, b) => a.rem - b.rem)[0];
@@ -8398,10 +8404,12 @@ $("toResult").onclick = () => { if (S.ended || rankIndex() >= 6 || debtTotal() >
 
 /* ---------- シャンパン（専用メニュー） ---------- */
 function champagnePhase(beforeRank, nightBefore) { orderNav(beforeRank, nightBefore, true); // 左上戻る＝注文画面へ
+const bottleCol = bottleCollectionTotals();
 const items = CHAMPAGNES.map(c => {
 const over = projectedBill(c.price) > S.player.money;
+const gotCnt = (bottleCol.champagne[c.id] || {}).count || 0;
 return { label: c.name, img: imgUrl(c.image),
-note: c.brand + "｜小計 " + yen(c.price) + "／TAX込み " + yen(taxIncl(c.price)) + "｜" + c.design + (over? "（お金が足りない）": ""),
+note: c.brand + "｜小計 " + yen(c.price) + "／TAX込み " + yen(taxIncl(c.price)) + (gotCnt? "｜図鑑回収済み ×" + gotCnt: "") + "｜" + c.design + (over? "（お金が足りない）": ""),
 disabled: over,
 onClick: () => confirmOrder({ title: "シャンパン「" + c.name + "」", subtotal: c.price, img: imgUrl(c.image), onConfirm: () => doChampagne(c, beforeRank, nightBefore), onCancel: () => champagnePhase(beforeRank, nightBefore) })};
 });
@@ -8432,7 +8440,7 @@ const reaction = champagneReaction(c);
 const special = isIku()? !!S._ikuOrderSpecialJustFired: !!S._orderSpecialJustFired; S._ikuOrderSpecialJustFired = false; S._orderSpecialJustFired = false;
 S.night.pendingChampagneLine = special? null: reaction; // 注文特別イベントはコール画面で表示済みのため、会話に戻った時に繰り返さない
 S.stats.champagnes++;
-S.champagneLog.push({ name: c.name, day: S.day, role: roleName(), line: reaction});
+S.champagneLog.push({ name: c.name, day: S.day, role: roleName(), line: reaction}); recordBottleCollection("champagne", c.id); // 図鑑回収を永続キーにも記録
 if (!S.firstChampagne) S.firstChampagne = { name: c.name, day: S.day, role: roleName()};
 addMemory("シャンパン「" + c.name + "」を入れた。");
 saveGame(true);
@@ -8453,7 +8461,7 @@ const special = isIku()? !!S._ikuOrderSpecialJustFired: !!S._orderSpecialJustFir
 S.night.pendingChampagneLine = null; // タワーの反応はコール画面で表示済みのため、会話に戻った時に繰り返さない
 S.night.towerTonight = true;
 S.stats.champagnes++;
-S.champagneLog.push({ name: "シャンパンタワー", day: S.day, role: roleName(), line: reaction });
+S.champagneLog.push({ name: "シャンパンタワー", day: S.day, role: roleName(), line: reaction }); recordBottleCollection("tower", "tower"); // 図鑑回収を永続キーにも記録
 addMemory("シャンパンタワーを立てた。");
 saveGame(true);
 showChampagneCallScreen({ price: TOWER_PRICE, special: special, isTower: true, reactionText: reaction, beforeRank: beforeRank, nightBefore: nightBefore });
@@ -8461,11 +8469,13 @@ showChampagneCallScreen({ price: TOWER_PRICE, special: special, isTower: true, r
 
 /* ---------- 飾りボトル（独立カテゴリー／コレクション） ---------- */
 function decorativePhase(beforeRank, nightBefore) { orderNav(beforeRank, nightBefore, true); // 左上戻る＝注文画面へ
+const bottleCol = bottleCollectionTotals();
 const items = DECORATIVE_BOTTLES.map(d => {
 const over = projectedBill(d.price) > S.player.money;
-const cnt = (S.decorative || []).filter(x => x.id === d.id).length;
+const cnt = (S.decorative || []).filter(x => x.id === d.id).length; // 所持は今のプレイ分だけ（店内表示もこちら）
+const gotCnt = (bottleCol.decorative[d.id] || {}).count || 0;
 return { label: d.name + "（" + d.category + "）", img: imgUrl(d.image),
-note: d.en + "｜" + d.content + "｜小計 " + yen(d.price) + "／TAX込み " + yen(taxIncl(d.price)) + (cnt? "｜所持 ×" + cnt: "") + "｜" + d.desc + (over? "（お金が足りない）": ""),
+note: d.en + "｜" + d.content + "｜小計 " + yen(d.price) + "／TAX込み " + yen(taxIncl(d.price)) + (cnt? "｜所持 ×" + cnt: "") + (gotCnt > cnt? "｜図鑑回収済み ×" + gotCnt: "") + "｜" + d.desc + (over? "（お金が足りない）": ""),
 disabled: over,
 onClick: () => confirmOrder({ title: "飾りボトル「" + d.name + "」", subtotal: d.price, img: imgUrl(d.image), onConfirm: () => doDecorative(d, beforeRank, nightBefore), onCancel: () => decorativePhase(beforeRank, nightBefore) })};
 });
@@ -8481,7 +8491,7 @@ function doDecorative(d, beforeRank, nightBefore) {
 const p = S.player;
 if (projectedBill(d.price) > p.money) { decorativePhase(beforeRank, nightBefore); return;} // 所持金不足は注文確定前に止める
 addOrder("飾りボトル「" + d.name + "」", d.price); ikuOrderFx(d.id); // 売上には会計時に小計を反映（共通会計を通す）
-S.decorative.push({ id: d.id, name: d.name, day: S.day, price: d.price, role: roleName()}); // 購入日・金額・当時の役職を記録
+S.decorative.push({ id: d.id, name: d.name, day: S.day, price: d.price, role: roleName()}); recordBottleCollection("decorative", d.id); // 購入日・金額・当時の役職を記録＋図鑑回収を永続キーにも記録（店内表示は今のプレイ分のみ）
 addMemory("飾りボトル「" + d.name + "」を買った。店の棚に飾られた。");
 saveGame(true); orderNav(beforeRank, nightBefore, true);
 show('<h2 class="phase">' + S.day + ' 日目・夜 — 飾りボトル</h2>' +
@@ -9285,6 +9295,164 @@ mem,
 ].join("\n");
 }
 
+/* ---------- ボトル図鑑の永続収集（NEW GAMEでも引き継ぐ） ---------- */
+// セーブ本体とは別キーに保存する。図鑑表示は「今のプレイ＋前回までのルート」の合算。
+// 飾りボトルの店内表示（bottleDisplayList）は今のプレイで買った分だけのまま分離する。
+function emptyBottleCollection() { return { v: 1, champagne: {}, decorative: {}, tower: { count: 0 } }; }
+function readBottleCollection() {
+try {
+const o = JSON.parse(localStorage.getItem(BOTTLE_COLLECTION_KEY));
+if (o && typeof o === "object") {
+if (!o.champagne || typeof o.champagne !== "object") o.champagne = {};
+if (!o.decorative || typeof o.decorative !== "object") o.decorative = {};
+if (!o.tower || typeof o.tower !== "object") o.tower = { count: 0 };
+return o;
+}
+} catch (e) {}
+return emptyBottleCollection();
+}
+function writeBottleCollection(col) { try { localStorage.setItem(BOTTLE_COLLECTION_KEY, JSON.stringify(col)); } catch (e) {} return col; }
+function bottleEntry(col, kind, id) {
+if (kind === "tower") return col.tower;
+if (!col[kind][id] || typeof col[kind][id] !== "object") col[kind][id] = { count: 0 };
+return col[kind][id];
+}
+// 今のプレイで回収している分（シャンパンは注文回数と記録の多い方、飾りは所持記録）
+function currentBottleInfo() {
+const info = { champagne: {}, decorative: {}, tower: { count: 0 } };
+if (!S) return info;
+CHAMPAGNES.forEach(c => {
+const cnt = Math.max((S.orderCounts || {})["シャンパン「" + c.name + "」"] || 0, (S.champagneLog || []).filter(l => l.name === c.name).length);
+if (cnt > 0) { const first = (S.champagneLog || []).find(l => l.name === c.name); info.champagne[c.id] = { count: cnt, firstDay: first ? first.day : null, firstRole: first ? first.role : "", host: HOST.name }; }
+});
+const towerCnt = Math.max((S.orderCounts || {})["シャンパンタワー"] || 0, (S.champagneLog || []).filter(l => l.name === "シャンパンタワー").length);
+if (towerCnt > 0) { const first = (S.champagneLog || []).find(l => l.name === "シャンパンタワー"); info.tower = { count: towerCnt, firstDay: first ? first.day : null, firstRole: first ? first.role : "", host: HOST.name }; }
+DECORATIVE_BOTTLES.forEach(d => {
+const mine = (S.decorative || []).filter(x => x.id === d.id);
+if (mine.length) info.decorative[d.id] = { count: mine.length, firstDay: mine[0].day, firstRole: mine[0].role || "", host: HOST.name };
+});
+return info;
+}
+// 今のプレイ分を永続キーへ取り込む（回数は多い方を残すので、同じセーブを何度読み込んでも増えない）
+function mergeBottleCollectionFromCurrent() {
+const col = readBottleCollection();
+if (!S || !S.started) return col;
+const cur = currentBottleInfo();
+[["champagne", cur.champagne], ["decorative", cur.decorative]].forEach(pair => {
+const kind = pair[0], map = pair[1];
+Object.keys(map).forEach(id => {
+const e = bottleEntry(col, kind, id), c = map[id];
+e.count = Math.max(e.count || 0, c.count || 0);
+if (e.firstDay == null && c.firstDay != null) { e.firstDay = c.firstDay; e.firstRole = c.firstRole || ""; e.host = c.host || ""; }
+});
+});
+if (cur.tower.count > 0) {
+col.tower.count = Math.max(col.tower.count || 0, cur.tower.count);
+if (col.tower.firstDay == null && cur.tower.firstDay != null) { col.tower.firstDay = cur.tower.firstDay; col.tower.firstRole = cur.tower.firstRole || ""; col.tower.host = cur.tower.host || ""; }
+}
+return writeBottleCollection(col);
+}
+// 購入した瞬間に1回分を加算する（他ルートで同じボトルを買えば、合算の回数も増える）
+function recordBottleCollection(kind, id) {
+const col = readBottleCollection();
+const e = bottleEntry(col, kind, id);
+e.count = (e.count || 0) + 1;
+if (e.firstDay == null && S) { e.firstDay = S.day; e.firstRole = roleName(); e.host = HOST.name; }
+return writeBottleCollection(col);
+}
+function bottleCollectionTotals() { return mergeBottleCollectionFromCurrent(); }
+function hasBottleCollection() {
+const col = readBottleCollection();
+return (col.tower.count || 0) > 0
+|| Object.keys(col.champagne).some(id => col.champagne[id] && col.champagne[id].count > 0)
+|| Object.keys(col.decorative).some(id => col.decorative[id] && col.decorative[id].count > 0);
+}
+function bottleKindCounts(col) {
+return {
+champ: CHAMPAGNES.filter(c => col.champagne[c.id] && col.champagne[c.id].count > 0).length,
+deco: DECORATIVE_BOTTLES.filter(d => col.decorative[d.id] && col.decorative[d.id].count > 0).length,
+tower: (col.tower.count || 0) > 0 ? 1 : 0
+};
+}
+/* ---------- エンディング下部のコピー3ボタン ---------- */
+function hostParamLine() {
+const h = S.host;
+return isAmu() ? "信頼：" + (h.trust || 0) + "／不安：" + (h.fuan || 0) + "／伝達欲：" + (h.dentatsu || 0) + "／独占：" + (h.dokusen || 0) + "／空虚：" + (h.kuukyo || 0) + "／制御：" + (h.seigyo == null ? 70 : h.seigyo)
+: isMaco() ? "親愛：" + (h.affection || 0) + "／信頼：" + (h.trust || 0) + "／寂しさ：" + (h.sabishisa || 0) + "／依存：" + (h.dependence || 0) + "／危うさ：" + (h.ayausa || 0) + "／学び：" + (h.manabi || 0)
+: isIku() ? "信頼：" + (h.trust || 0) + "／評価：" + (h.evaluation || 0) + "／対抗心：" + (h.rivalry || 0) + "／好感度：" + (h.affection || 0) + "／支配欲：" + (h.dominance || 0) + "／退屈：" + (h.boredom || 0)
+: "自信：" + (h.confidence || 0) + "／信頼：" + (h.trust || 0) + "／好感度：" + (h.affection || 0) + "／依存度：" + (h.dependence || 0) + "／病み度：" + (h.yami || 0) + "／支配欲：" + (h.dominance || 0);
+}
+function discoveryStanceLabel() {
+if (!S.discovered) return "";
+const map = isAmu() ? AMU_DISCOVERY_STANCES : isMaco() ? MACO_DISCOVERY_STANCES : isIku() ? IKU_DISCOVERY_STANCES : DISCOVERY_STANCES;
+const key = isAmu() ? S.amuDiscoveryStance : isMaco() ? S.macoDiscoveryStance : isIku() ? S.ikuDiscoveryStance : S.discoveryStance;
+return (map && key && map[key]) ? map[key].label : "";
+}
+function buildMemoryCopyText() {
+const p = S.player, h = S.host, stance = discoveryStanceLabel();
+const mem = (S.memories || []).length
+? S.memories.map(m => "・" + m.day + "日目：" + subUser(m.text)).join("\n")
+: "・（まだ記録はない）";
+return [
+"■ 今の思い出",
+"担当：" + HOST.name + "（" + HOST.reading + "）／" + S.day + "日目",
+"ランク：" + rankName() + "／役職：" + roleName(),
+"累計売上：" + yen(h.sales) + "／指名数：" + h.nominations + " 本",
+"来店：" + (S.stats.visits || 0) + "回／シャンパン：" + (S.stats.champagnes || 0) + "回／応援の合計：" + yen(S.stats.totalSupport || 0),
+hostParamLine()
+].concat(stance ? ["夜の仕事への態度：" + stance] : []).concat([
+"所持金：" + yen(p.money) + "／借金：" + yen(debtTotal()),
+"",
+"■ 思い出ログ",
+mem
+]).join("\n");
+}
+function buildBottleAchievementText() {
+const col = bottleCollectionTotals(), kc = bottleKindCounts(col);
+const champList = CHAMPAGNES.filter(c => col.champagne[c.id] && col.champagne[c.id].count > 0);
+const decoList = DECORATIVE_BOTTLES.filter(d => col.decorative[d.id] && col.decorative[d.id].count > 0);
+const totalKinds = CHAMPAGNES.length + DECORATIVE_BOTTLES.length + 1; // ＋シャンパンタワー
+const got = kc.champ + kc.deco + kc.tower;
+const pct = (a, b) => Math.round(a / b * 100) + "%";
+return [
+"■ ボトル実績（図鑑）",
+"達成率：" + got + "／" + totalKinds + "種（" + pct(got, totalKinds) + "）※前回までのルートで回収した分を含む",
+"",
+"シャンパン：" + kc.champ + "／" + CHAMPAGNES.length + "種（" + pct(kc.champ, CHAMPAGNES.length) + "）",
+champList.length ? champList.map(c => "・" + c.name + " ×" + col.champagne[c.id].count).join("\n") : "・（まだありません）",
+"シャンパンタワー：" + ((col.tower.count || 0) > 0 ? "回収済み ×" + col.tower.count : "未回収"),
+"",
+"飾りボトル：" + kc.deco + "／" + DECORATIVE_BOTTLES.length + "種（" + pct(kc.deco, DECORATIVE_BOTTLES.length) + "）",
+decoList.length ? decoList.map(d => "・" + d.name + " ×" + col.decorative[d.id].count).join("\n") : "・（まだありません）"
+].join("\n");
+}
+async function copyEndText(btn, label, text) {
+const t = $("endText");
+if (t) t.value = text; // コピーできない環境でも、下のテキスト欄から長押しコピーできる
+try { await navigator.clipboard.writeText(text); btn.textContent = "コピーしました"; }
+catch (e) { if (t) { t.focus(); t.select(); } btn.textContent = "選択しました（長押しでコピー）"; }
+setTimeout(() => { btn.textContent = label; }, 2000);
+}
+// エンディング本文（スクロール領域）の一番下に3ボタンを付ける。再表示時は付け直す
+function appendEndButtons() {
+const msg = $("endMsg");
+if (!msg) return;
+const old = msg.querySelector(".endActions");
+if (old) old.remove();
+const wrap = document.createElement("div");
+wrap.className = "endActions";
+wrap.innerHTML = '<div class="endActionsNote">ここからコピーできます。</div>';
+[["ゼタ引っ越し", () => buildSummary()], ["今の思い出をコピー", () => buildMemoryCopyText()], ["ボトル実績をコピー", () => buildBottleAchievementText()]].forEach(pair => {
+const label = pair[0], make = pair[1];
+const b = document.createElement("button");
+b.type = "button";
+b.textContent = label;
+b.onclick = () => copyEndText(b, label, make());
+wrap.appendChild(b);
+});
+msg.appendChild(wrap);
+}
+
 /* ---------- ヘッダーのボタン ---------- */
 document.querySelectorAll("[data-close]").forEach(b => {
 b.onclick = () => { if (b.dataset.close === "endOv" && S && S.ended) { renderEnding(S.ended); return; } $(b.dataset.close).style.display = "none"; syncOvBack(); };
@@ -9294,6 +9462,7 @@ return "<div>" + label + "：" + v + '<div class="bar"><i style="width:' + clamp
 }
 $("statusBtn").onclick = () => {
 const p = S.player, h = S.host;
+const bottleKc = bottleKindCounts(bottleCollectionTotals()); // 状態を開いた時点で前回ルートの回収分も反映して見える
 $("statusBody").innerHTML = subUser(
 "<div><b>" + S.day + " 日目</b></div>" +
 (S.cheat? "<div><b>チートモード</b>（最初から金持ち）</div>": "") +
@@ -9325,6 +9494,7 @@ barHtml("友達との関係", p.friendRel || 0, "#ffb86b") + "<div>友達：" + 
  "<div>借金：<span class='debtRed'>" + yen(debtTotal()) + "</span>（友達 " + yen(p.debtFriend) + "／利子なし・金融 " + yen(p.debtFinance) + "／利子は毎日1%）</div>" +
 "<div>返済は昼のスマホで、借りた先のアプリ（点灯中）からできます。</div>" +
 "<div>通った回数：" + S.stats.visits + " 回／シャンパン：" + S.stats.champagnes + " 回／応援の合計：" + yen(S.stats.totalSupport) + "</div>" +
+"<div>ボトル図鑑：シャンパン " + bottleKc.champ + "／" + CHAMPAGNES.length + "種・飾りボトル " + bottleKc.deco + "／" + DECORATIVE_BOTTLES.length + "種・シャンパンタワー " + (bottleKc.tower? "回収済み": "未回収") + "（前回までのルート分を含む）</div>" +
 "<div>誕生日：" + fmtMonthDay(S.princessBirthday) + "／開始日：" + fmtMonthDay(S.startDate) + (gameMonthDay()? "（今日は" + fmtMonthDay(gameMonthDay()) + "）": "") + "</div>" +
 "</div>" +
 "<div style='margin-top:18px'><b>セーブデータの書き出し・読み込み</b></div>" +
@@ -9403,15 +9573,19 @@ if (S.history.length) {
 html += S.history.slice().reverse().map(rec => "<div class='histLine'>" + rec.day + "日目　" + escT(rec.course) + "／役職：" + escT(rec.role) + "\n" + (rec.items.length? rec.items.map(it => "・" + escT(it.name) + " " + yen(it.subtotal)).join("\n"): "・注文なし") + "\n会計：" + yen(rec.total) + (rec.sceneLine? "\nその夜の会話：" + escT(rec.sceneLine): "") + "</div>").join("");
 } else html += "<div class='histLine'>まだ注文履歴はありません。</div>";
 } else {
-html += "<div><b>シャンパン</b></div><div class='thumbGrid'>";
+const col = bottleCollectionTotals(), kc = bottleKindCounts(col), cur = currentBottleInfo(); // 前回ルート分も合算して埋まって見える
+html += "<div><b>シャンパン</b>（全" + CHAMPAGNES.length + "種中 " + kc.champ + "種／前回までのルート分を含む）</div><div class='thumbGrid'>";
 CHAMPAGNES.forEach((c, i) => {
-const cnt = (S.orderCounts || {})["シャンパン「" + c.name + "」"] || 0;
-html += "<div class='thumb" + (cnt? "": " unowned") + "' data-kind='champ' data-i='" + i + "'>" + (c.image? "<img src='" + imgUrl(c.image) + "' alt=''>": "") + (cnt? "<span class='cnt'>×" + cnt + "</span>": "") + "</div>";
+const cnt = (col.champagne[c.id] || {}).count || 0;
+const curCnt = (cur.champagne[c.id] || {}).count || 0;
+html += "<div class='thumb" + (cnt? "": " unowned") + "' data-kind='champ' data-i='" + i + "'>" + (c.image? "<img src='" + imgUrl(c.image) + "' alt=''>": "") + (cnt && !curCnt? "<span class='past'>前回</span>": "") + (cnt? "<span class='cnt'>×" + cnt + "</span>": "") + "</div>";
 });
-html += "</div><div style='margin-top:12px'><b>飾りボトル</b>（全" + DECORATIVE_BOTTLES.length + "種中 " + new Set((S.decorative || []).map(x => x.id)).size + "種）</div><div class='thumbGrid'>";
+html += "</div><div class='histLine'>シャンパンタワー：" + ((col.tower.count || 0) > 0? "回収済み ×" + col.tower.count + ((cur.tower.count || 0) > 0? "": "（前回までのルート）"): "未回収") + "</div>";
+html += "<div style='margin-top:12px'><b>飾りボトル</b>（全" + DECORATIVE_BOTTLES.length + "種中 " + kc.deco + "種／前回までのルート分を含む）</div><div class='thumbGrid'>";
 DECORATIVE_BOTTLES.forEach((d, i) => {
+const cnt = (col.decorative[d.id] || {}).count || 0;
 const mine = (S.decorative || []).filter(x => x.id === d.id);
-html += "<div class='thumb" + (mine.length? "": " unowned") + "' data-kind='deco' data-i='" + i + "'>" + (d.image? "<img src='" + imgUrl(d.image) + "' alt=''>": "") + (mine.length? "<span class='cnt'>×" + mine.length + "</span>": "") + "</div>";
+html += "<div class='thumb" + (cnt? "": " unowned") + "' data-kind='deco' data-i='" + i + "'>" + (d.image? "<img src='" + imgUrl(d.image) + "' alt=''>": "") + (cnt && !mine.length? "<span class='past'>前回</span>": "") + (cnt? "<span class='cnt'>×" + cnt + "</span>": "") + "</div>";
 });
 html += "</div>";
 html += catDetail? "<div class='catDetail'>" + catDetail + "</div>": "<div class='histLine'>サムネイルをタップすると詳細が出ます。まだ買っていないものは、値段しかわかりません。</div>";
@@ -9420,28 +9594,33 @@ $("catalogBody").innerHTML = subUser(html);
 document.querySelectorAll("#catalogBody .thumb").forEach(el => { el.onclick = () => showCatDetail(el.dataset.kind, Number(el.dataset.i)); });
 }
 function showCatDetail(kind, i) {
+const col = bottleCollectionTotals(), cur = currentBottleInfo();
 if (kind === "champ") {
 const c = CHAMPAGNES[i];
-const cnt = (S.orderCounts || {})["シャンパン「" + c.name + "」"] || 0;
+const entry = col.champagne[c.id] || {}, cnt = entry.count || 0, curCnt = (cur.champagne[c.id] || {}).count || 0;
 if (!cnt) {
 catDetail = (c.image? "<img src='" + imgUrl(c.image) + "' alt=''>": "") + "<b>？？？</b><br>価格：" + yen(c.price) + "／TAX込み " + yen(taxIncl(c.price)) + "<br>まだ注文したことがないので、値段しかわかりません。";
 } else {
 const first = S.champagneLog.find(l => l.name === c.name);
-catDetail = (c.image? "<img src='" + imgUrl(c.image) + "' alt=''>": "") + "<b>" + escT(c.name) + "</b>（" + escT(c.brand) + "）<br>価格：" + yen(c.price) + "／TAX込み " + yen(taxIncl(c.price)) + "<br>" + escT(c.design) + "<br>注文 " + cnt + "回" + (first? "（初めては" + first.day + "日目）": "");
+const firstDay = first? first.day: entry.firstDay;
+catDetail = (c.image? "<img src='" + imgUrl(c.image) + "' alt=''>": "") + "<b>" + escT(c.name) + "</b>（" + escT(c.brand) + "）<br>価格：" + yen(c.price) + "／TAX込み " + yen(taxIncl(c.price)) + "<br>" + escT(c.design) + "<br>注文 " + cnt + "回（今のプレイで " + curCnt + "回）" + (firstDay != null? "（初めては" + firstDay + "日目）": "") + (curCnt? "": "<br>前回までのルートで回収済みです。");
 }
 } else {
 const d = DECORATIVE_BOTTLES[i];
+const entry = col.decorative[d.id] || {}, cnt = entry.count || 0;
 const mine = (S.decorative || []).filter(x => x.id === d.id);
-if (!mine.length) {
+if (!cnt) {
 catDetail = (d.image? "<img src='" + imgUrl(d.image) + "' alt=''>": "") + "<b>？？？</b><br>価格：" + yen(d.price) + "／TAX込み " + yen(taxIncl(d.price)) + "<br>まだ買ったことがないので、値段しかわかりません。";
 } else {
-catDetail = (d.image? "<img src='" + imgUrl(d.image) + "' alt=''>": "") + "<b>" + escT(d.name) + "</b>（" + escT(d.en) + "／" + escT(d.category) + "）<br>価格：" + yen(d.price) + "／TAX込み " + yen(taxIncl(d.price)) + "<br>" + escT(d.content) + "<br>" + escT(d.desc) + "<br>所持 ×" + mine.length + "（初めては" + mine[0].day + "日目／当時の役職：" + escT(mine[0].role) + "）";
+const firstDay = mine.length? mine[0].day: entry.firstDay;
+const firstRole = mine.length? mine[0].role: entry.firstRole;
+catDetail = (d.image? "<img src='" + imgUrl(d.image) + "' alt=''>": "") + "<b>" + escT(d.name) + "</b>（" + escT(d.en) + "／" + escT(d.category) + "）<br>価格：" + yen(d.price) + "／TAX込み " + yen(taxIncl(d.price)) + "<br>" + escT(d.content) + "<br>" + escT(d.desc) + "<br>図鑑 ×" + cnt + "（今のプレイで所持 ×" + mine.length + "）" + (firstDay != null? "（初めては" + firstDay + "日目" + (firstRole? "／当時の役職：" + escT(firstRole): "") + "）": "") + (mine.length? "": "<br>前回までのルートで回収済みです。今のプレイではまだ買っていないので、店内には飾られていません。");
 }
 }
 renderCatalog();
 }
 $("catalogModeBtn").onclick = () => { catMode = catMode === "history"? "zukan": "history"; catDetail = null; renderCatalog(); };
-$("catalogBtn").onclick = () => { catMode = "history"; catDetail = null; renderCatalog(); $("catalogOv").style.display = "flex"; };
+$("catalogBtn").onclick = () => { if (!S) return; mergeBottleCollectionFromCurrent(); catMode = "history"; catDetail = null; renderCatalog(); $("catalogOv").style.display = "flex"; };
 /* ---------- 料金メニュー（閲覧専用・ページ式） ---------- */
 // 価格はデータ定義（FIRST_COURSE_PRICE／ROLES／WARIMONO／SHOCHU／CHAMPAGNES／DECORATIVE_BOTTLES）と
 // 共通会計（taxIncl）から動的に生成する。データ側の価格変更がそのままメニューに反映される（二重管理しない）。
@@ -9589,6 +9768,7 @@ $("endBtn").onclick = () => {
 if (S && S.ended) { renderEnding(S.ended); return; } // 終了済みならまとめ単体ではなくエンディング表示のまま
 $("endTitle").textContent = "ここまでのまとめ（zetaへ貼れます）";
 $("endMsg").innerHTML = "";
+appendEndButtons(); // まとめ単体表示でもスクロール下部に同じ3ボタン
 $("endText").value = buildSummary();
 const endClose = $("endCloseBtn"); if (endClose) endClose.style.display = "";
 const endTitleBtn = $("endTitleBtn"); if (endTitleBtn) endTitleBtn.style.display = "none";
@@ -9602,12 +9782,7 @@ $("novel").style.display = "none";
 syncOvBack();
 showTitle(true);
 };
-$("copyBtn").onclick = async () => {
-const t = $("endText");
-try { await navigator.clipboard.writeText(t.value); $("copyBtn").textContent = "コピーしました";}
-catch (e) { t.select(); $("copyBtn").textContent = "選択しました（長押しでコピー）";}
-setTimeout(() => { $("copyBtn").textContent = "まとめをコピーする";}, 2000);
-};
+// コピーはエンディング下部の3ボタン（appendEndButtons）に集約した
 
 /* ---------- 初期設定（仕事選び→勤務時間の設定） ---------- */
 /* ---------- 導入文（NEW GAME後に1文字ずつ表示） ---------- */
@@ -9726,6 +9901,7 @@ wireBtns(items);
 }
 function chooseHost(id) {
 const keep = { cheat: S && S.cheat };
+mergeBottleCollectionFromCurrent(); // 担当を変えても図鑑回収は消えない
 S = newState(id);
 syncHostName();
 saveGame(true);
@@ -31611,6 +31787,7 @@ updateBgmBtn();
 $("bgmBtn").onclick = () => toggleBgm();
 function startNewGame() {
 stopTitleBgm();
+if (S && S.started) mergeBottleCollectionFromCurrent(); else if (loadGame()) mergeBottleCollectionFromCurrent(); // 前回ルートの図鑑回収を永続キーへ退避してからリセット（図鑑だけ引き継ぐ）
 S = newState();
 syncHostName();
 backlog = [];
@@ -31624,7 +31801,7 @@ if (!has) { startNewGame(); return; }
 const ov = document.createElement("div");
 ov.className = "overlay"; ov.style.zIndex = "300"; ov.style.justifyContent = "center";
 ov.style.display = "flex";
-ov.innerHTML = '<div style="text-align:center"><p style="margin:0 0 14px">今までの思い出が消えてしまいますがよろしいでしょうか？</p><div class="btns"><button type="button" class="primary neonPink" id="newYes">はい、はじめる</button><button type="button" class="neonBlue" id="newNo">やめる</button></div></div>';
+ov.innerHTML = '<div style="text-align:center"><p style="margin:0 0 14px">今までの思い出が消えてしまいますがよろしいでしょうか？<br>（ボトル図鑑の回収記録は引き継がれます）</p><div class="btns"><button type="button" class="primary neonPink" id="newYes">はい、はじめる</button><button type="button" class="neonBlue" id="newNo">やめる</button></div></div>';
 document.body.appendChild(ov);
 ov.querySelector("#newNo").onclick = () => { ov.remove(); setBgmScene("title", true); };
 ov.querySelector("#newYes").onclick = () => { ov.remove(); startNewGame(); };
