@@ -9243,56 +9243,89 @@ lines.push("よく注文したもの：" + top.map(k => k + "×" + S.orderCounts
 }
 return lines.join("\n");
 }
-function buildSummary() {
+function buildSummary() { // zeta引っ越し：どんなプレイでも1200字以内（思い出抜粋→要約文の順に切り詰める）
+const LIMIT = 1200;
+const FOOTER = "※ この続きを、この状況のまま会話で続けたい。";
 const p = S.player, h = S.host;
-const mem = S.memories.length
-? S.memories.map(m => "・" + m.day + "日目：" + m.text).join("\n")
-: "・（まだ記録はない）";
+const clip = (t, n) => { t = String(t == null ? "" : t); return t.length > n ? t.slice(0, Math.max(0, n - 1)) + "…" : t; };
+const clipSentence = (t, n) => {
+t = String(t == null ? "" : t).trim();
+if (t.length <= n) return t;
+const cut = t.slice(0, n);
+const idx = Math.max(cut.lastIndexOf("。"), cut.lastIndexOf("！"), cut.lastIndexOf("？"));
+return idx >= Math.floor(n * 0.5) ? cut.slice(0, idx + 1) : clip(t, n);
+};
 const visits = S.stats.visits || 0;
-const freqLine = visits ? "来店頻度：" + S.day + "日中" + visits + "回来店（約" + Math.max(1, Math.round(S.day / visits)) + "日に1回ペース）" : "来店頻度：まだ来店していない";
+const freqLine = visits ? S.day + "日中" + visits + "回来店（約" + Math.max(1, Math.round(S.day / visits)) + "日に1回）" : "まだ来店していない";
 const tc = S.treatCounts || { pamper: 0, strict: 0, equal: 0 };
-const treatLine = HOST.name + "への接し方：甘やかす " + (tc.pamper || 0) + "回／厳しくする " + (tc.strict || 0) + "回／対等に接する " + (tc.equal || 0) + "回";
-return [
-"",
-"",
+const stance = clip(discoveryStanceLabel(), 40);
+// 関係・内面の要約から、他行と重複する数値文と夜職態度文（別行で出す）を落として短くする
+let relation = clipSentence(String(relationSummary())
+.replace(/シャンパンを入れた回数は\d+回。/g, "")
+.replace(/店に通った回数は\d+回、応援に使った金額の合計は[^。]*。/g, ""), 250);
+let inner = clipSentence(String(innerSummary())
+.replace(/\{\{user\}\}が夜の仕事をしていることを知っていて、その態度は「[^」]*」。?/g, ""), 250);
+const ikuAfter = isIku() ? clipSentence(ikuAfterSummaryLine(), 90) : "";
+const make = (memLines, relText, innerText) => [
 "■ 経過",
-"ゲーム開始から " + S.day + " 日目。" + (S.cheat? "\nチートモードで開始した（最初から金持ち）。": ""),
-freqLine,
-"",
-"■ ホスト：" + HOST.name + "（" + HOST.reading + "、" + HOST.age + "歳）",
-"ランク：" + rankName(),
-"最後に会ったときの役職：" + (S.lastRankSeen || "（まだ会っていない）"),
-"累計売上：" + yen(h.sales) + "／指名数：" + h.nominations + " 本",
-"うち、あなた以外のお客さんからの売上：" + yen(S.stats.selfSales || 0) + "（" + HOST.name + "はあなたなしだとNo.1まで約590日かかる計算）",
-isAmu()? "信頼：" + h.trust + "／不安：" + (h.fuan || 0) + "／伝達欲：" + (h.dentatsu || 0) + "／独占：" + (h.dokusen || 0) + "／空虚：" + (h.kuukyo || 0) + "／制御：" + (h.seigyo == null ? 70 : h.seigyo) : isMaco()? "親愛：" + h.affection + "／信頼：" + h.trust + "／寂しさ：" + (h.sabishisa || 0) + "／依存：" + h.dependence + "／危うさ：" + (h.ayausa || 0) + "／学び：" + (h.manabi || 0) : isIku()? "信頼：" + h.trust + "／評価：" + (h.evaluation || 0) + "／対抗心：" + (h.rivalry || 0) : "自信：" + h.confidence + "／信頼：" + h.trust,
-"",
+S.day + "日目、" + freqLine + "。" + (S.cheat ? "チート開始。" : ""),
+"■ 担当：" + HOST.name + "（" + HOST.reading + "、" + HOST.age + "歳）",
+"ランク：" + rankName() + "／役職：" + roleName() + "／累計売上：" + yen(h.sales) + "／指名：" + (h.nominations || 0) + "本",
+"数値：" + hostParamLine(),
 "■ 二人の関係",
-relationSummary(),
-treatLine,
-...(isIku()? [ikuAfterSummaryLine()]: []),
-HOST.name + "より友人を優先した回数：" + (S.stats.friendPriority || 0) + "回",
-"",
+relText,
+"接し方：甘やかす" + (tc.pamper || 0) + "回／厳しく" + (tc.strict || 0) + "回／対等" + (tc.equal || 0) + "回",
+...(ikuAfter ? [ikuAfter] : []),
+...(stance ? ["夜の仕事への態度：「" + stance + "」"] : []),
 "■ 彼の内面",
-innerSummary(),
-isAmu()? "信頼：" + (h.trust || 0) + "／不安：" + (h.fuan || 0) + "／伝達欲：" + (h.dentatsu || 0) + "／独占：" + (h.dokusen || 0) + "／空虚：" + (h.kuukyo || 0) + "／制御：" + (h.seigyo == null ? 70 : h.seigyo) + "（本気は最初から最大級で固定。恋愛は成立していない）" : isMaco()? "親愛：" + (h.affection || 0) + "／信頼：" + (h.trust || 0) + "／寂しさ：" + (h.sabishisa || 0) + "／依存：" + (h.dependence || 0) + "／危うさ：" + (h.ayausa || 0) + "／学び：" + (h.manabi || 0) + "（恋愛は成立していない。MACOの「好き」は親愛）" : isIku()? "好感度：" + (h.affection || 0) + "／支配欲：" + (h.dominance || 0) + "／評価：" + (h.evaluation || 0) + "／退屈：" + (h.boredom || 0) + "／対抗心：" + (h.rivalry || 0) : "好感度：" + (h.affection || 0) + "／依存度：" + (h.dependence || 0) + "／病み度：" + (h.yami || 0) + "／支配欲：" + (h.dominance || 0),
-"",
-"■ 注文履歴（要約）",
-orderSummary(),
-"",
-"■ 思い出ログ（抜粋）",
-mem,
-"",
-"■ {{user}}の生活状態",
-"名前：" + (p.name || "（未入力）") + "／彼に呼ばれたい名前：" + (p.callName || "（未入力）"),
-"仕事：" + job().name + "（勤務 " + workHoursText() + "／時給 " + yen(effWage()) + (job().route === "night" ? "／基本給 " + yen(effNightGain(job())) + "／" + nightRaiseProgressText(job()) : "／給料 " + yen(effSalary()) + "（7日ごと）／昇給 " + (p.raiseCount || 0) + " 回") + "）",
-"副業：" + (SIDE_GIGS.filter(g => gigActive(g.id)).map(g => g.name).join("、") || "なし"),
-"放置で稼いだ額（累計）：" + yen(S.stats.idleEarned || 0),
-"所持金：" + yen(p.money) + "／借金：" + yen(debtTotal()) +
-"（友達から " + yen(p.debtFriend) + "、金融から " + yen(p.debtFinance) + "）",
-"体力：" + p.stamina + "／友達：" + (p.friends == null? 5: p.friends) + "人（関係：" + p.friendRel + "）",
-"",
-"※ この続きを、この状況のまま会話で続けたい。"
+innerText,
+"■ {{user}}",
+"名前：" + clip(p.name || "（未入力）", 24) + "／呼ばれたい名前：" + clip(p.callName || "（未入力）", 24) + "／仕事：" + job().name,
+"所持金：" + yen(p.money) + "／借金：" + yen(debtTotal()),
+"■ 思い出（抜粋）",
+...(memLines.length ? memLines : ["・（まだ記録はない）"]),
+FOOTER
 ].join("\n");
+// 思い出は直近と重要イベントを優先し、字数予算内で抜粋する（表示は時系列順）
+const mems = (S.memories || []).map((m, i) => ({ i, day: m.day, text: String(m.text || "") }));
+const memScore = m => {
+let score = m.i === 0 ? 30 : 0;
+[[/No\.1|ランクアップ|昇格/, 40], [/初回|本名/, 35], [/バレ|知れた|誕生日/, 30], [/シャンパン|タワー/, 25], [/アフター|通い方/, 20], [/辞めた|到達点/, 40], [/借金を全部|返し終えた/, 15]].forEach(([re, w]) => { if (re.test(m.text)) score += w; });
+return score;
+};
+const byPriority = [];
+const seen = new Set();
+const pushCand = m => { if (m && !seen.has(m.i)) { seen.add(m.i); byPriority.push(m); } };
+mems.slice(-2).reverse().forEach(pushCand);
+mems.slice().sort((a, b) => (memScore(b) - memScore(a)) || (b.i - a.i)).forEach(pushCand);
+mems.slice().reverse().forEach(pushCand);
+const memLine = m => "・" + m.day + "日目：" + clip(m.text, 64);
+let selected = [];
+byPriority.forEach(m => {
+if (selected.length >= 8) return; // 抜粋は最大8件（字数上限まで日常ログで埋めない）
+const trial = selected.concat([m]).sort((a, b) => a.i - b.i);
+if (make(trial.map(memLine), relation, inner).length <= LIMIT) selected = trial;
+});
+// 保証：超えたら思い出抜粋（優先度の低いものから）→要約文の順に切り詰め、末尾の一文は残す
+let out = make(selected.map(memLine), relation, inner);
+while (out.length > LIMIT && selected.length) {
+let drop = selected[0];
+selected.forEach(m => { if (byPriority.indexOf(m) > byPriority.indexOf(drop)) drop = m; });
+selected = selected.filter(m => m !== drop);
+out = make(selected.map(memLine), relation, inner);
+}
+const shrink = t => {
+const n = Math.max(40, t.length - (out.length - LIMIT) - 1);
+const r = clipSentence(t, n);
+return r.length < t.length ? r : clip(t, Math.max(40, t.length - 10));
+};
+while (out.length > LIMIT && relation.length > 40) { relation = shrink(relation); out = make(selected.map(memLine), relation, inner); }
+while (out.length > LIMIT && inner.length > 40) { inner = shrink(inner); out = make(selected.map(memLine), relation, inner); }
+if (out.length > LIMIT) {
+const body = out.slice(0, out.length - FOOTER.length).replace(/\n$/, "");
+out = clip(body, LIMIT - FOOTER.length - 1) + "\n" + FOOTER;
+}
+return out;
 }
 
 /* ---------- ボトル図鑑の永続収集（NEW GAMEでも引き継ぐ） ---------- */
